@@ -27,6 +27,27 @@ jobs:
         run: |
           dart pub get
           dart run bin/update_prices.dart ../out
+      - name: Envoyer les prix vers le stockage Supabase
+        env:
+          SUPABASE_URL: https://djwlzctjoxfclzjcenrm.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "::warning::Secret SUPABASE_SECRET_KEY absent : prix non envoyés vers Supabase."
+            exit 0
+          fi
+          # Crée le bucket public « prices » s'il n'existe pas encore (409 sinon).
+          curl -sS -o /dev/null -w "bucket: %{http_code}\n" -X POST "$SUPABASE_URL/storage/v1/bucket" \
+            -H "apikey: $SUPABASE_SECRET_KEY" -H "Content-Type: application/json" \
+            -d '{"id":"prices","name":"prices","public":true}'
+          cd out
+          for f in latest.json history/*.json; do
+            code=$(curl -sS -o /tmp/resp -w "%{http_code}" -X POST "$SUPABASE_URL/storage/v1/object/prices/$f" \
+              -H "apikey: $SUPABASE_SECRET_KEY" -H "Content-Type: application/json" \
+              -H "x-upsert: true" -H "cache-control: max-age=3600" --data-binary "@$f")
+            if [ "$code" != "200" ]; then echo "Échec $f ($code)"; cat /tmp/resp; exit 1; fi
+          done
+          echo "Prix envoyés vers Supabase."
       - name: Publier sur la branche prices-data
         run: |
           cd out

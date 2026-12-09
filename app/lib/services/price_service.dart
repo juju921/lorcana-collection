@@ -8,12 +8,15 @@ import '../models/card_price.dart';
 /// Lit les prix en euros produits chaque jour par le script `prices/`
 /// (fichier de prix public de Cardmarket, associé aux cartes Lorcast).
 ///
-/// L'adresse des fichiers se règle au build :
+/// Par défaut, les fichiers sont lus dans le stockage public Supabase du
+/// projet ; on peut changer l'adresse au build :
 ///   flutter run --dart-define=PRICES_BASE_URL=https://exemple.com/prices
 class PriceService extends ChangeNotifier {
   PriceService({http.Client? client}) : _client = client ?? http.Client();
 
-  static const baseUrl = String.fromEnvironment('PRICES_BASE_URL');
+  static const baseUrl = String.fromEnvironment('PRICES_BASE_URL',
+      defaultValue:
+          'https://djwlzctjoxfclzjcenrm.supabase.co/storage/v1/object/public/prices');
   final http.Client _client;
 
   Map<String, CardPrice> _prices = {};
