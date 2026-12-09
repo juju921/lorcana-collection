@@ -6,7 +6,9 @@ import '../models/lorcana_card.dart';
 import '../models/market_movers.dart';
 import '../theme.dart';
 import '../widgets/card_image.dart';
+import '../widgets/set_grid.dart';
 import 'card_detail_screen.dart';
+import 'lore_counter_screen.dart';
 import 'scan_screen.dart';
 
 /// Onglets vers lesquels l'accueil peut renvoyer.
@@ -66,11 +68,22 @@ class _HomeScreenState extends State<HomeScreen> {
                               _Hero(onOpen: widget.onOpen, wide: wide),
                               const SizedBox(height: 24),
                               _Stats(onOpen: widget.onOpen, wide: wide),
+                              const SizedBox(height: 12),
+                              const _LoreBanner(),
                               const SizedBox(height: 32),
                               _Movers(
                                 byId: byId,
                                 loading: !snap.hasData && !snap.hasError,
                               ),
+                              if (snap.hasData) ...[
+                                const SizedBox(height: 32),
+                                const _SectionTitle(
+                                  title: 'Explorer les sets',
+                                  subtitle: 'Touche un set pour voir toutes ses cartes',
+                                ),
+                                const SizedBox(height: 12),
+                                SetGrid(cards: snap.data!),
+                              ],
                               if (scope.collection.entries.isNotEmpty) ...[
                                 const SizedBox(height: 32),
                                 _TopOwned(byId: byId),
@@ -351,6 +364,68 @@ class _StatTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: text.bodyMedium?.copyWith(color: Colors.white70),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LoreBanner extends StatelessWidget {
+  const _LoreBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    void open() =>
+        Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const LoreCounterScreen()));
+    return Card(
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: AppTheme.gold.withValues(alpha: 0.35)),
+      ),
+      child: InkWell(
+        onTap: open,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppTheme.gold.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.emoji_events_outlined,
+                  color: AppTheme.gold,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Compteur de lore',
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      'Pour tes parties à deux : le premier à 20 lore gagne.',
+                      style: text.bodyMedium?.copyWith(color: Colors.white70),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              FilledButton.tonal(onPressed: open, child: const Text('Lancer')),
             ],
           ),
         ),
