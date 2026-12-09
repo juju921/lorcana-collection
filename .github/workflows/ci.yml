@@ -37,7 +37,8 @@ jobs:
         with:
           channel: stable
       - run: flutter pub get
-      - run: flutter build apk --debug
+      # Version release : c'est elle qui passe par R8, comme l'APK publié.
+      - run: flutter build apk --release
 
   prices:
     runs-on: ubuntu-latest

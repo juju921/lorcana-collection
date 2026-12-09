@@ -36,7 +36,9 @@ jobs:
       - name: Construire l'APK
         run: |
           for i in 1 2 3; do
-            flutter build apk --release && exit 0
+            flutter build apk --release 2>&1 | tee build.log && exit 0
+            # On ne réessaie que si l'erreur vient du réseau.
+            grep -q "429\|Could not GET\|Connection reset" build.log || exit 1
             echo "Nouvel essai dans 60 s"; sleep 60
           done
           exit 1
