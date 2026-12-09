@@ -172,6 +172,17 @@ class _ScanScreenState extends State<ScanScreen> {
                 setState(() => _suggestions = m.candidates.take(10).toList());
               }
             },
+            onCaptureFailed: (error) {
+              if (!mounted || _busy) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'La caméra de l\'app a échoué : on passe par l\'appareil photo du téléphone.',
+                  ),
+                ),
+              );
+              _scan(ImageSource.camera);
+            },
             onUnavailable: (msg) {
               if (!mounted) return;
               setState(() {
@@ -181,6 +192,26 @@ class _ScanScreenState extends State<ScanScreen> {
             },
           ),
         ),
+        if (!found && (_busy || _message != null))
+          Material(
+            color: Colors.orange.withValues(alpha: 0.15),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: _busy
+                  ? const Row(
+                      children: [
+                        SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        SizedBox(width: 10),
+                        Text('Lecture de la photo…'),
+                      ],
+                    )
+                  : Text(_message!),
+            ),
+          ),
         AnimatedSize(
           duration: const Duration(milliseconds: 200),
           child: !found && _suggestions.isNotEmpty
