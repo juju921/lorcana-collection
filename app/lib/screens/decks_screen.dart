@@ -4,7 +4,7 @@ import '../app_scope.dart';
 import '../models/deck.dart';
 import '../models/lorcana_card.dart';
 import '../widgets/filter_panel.dart';
-import 'deck_screen.dart';
+import 'deck_builder_screen.dart';
 
 class DecksScreen extends StatefulWidget {
   const DecksScreen({super.key});
@@ -23,11 +23,11 @@ class _DecksScreenState extends State<DecksScreen> {
   }
 
   Future<void> _create() async {
-    final result = await showDeckDialog(context);
+    final result = await showDeckDialog(context, askInks: true);
     if (result == null || !mounted) return;
-    final deck = AppScope.of(context).decks.create(result.$1, result.$2);
+    final deck = AppScope.of(context).decks.create(result.name, result.format);
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => DeckScreen(deckId: deck.id),
+      builder: (_) => DeckBuilderScreen(deckId: deck.id, initialInks: result.inks),
     ));
   }
 
@@ -105,7 +105,7 @@ class _DecksScreenState extends State<DecksScreen> {
                               ),
                             ),
                       onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) => DeckScreen(deckId: d.id),
+                        builder: (_) => DeckBuilderScreen(deckId: d.id),
                       )),
                     ),
                   );
@@ -119,50 +119,80 @@ class _DecksScreenState extends State<DecksScreen> {
   }
 }
 
-/// Dialogue nom + format, pour créer ou modifier un deck.
-Future<(String, DeckFormat)?> showDeckDialog(BuildContext context,
-    {String name = '', DeckFormat format = DeckFormat.core}) {
+typedef DeckDialogResult = ({String name, DeckFormat format, Set<String>? inks});
+
+/// Dialogue nom + format (+ encres à la création).
+Future<DeckDialogResult?> showDeckDialog(BuildContext context,
+    {String name = '', DeckFormat format = DeckFormat.core, bool askInks = false}) {
   final controller = TextEditingController(text: name);
   var selected = format;
-  return showDialog<(String, DeckFormat)>(
+  final inks = <String>{};
+  return showDialog<DeckDialogResult>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) {
         void submit() {
           final n = controller.text.trim();
-          Navigator.pop(context, (n.isEmpty ? 'Nouveau deck' : n, selected));
+          Navigator.pop(context, (
+            name: n.isEmpty ? 'Nouveau deck' : n,
+            format: selected,
+            inks: askInks ? inks : null,
+          ));
         }
 
         return AlertDialog(
           title: Text(name.isEmpty ? 'Nouveau deck' : 'Modifier le deck'),
           content: SizedBox(
-            width: 420,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(
-                controller: controller,
-                autofocus: true,
-                decoration: const InputDecoration(labelText: 'Nom du deck'),
-                onSubmitted: (_) => submit(),
-              ),
-              const SizedBox(height: 16),
-              RadioGroup<DeckFormat>(
-                groupValue: selected,
-                onChanged: (v) => setState(() => selected = v!),
-                child: Column(children: [
-                  for (final f in DeckFormat.values)
-                    RadioListTile<DeckFormat>(
-                      value: f,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(f.label),
-                      subtitle: Text(f.description),
-                    ),
-                ]),
-              ),
-            ]),
+            width: 440,
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  decoration: const InputDecoration(labelText: 'Nom du deck'),
+                  onSubmitted: (_) => submit(),
+                ),
+                const SizedBox(height: 16),
+                Text('Format', style: Theme.of(context).textTheme.titleSmall),
+                RadioGroup<DeckFormat>(
+                  groupValue: selected,
+                  onChanged: (v) => setState(() => selected = v!),
+                  child: Column(children: [
+                    for (final f in DeckFormat.values)
+                      RadioListTile<DeckFormat>(
+                        value: f,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(f.label),
+                        subtitle: Text(f.description),
+                      ),
+                  ]),
+                ),
+                if (askInks) ...[
+                  const SizedBox(height: 8),
+                  Text('Encres (2 maximum, facultatif)',
+                      style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Text('Le catalogue sera filtré sur ces encres. Tu pourras changer ensuite.',
+                      style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final ink in inkColors.keys)
+                      FilterChip(
+                        avatar: CircleAvatar(backgroundColor: inkColors[ink], radius: 7),
+                        label: Text(inkLabels[ink]!),
+                        selected: inks.contains(ink),
+                        onSelected: !inks.contains(ink) && inks.length >= deckMaxInks
+                            ? null
+                            : (v) => setState(() => v ? inks.add(ink) : inks.remove(ink)),
+                      ),
+                  ]),
+                ],
+              ]),
+            ),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
-            FilledButton(onPressed: submit, child: Text(name.isEmpty ? 'Créer' : 'Enregistrer')),
+            FilledButton(onPressed: submit, child: Text(name.isEmpty ? 'Créer et ajouter des cartes' : 'Enregistrer')),
           ],
         );
       },
