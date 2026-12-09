@@ -10,7 +10,10 @@ import '../widgets/filter_panel.dart';
 
 /// Toutes les cartes, avec recherche, filtres, choix du set et tri.
 class CatalogScreen extends StatefulWidget {
-  const CatalogScreen({super.key});
+  const CatalogScreen({super.key, this.initialSet});
+
+  /// Ouvre le catalogue déjà filtré sur ce set (depuis l'accueil).
+  final LorcanaSet? initialSet;
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -23,6 +26,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
   List<LorcanaSet> _sets = [];
   String? _error;
   bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final set = widget.initialSet;
+    if (set != null) _filter.sets.add(set.code);
+  }
 
   @override
   void didChangeDependencies() {
@@ -157,7 +167,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Catalogue'),
+        title: Text(widget.initialSet?.name ?? 'Catalogue'),
         actions: [
           IconButton(
             tooltip: 'Scanner des cartes',
