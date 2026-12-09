@@ -1,0 +1,53 @@
+name: APK Android à tester
+
+# Construit l'app Android à chaque mise à jour et la publie dans la release
+# « android-latest » du dépôt : on la télécharge depuis le téléphone.
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/android-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      # Maven Central limite parfois les téléchargements (erreur 429) :
+      # on réessaie quelques fois avant d'abandonner.
+      - name: Construire l'APK
+        run: |
+          for i in 1 2 3; do
+            flutter build apk --release && exit 0
+            echo "Nouvel essai dans 60 s"; sleep 60
+          done
+          exit 1
+      - name: Publier dans la release android-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk lorcana-collection.apk
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest lorcana-collection.apk \
+            --prerelease \
+            --target "${{ github.sha }}" \
+            --title "Version Android à tester" \
+            --notes "Version construite automatiquement le $(date -u +%d/%m/%Y) à partir de ${GITHUB_SHA::7}. Télécharge lorcana-collection.apk depuis ton téléphone Android et ouvre-le pour l'installer."

@@ -27,6 +27,17 @@ Une seule base de code Flutter pour **iOS, Android, web, macOS, Windows et Linux
 Publiée automatiquement sur GitHub Pages à chaque mise à jour de `main` :
 https://juju921.github.io/lorcana-collection/
 
+## Tester sur Android
+
+À chaque mise à jour, GitHub construit l'app Android et la publie dans la
+release [android-latest](https://github.com/juju921/lorcana-collection/releases/tag/android-latest).
+Sur le téléphone : ouvrir ce lien, télécharger `lorcana-collection.apk`,
+l'ouvrir et autoriser l'installation depuis le navigateur.
+
+Cette version de test est signée avec une clé temporaire : pour passer à une
+version plus récente, désinstaller d'abord l'ancienne (la collection reste sur
+le compte si on est connecté).
+
 ## Lancer l'app
 
 ```bash
