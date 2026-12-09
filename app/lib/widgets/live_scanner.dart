@@ -20,12 +20,17 @@ class LiveScanner extends StatefulWidget {
     required this.matcher,
     required this.paused,
     required this.onFound,
+    required this.onSuggest,
     required this.onUnavailable,
   });
 
   final ScanMatcher matcher;
   final bool paused;
   final ValueChanged<ScanMatch> onFound;
+
+  /// Cartes possibles après une seule lecture incertaine : proposées sans
+  /// arrêter la caméra.
+  final ValueChanged<ScanMatch> onSuggest;
 
   /// Pas de caméra ou permission refusée.
   final ValueChanged<String> onUnavailable;
@@ -46,6 +51,16 @@ class _LiveScannerState extends State<LiveScanner> with WidgetsBindingObserver {
   // deux fois de suite, pour éviter de proposer une carte au hasard.
   String? _pendingId;
   String _hint = 'Vise la carte, bien à plat et éclairée';
+
+  /// Début du texte lu à l'instant, affiché pour qu'on voie que ça lit.
+  String _seen = '';
+
+  // Secours : si le flux vidéo ne donne aucun texte pendant plusieurs images
+  // (certains téléphones), on passe à des photos automatiques.
+  int _blankFrames = 0;
+  bool _photoMode = false;
+  Timer? _photoTimer;
+  bool _capturing = false;
 
   @override
   void initState() {
@@ -84,7 +99,7 @@ class _LiveScannerState extends State<LiveScanner> with WidgetsBindingObserver {
       );
       final controller = CameraController(
         back,
-        ResolutionPreset.high,
+        ResolutionPreset.veryHigh,
         enableAudio: false,
         imageFormatGroup: defaultTargetPlatform == TargetPlatform.android
             ? ImageFormatGroup.nv21
@@ -112,6 +127,8 @@ class _LiveScannerState extends State<LiveScanner> with WidgetsBindingObserver {
   }
 
   Future<void> _stop() async {
+    _photoTimer?.cancel();
+    _photoTimer = null;
     final c = _camera;
     _camera = null;
     if (c == null) return;
@@ -122,43 +139,103 @@ class _LiveScannerState extends State<LiveScanner> with WidgetsBindingObserver {
   }
 
   Future<void> _onFrame(CameraImage image) async {
-    if (_processing || widget.paused || !mounted) return;
+    if (_processing || _photoMode || widget.paused || !mounted) return;
     final now = DateTime.now();
     if (now.difference(_last) < const Duration(milliseconds: 450)) return;
     _last = now;
     final input = _toInputImage(image);
-    if (input == null) return;
+    if (input == null) {
+      _countBlank();
+      return;
+    }
     _processing = true;
     try {
       final text = await _ocr.readImage(input);
       if (!mounted || widget.paused) return;
+      if (text.trim().length < 3) {
+        _countBlank();
+      } else {
+        _blankFrames = 0;
+      }
       _handle(text);
     } catch (_) {
-      // Une image illisible : on passe à la suivante.
+      _countBlank();
     } finally {
       _processing = false;
     }
   }
 
-  void _handle(String text) {
-    if (text.trim().length < 3) {
-      _setHint('Vise la carte, bien à plat et éclairée');
+  void _countBlank() {
+    _blankFrames++;
+    if (_blankFrames >= 8 && !_photoMode) _startPhotoMode();
+  }
+
+  Future<void> _startPhotoMode() async {
+    _photoMode = true;
+    final c = _camera;
+    try {
+      if (c != null && c.value.isStreamingImages) await c.stopImageStream();
+    } catch (_) {}
+    _photoTimer = Timer.periodic(
+      const Duration(milliseconds: 1400),
+      (_) => _capture(auto: true),
+    );
+  }
+
+  /// Photo en pleine résolution (plus nette pour le petit texte du bas).
+  Future<void> _capture({bool auto = false}) async {
+    final c = _camera;
+    if (c == null || _capturing || (auto && widget.paused) || !mounted) return;
+    setState(() => _capturing = true);
+    if (!auto) _setHint('Analyse de la photo…');
+    try {
+      final file = await c.takePicture();
+      final text = await _ocr.read(file.path);
+      if (!mounted || (auto && widget.paused)) return;
+      _handle(text, force: !auto);
+    } catch (e) {
+      if (!auto) _setHint('La photo a échoué, réessaie');
+    } finally {
+      if (mounted) setState(() => _capturing = false);
+    }
+  }
+
+  /// [force] : photo demandée par l'utilisateur, on propose tout de suite ce
+  /// qu'on a trouvé.
+  void _handle(String text, {bool force = false}) {
+    final clean = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (mounted) {
+      setState(
+        () => _seen = clean.length > 48 ? '${clean.substring(0, 48)}…' : clean,
+      );
+    }
+    if (clean.length < 3) {
+      _setHint(
+        force
+            ? 'Aucun texte lu : rapproche la carte et évite les reflets'
+            : 'Vise la carte, bien à plat et éclairée',
+      );
       return;
     }
     final match = widget.matcher.match(text);
     if (match.candidates.isEmpty) {
       _pendingId = null;
-      _setHint('Rapproche-toi : le bas de la carte doit être lisible');
+      _setHint(
+        force
+            ? 'Carte non reconnue : cadre bien le bas de la carte'
+            : 'Rapproche-toi : le bas de la carte doit être lisible',
+      );
       return;
     }
     final top = match.candidates.first.id;
-    if (match.exact || _pendingId == top) {
+    if (match.exact || force || _pendingId == top) {
       _pendingId = null;
       HapticFeedback.mediumImpact();
       widget.onFound(match);
     } else {
       _pendingId = top;
       _setHint('Carte repérée, ne bouge pas…');
+      widget.onSuggest(match);
     }
   }
 
@@ -224,7 +301,7 @@ class _LiveScannerState extends State<LiveScanner> with WidgetsBindingObserver {
         Positioned(
           left: 16,
           right: 16,
-          bottom: 24,
+          bottom: 96,
           child: Center(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -244,10 +321,26 @@ class _LiveScannerState extends State<LiveScanner> with WidgetsBindingObserver {
                     const SizedBox(width: 10),
                   ],
                   Flexible(
-                    child: Text(
-                      widget.paused ? 'Lecture en pause' : _hint,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          widget.paused ? 'Lecture en pause' : _hint,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        if (_seen.isNotEmpty && !widget.paused)
+                          Text(
+                            'Texte lu : $_seen',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 11,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ],
@@ -255,6 +348,22 @@ class _LiveScannerState extends State<LiveScanner> with WidgetsBindingObserver {
             ),
           ),
         ),
+        if (!widget.paused)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 16,
+            child: Center(
+              child: FloatingActionButton.extended(
+                heroTag: 'scan-photo',
+                backgroundColor: AppTheme.gold,
+                foregroundColor: AppTheme.night,
+                onPressed: _capturing ? null : () => _capture(),
+                icon: const Icon(Icons.camera),
+                label: const Text('Analyser'),
+              ),
+            ),
+          ),
         Positioned(
           top: 12,
           right: 12,
