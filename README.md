@@ -45,12 +45,13 @@ flutter run --dart-define=PRICES_BASE_URL=https://<hébergement>/prices
 
 ## Prix quotidiens
 
-Le workflow `prices.yml` tourne chaque jour, lance `prices/bin/update_prices.dart` et publie
-`latest.json` et `history/<set>.json` sur la branche `prices-data`.
+Le workflow `prices.yml` tourne chaque jour, lance `prices/bin/update_prices.dart`, envoie
+`latest.json` et `history/<set>.json` dans le bucket public `prices` de Supabase (lu par l'app),
+et en garde une copie sur la branche `prices-data`.
+Il faut le secret GitHub `SUPABASE_SECRET_KEY` (clé `sb_secret_…` du projet Supabase).
 L'identifiant du jeu Lorcana chez Cardmarket est réglable avec la variable `CM_GAME_ID` (19 par défaut, à vérifier).
 
 ## Reste à faire
 
-- Héberger les fichiers de prix à une adresse lisible par l'app (le dépôt est privé).
 - Notifications push pour les alertes de prix (aujourd'hui l'alerte s'affiche dans la wishlist).
 - Icône, nom définitif, politique de confidentialité, puis publication App Store et Google Play.
