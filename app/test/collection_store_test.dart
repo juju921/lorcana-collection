@@ -50,4 +50,20 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(sync.wishes.keys, ['wish']);
   });
+
+  test('ajout rapide normal et foil', () async {
+    final store = CollectionStore();
+    await store.load();
+    store.adjustQuick('x', foil: false, delta: 1);
+    store.adjustQuick('x', foil: true, delta: 1);
+    store.adjustQuick('x', foil: true, delta: 1);
+    store.add(CollectionEntry(cardId: 'x', condition: CardCondition.played));
+    expect(store.quantityOfKind('x', foil: false), 2);
+    expect(store.quantityOfKind('x', foil: true), 2);
+    store.adjustQuick('x', foil: false, delta: -1); // retire d'abord Near Mint FR
+    store.adjustQuick('x', foil: false, delta: -1);
+    expect(store.quantityOfKind('x', foil: false), 0);
+    store.adjustQuick('x', foil: false, delta: -1); // rien à retirer
+    expect(store.quantityOfKind('x', foil: true), 2);
+  });
 }

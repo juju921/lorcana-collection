@@ -29,6 +29,27 @@ class CollectionStore extends ChangeNotifier {
       .where((e) => e.cardId == cardId)
       .fold(0, (s, e) => s + e.quantity);
 
+  int quantityOfKind(String cardId, {required bool foil}) => _entries.values
+      .where((e) => e.cardId == cardId && e.foil == foil)
+      .fold(0, (s, e) => s + e.quantity);
+
+  /// Ajout ou retrait rapide d'un exemplaire (état Near Mint, langue FR par
+  /// défaut). Pour retirer, on prend d'abord cette ligne, sinon une autre.
+  void adjustQuick(String cardId, {required bool foil, required int delta}) {
+    if (delta > 0) {
+      add(CollectionEntry(cardId: cardId, foil: foil, quantity: delta));
+      return;
+    }
+    final kind = _entries.values
+        .where((e) => e.cardId == cardId && e.foil == foil)
+        .toList();
+    if (kind.isEmpty) return;
+    final defaultKey = CollectionEntry(cardId: cardId, foil: foil).key;
+    final target = kind.firstWhere((e) => e.key == defaultKey,
+        orElse: () => kind.first);
+    changeQuantity(target, delta);
+  }
+
   bool isWished(String cardId) => _wishlist.containsKey(cardId);
   WishlistEntry? wishOf(String cardId) => _wishlist[cardId];
 
