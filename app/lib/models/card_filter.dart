@@ -6,12 +6,12 @@ enum CardSort { set, name, priceDesc, priceAsc, cost }
 
 extension CardSortLabel on CardSort {
   String get label => switch (this) {
-        CardSort.set => 'Set et numéro',
-        CardSort.name => 'Nom',
-        CardSort.priceDesc => 'Prix décroissant',
-        CardSort.priceAsc => 'Prix croissant',
-        CardSort.cost => "Coût d'encre",
-      };
+    CardSort.set => 'Set et numéro',
+    CardSort.name => 'Nom',
+    CardSort.priceDesc => 'Prix décroissant',
+    CardSort.priceAsc => 'Prix croissant',
+    CardSort.cost => "Coût d'encre",
+  };
 }
 
 /// Ordre d'affichage des raretés ; les inconnues passent à la fin.
@@ -44,6 +44,10 @@ class CardFilter {
   bool? inkwell;
   OwnedFilter owned = OwnedFilter.all;
   CardSort sort = CardSort.set;
+
+  /// Affichage en version foil : reflet sur les cartes, prix foil, tri par
+  /// prix foil. Ce n'est pas un filtre (toutes les cartes restent visibles).
+  bool foil = false;
 
   /// Condition supplémentaire (ex. cartes légales dans le format d'un deck).
   bool Function(LorcanaCard card)? extra;
@@ -97,8 +101,9 @@ class CardFilter {
     }).toList();
 
     int bySet(LorcanaCard a, LorcanaCard b) {
-      final d = (a.setReleasedAt ?? DateTime(0))
-          .compareTo(b.setReleasedAt ?? DateTime(0));
+      final d = (a.setReleasedAt ?? DateTime(0)).compareTo(
+        b.setReleasedAt ?? DateTime(0),
+      );
       if (d != 0) return d;
       final s = a.setCode.compareTo(b.setCode);
       return s != 0 ? s : a.collectorNumberValue - b.collectorNumberValue;
