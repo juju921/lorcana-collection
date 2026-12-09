@@ -1,0 +1,116 @@
+// Usage : dart run bin/update_prices.dart <dossier_de_sortie>
+//
+// 1. Télécharge le catalogue et le fichier de prix publics de Cardmarket.
+// 2. Télécharge les cartes depuis l'API Lorcast.
+// 3. Écrit <sortie>/latest.json et ajoute le jour à <sortie>/history/<set>.json.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+import 'package:lorcana_prices/matcher.dart';
+
+/// Identifiant du jeu Lorcana chez Cardmarket. À vérifier sur
+/// https://www.cardmarket.com/fr/Lorcana/Data/Download (variable CM_GAME_ID).
+final cmGameId = Platform.environment['CM_GAME_ID'] ?? '19';
+const cmBase = 'https://downloads.s3.cardmarket.com/productCatalog';
+const lorcastBase = 'https://api.lorcast.com/v0';
+const userAgent = 'lorcana-collection-prices/0.1';
+
+Future<dynamic> getJson(String url) async {
+  final res = await http.get(Uri.parse(url), headers: {'User-Agent': userAgent});
+  if (res.statusCode != 200) {
+    throw HttpException('HTTP ${res.statusCode} sur $url');
+  }
+  return jsonDecode(utf8.decode(res.bodyBytes));
+}
+
+double? num_(Map j, List<String> keys) {
+  for (final k in keys) {
+    final v = j[k];
+    if (v is num && v > 0) return v.toDouble();
+  }
+  return null;
+}
+
+Future<void> main(List<String> args) async {
+  final out = Directory(args.isEmpty ? 'out' : args.first);
+  final today = DateTime.now().toUtc().toIso8601String().substring(0, 10);
+
+  stdout.writeln('Cardmarket : catalogue et prix (jeu $cmGameId)…');
+  final catalog =
+      await getJson('$cmBase/productList/products_singles_$cmGameId.json');
+  final guide = await getJson('$cmBase/priceGuide/price_guide_$cmGameId.json');
+  final products = [
+    for (final p in (catalog['products'] as List))
+      CmProduct(p['idProduct'] as int, p['name'] as String,
+          p['idExpansion'] as int?),
+  ];
+  final guideById = {
+    for (final g in (guide['priceGuides'] as List))
+      g['idProduct'] as int: g as Map,
+  };
+
+  stdout.writeln('Lorcast : sets et cartes…');
+  final sets = (await getJson('$lorcastBase/sets'))['results'] as List;
+  final cards = <LcCard>[];
+  for (final s in sets) {
+    await Future.delayed(const Duration(milliseconds: 150)); // politesse
+    for (final c in await getJson('$lorcastBase/sets/${s['code']}/cards') as List) {
+      final version = c['version'] as String?;
+      final full = version == null || version.isEmpty
+          ? c['name'] as String
+          : '${c['name']} - $version';
+      cards.add(LcCard(c['id'] as String, full, '${s['code']}',
+          int.tryParse('${c['collector_number']}'.replaceAll(RegExp(r'\D'), '')) ?? 0));
+    }
+  }
+
+  final matches = matchProducts(products, cards);
+  stdout.writeln('${matches.length} / ${cards.length} cartes associées.');
+
+  final prices = <String, Map<String, Object?>>{};
+  for (final m in matches.entries) {
+    final g = guideById[m.value];
+    if (g == null) continue;
+    prices[m.key] = {
+      'cardmarketId': m.value,
+      'trend': num_(g, ['trend']),
+      'low': num_(g, ['low']),
+      'avg1': num_(g, ['avg1']),
+      'avg7': num_(g, ['avg7']),
+      'avg30': num_(g, ['avg30']),
+      'trendFoil': num_(g, ['trend-foil', 'trendFoil']),
+      'lowFoil': num_(g, ['low-foil', 'lowFoil']),
+    };
+  }
+
+  await Directory('${out.path}/history').create(recursive: true);
+  await File('${out.path}/latest.json').writeAsString(jsonEncode({
+    'updatedAt': guide['createdAt'] ?? DateTime.now().toUtc().toIso8601String(),
+    'currency': 'EUR',
+    'source': 'Cardmarket price guide',
+    'prices': prices,
+  }));
+
+  // Historique : un fichier par set, un point [date, tendance] par jour.
+  final cardsBySet = <String, List<LcCard>>{};
+  for (final c in cards) {
+    cardsBySet.putIfAbsent(c.setCode, () => []).add(c);
+  }
+  for (final e in cardsBySet.entries) {
+    final file = File('${out.path}/history/${e.key}.json');
+    final history = file.existsSync()
+        ? (jsonDecode(await file.readAsString()) as Map<String, dynamic>)
+        : <String, dynamic>{};
+    for (final c in e.value) {
+      final trend = prices[c.id]?['trend'];
+      if (trend == null) continue;
+      final points = (history[c.id] as List?) ?? [];
+      if (points.isNotEmpty && points.last[0] == today) points.removeLast();
+      points.add([today, trend]);
+      history[c.id] = points;
+    }
+    await file.writeAsString(jsonEncode(history));
+  }
+  stdout.writeln('Prix écrits dans ${out.path}.');
+}

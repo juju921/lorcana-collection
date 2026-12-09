@@ -1,0 +1,38 @@
+name: Prix Cardmarket du jour
+
+on:
+  schedule:
+    - cron: "30 6 * * *" # chaque jour à 7 h 30 (heure de Paris en hiver)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - name: Récupérer l'historique existant
+        run: |
+          git fetch origin prices-data || true
+          mkdir -p out
+          if git rev-parse --verify origin/prices-data >/dev/null 2>&1; then
+            git --work-tree=out checkout origin/prices-data -- .
+            git reset -q
+          fi
+      - name: Calculer les prix
+        working-directory: prices
+        run: |
+          dart pub get
+          dart run bin/update_prices.dart ../out
+      - name: Publier sur la branche prices-data
+        run: |
+          cd out
+          git init -q -b prices-data
+          git config user.name "prices-bot"
+          git config user.email "prices-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "Prix du $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" prices-data
