@@ -30,8 +30,27 @@ class LorcastApi {
     return jsonDecode(utf8.decode(res.bodyBytes));
   }
 
+  /// Sets : déduits du fichier de cartes quand il est disponible (aucune
+  /// requête de plus), sinon demandés à Lorcast.
   Future<List<LorcanaSet>> sets() async {
     if (_sets != null) return _sets!;
+    if (_allCards != null) {
+      try {
+        final cards = await _allCards!;
+        final byCode = <String, LorcanaSet>{};
+        for (final c in cards) {
+          byCode.putIfAbsent(c.setCode,
+              () => LorcanaSet(code: c.setCode, name: c.setName, releasedAt: c.setReleasedAt));
+        }
+        if (byCode.isNotEmpty) {
+          return _sets = byCode.values.toList()
+            ..sort((a, b) => (b.releasedAt ?? DateTime(0))
+                .compareTo(a.releasedAt ?? DateTime(0)));
+        }
+      } catch (_) {
+        // On essaie Lorcast ci-dessous.
+      }
+    }
     final json = await _get('/sets') as Map<String, dynamic>;
     final list = (json['results'] as List)
         .map((e) => LorcanaSet.fromJson(e as Map<String, dynamic>))
@@ -67,7 +86,10 @@ class LorcastApi {
       // On passe au chargement set par set.
     }
     final all = <LorcanaCard>[];
-    for (final set in await sets()) {
+    final json = await _get('/sets') as Map<String, dynamic>;
+    final lorcastSets = (json['results'] as List)
+        .map((e) => LorcanaSet.fromJson(e as Map<String, dynamic>));
+    for (final set in lorcastSets) {
       all.addAll(await cardsOfSet(set.code));
     }
     return all;

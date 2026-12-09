@@ -8,7 +8,7 @@ import '../models/deck.dart';
 import '../models/lorcana_card.dart';
 import '../widgets/filter_panel.dart';
 import 'card_detail_screen.dart';
-import 'catalog_screen.dart';
+import 'deck_builder_screen.dart';
 import 'decks_screen.dart';
 
 class DeckScreen extends StatefulWidget {
@@ -42,8 +42,8 @@ class _DeckScreenState extends State<DeckScreen> {
         final r = await showDeckDialog(context, name: deck.name, format: deck.format);
         if (r != null) {
           store.update(deck, (d) {
-            d.name = r.$1;
-            d.format = r.$2;
+            d.name = r.name;
+            d.format = r.format;
           });
         }
       case _Menu.export:
@@ -142,9 +142,9 @@ class _DeckScreenState extends State<DeckScreen> {
                   ? null
                   : FloatingActionButton.extended(
                       icon: const Icon(Icons.add),
-                      label: const Text('Ajouter des cartes'),
+                      label: const Text('Modifier les cartes'),
                       onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) => CatalogScreen(deckId: deck.id),
+                        builder: (_) => DeckBuilderScreen(deckId: deck.id),
                       )),
                     ),
               body: all == null

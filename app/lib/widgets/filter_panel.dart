@@ -69,19 +69,19 @@ class FilterPanel extends StatelessWidget {
           ),
         ]),
         _Section('Ma collection', [
-          SegmentedButton<OwnedFilter>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: OwnedFilter.all, label: Text('Toutes')),
-              ButtonSegment(value: OwnedFilter.owned, label: Text('Possédées')),
-              ButtonSegment(value: OwnedFilter.missing, label: Text('Manquantes')),
-            ],
-            selected: {filter.owned},
-            onSelectionChanged: (v) {
-              filter.owned = v.first;
-              onChanged();
-            },
-          ),
+          for (final (value, label) in const [
+            (OwnedFilter.all, 'Toutes'),
+            (OwnedFilter.owned, 'Possédées'),
+            (OwnedFilter.missing, 'Manquantes'),
+          ])
+            ChoiceChip(
+              label: Text(label),
+              selected: filter.owned == value,
+              onSelected: (_) {
+                filter.owned = value;
+                onChanged();
+              },
+            ),
         ]),
         _Section('Encre', [
           for (final ink in inkColors.keys)
