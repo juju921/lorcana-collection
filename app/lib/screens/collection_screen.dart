@@ -5,6 +5,7 @@ import '../format.dart';
 import '../models/collection_entry.dart';
 import '../models/lorcana_card.dart';
 import 'card_detail_screen.dart';
+import 'scan_screen.dart';
 import '../widgets/card_image.dart';
 
 class CollectionScreen extends StatelessWidget {
@@ -15,13 +16,20 @@ class CollectionScreen extends StatelessWidget {
     final scope = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Ma collection')),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const ScanScreen())),
+        icon: const Icon(Icons.document_scanner_outlined),
+        label: const Text('Scanner'),
+      ),
       body: ListenableBuilder(
         listenable: Listenable.merge([scope.collection, scope.prices]),
         builder: (context, _) {
           final entries = scope.collection.entries;
           if (entries.isEmpty) {
             return const Center(
-              child: Text('Ajoute des cartes depuis le catalogue.'),
+              child: Text('Ajoute des cartes depuis le catalogue,\nou scanne-les avec le bouton Scanner.',
+                  textAlign: TextAlign.center),
             );
           }
           var total = 0.0;

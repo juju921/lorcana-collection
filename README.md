@@ -56,6 +56,13 @@ et en garde une copie sur la branche `prices-data`.
 Il faut le secret GitHub `SUPABASE_SECRET_KEY` (clé `sb_secret_…` du projet Supabase).
 L'identifiant du jeu Lorcana chez Cardmarket est réglable avec la variable `CM_GAME_ID` (19 par défaut, à vérifier).
 
+## Scan des cartes
+
+Sur iPhone et Android, le bouton **Scanner** (onglet Collection ou catalogue) prend la carte en photo.
+Le texte est lu sur l'appareil (ML Kit, hors ligne) et la carte est retrouvée grâce au repère
+« 123/204 • FR • 7 » du bas de carte, quelle que soit sa langue. Sur le web et l'ordinateur,
+la saisie rapide « set-numéro » (ex. `7-123`) fait la même chose.
+
 ## Reste à faire
 
 - Notifications push pour les alertes de prix (aujourd'hui l'alerte s'affiche dans la wishlist).
