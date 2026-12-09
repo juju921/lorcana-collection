@@ -33,6 +33,17 @@ flutter run -d macos           # ou windows / linux / un téléphone
 flutter run --dart-define=PRICES_BASE_URL=https://<hébergement>/prices
 ```
 
+## Comptes et synchro (Supabase)
+
+1. Crée un projet gratuit sur [supabase.com](https://supabase.com).
+2. Dans **SQL Editor**, exécute `supabase/migrations/0001_collection.sql`.
+3. Récupère l'URL du projet et la clé *publishable* (Project Settings > API Keys).
+4. Lance l'app avec :
+   `flutter run --dart-define=SUPABASE_URL=https://xxxx.supabase.co --dart-define=SUPABASE_KEY=...`
+
+Sans ces valeurs, l'app marche hors ligne et l'onglet Compte l'indique.
+À la connexion, les cartes présentes seulement sur l'appareil sont envoyées sur le compte, puis le compte fait foi.
+
 ## Prix quotidiens
 
 Le workflow `prices.yml` tourne chaque jour, lance `prices/bin/update_prices.dart` et publie
@@ -42,6 +53,5 @@ L'identifiant du jeu Lorcana chez Cardmarket est réglable avec la variable `CM_
 ## Reste à faire
 
 - Héberger les fichiers de prix à une adresse lisible par l'app (le dépôt est privé).
-- Comptes et synchro entre appareils (aujourd'hui la collection est stockée sur l'appareil).
 - Notifications push pour les alertes de prix (aujourd'hui l'alerte s'affiche dans la wishlist).
 - Icône, nom définitif, politique de confidentialité, puis publication App Store et Google Play.

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'services/account_service.dart';
 import 'services/collection_store.dart';
 import 'services/lorcast_api.dart';
 import 'services/price_service.dart';
@@ -11,12 +12,14 @@ class AppScope extends InheritedWidget {
     required this.api,
     required this.prices,
     required this.collection,
+    required this.account,
     required super.child,
   });
 
   final LorcastApi api;
   final PriceService prices;
   final CollectionStore collection;
+  final AccountService account;
 
   static AppScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!;

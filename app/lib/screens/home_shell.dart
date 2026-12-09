@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'account_screen.dart';
 import 'catalog_screen.dart';
 import 'collection_screen.dart';
 import 'wishlist_screen.dart';
@@ -15,11 +16,17 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
-  static const _pages = [CatalogScreen(), CollectionScreen(), WishlistScreen()];
+  static const _pages = [
+    CatalogScreen(),
+    CollectionScreen(),
+    WishlistScreen(),
+    AccountScreen(),
+  ];
   static const _destinations = [
     (Icons.grid_view_outlined, Icons.grid_view, 'Catalogue'),
     (Icons.collections_bookmark_outlined, Icons.collections_bookmark, 'Collection'),
     (Icons.favorite_border, Icons.favorite, 'Wishlist'),
+    (Icons.person_outline, Icons.person, 'Compte'),
   ];
 
   @override
