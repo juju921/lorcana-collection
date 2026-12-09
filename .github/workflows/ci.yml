@@ -21,6 +21,24 @@ jobs:
       - run: flutter test
       - run: flutter build web
 
+  android:
+    # Vérifie que l'app mobile compile (scan ML Kit, appareil photo).
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter build apk --debug
+
   prices:
     runs-on: ubuntu-latest
     defaults:

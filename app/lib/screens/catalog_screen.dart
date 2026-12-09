@@ -5,6 +5,7 @@ import '../models/card_filter.dart';
 import '../models/lorcana_card.dart';
 import '../widgets/card_grid_tile.dart';
 import '../widgets/catalog_toolbar.dart';
+import 'scan_screen.dart';
 import '../widgets/filter_panel.dart';
 
 /// Toutes les cartes, avec recherche, filtres, choix du set et tri.
@@ -155,7 +156,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Catalogue')),
+      appBar: AppBar(
+        title: const Text('Catalogue'),
+        actions: [
+          IconButton(
+            tooltip: 'Scanner des cartes',
+            icon: const Icon(Icons.document_scanner_outlined),
+            onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ScanScreen())),
+          ),
+        ],
+      ),
       body: wide
           ? Row(children: [
               SizedBox(width: 300, child: _panel()),
