@@ -53,6 +53,7 @@ Future<void> main(List<String> args) async {
   stdout.writeln('Lorcast : sets et cartes…');
   final sets = (await getJson('$lorcastBase/sets'))['results'] as List;
   final cards = <LcCard>[];
+  final allCards = <Map<String, Object?>>[]; // toutes les cartes, pour l'app
   for (final s in sets) {
     await Future.delayed(const Duration(milliseconds: 150)); // politesse
     for (final c in await getJson('$lorcastBase/sets/${s['code']}/cards') as List) {
@@ -60,6 +61,33 @@ Future<void> main(List<String> args) async {
       final full = version == null || version.isEmpty
           ? c['name'] as String
           : '${c['name']} - $version';
+      final digital = (c['image_uris'] as Map?)?['digital'] as Map?;
+      allCards.add({
+        'id': c['id'],
+        'name': c['name'],
+        'version': c['version'],
+        'collector_number': c['collector_number'],
+        'rarity': c['rarity'],
+        'ink': c['ink'],
+        'inks': c['inks'],
+        'cost': c['cost'],
+        'inkwell': c['inkwell'],
+        'type': c['type'],
+        'classifications': c['classifications'],
+        'text': c['text'],
+        'strength': c['strength'],
+        'willpower': c['willpower'],
+        'lore': c['lore'],
+        'image_uris': {
+          'digital': {
+            'small': digital?['small'],
+            'normal': digital?['normal'],
+            'large': digital?['large'],
+          }
+        },
+        'set': {'code': '${s['code']}', 'name': s['name']},
+        'set_released_at': s['released_at'],
+      });
       cards.add(LcCard(c['id'] as String, full, '${s['code']}',
           int.tryParse('${c['collector_number']}'.replaceAll(RegExp(r'\D'), '')) ?? 0));
     }
@@ -85,6 +113,10 @@ Future<void> main(List<String> args) async {
   }
 
   await Directory('${out.path}/history').create(recursive: true);
+  await File('${out.path}/cards.json').writeAsString(jsonEncode({
+    'updatedAt': DateTime.now().toUtc().toIso8601String(),
+    'cards': allCards,
+  }));
   await File('${out.path}/latest.json').writeAsString(jsonEncode({
     'updatedAt': guide['createdAt'] ?? DateTime.now().toUtc().toIso8601String(),
     'currency': 'EUR',
@@ -92,7 +124,7 @@ Future<void> main(List<String> args) async {
     'prices': prices,
   }));
 
-  // Historique : un fichier par set, un point [date, tendance] par jour.
+  // Historique : un fichier par set, un point [date, tendance, foil] par jour.
   final cardsBySet = <String, List<LcCard>>{};
   for (final c in cards) {
     cardsBySet.putIfAbsent(c.setCode, () => []).add(c);
@@ -107,7 +139,8 @@ Future<void> main(List<String> args) async {
       if (trend == null) continue;
       final points = (history[c.id] as List?) ?? [];
       if (points.isNotEmpty && points.last[0] == today) points.removeLast();
-      points.add([today, trend]);
+      // [date, tendance, tendance foil]
+      points.add([today, trend, prices[c.id]?['trendFoil']]);
       history[c.id] = points;
     }
     await file.writeAsString(jsonEncode(history));

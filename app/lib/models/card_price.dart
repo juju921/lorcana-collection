@@ -39,5 +39,6 @@ class CardPrice {
 class PricePoint {
   final DateTime date;
   final double trend;
-  const PricePoint(this.date, this.trend);
+  final double? trendFoil;
+  const PricePoint(this.date, this.trend, [this.trendFoil]);
 }

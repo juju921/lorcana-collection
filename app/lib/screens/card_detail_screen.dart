@@ -67,23 +67,8 @@ class CardDetailScreen extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 24),
-            Text('Historique du prix tendance',
-                style: Theme.of(context).textTheme.titleMedium),
+            _PriceEvolution(card: card, price: price),
             const SizedBox(height: 8),
-            SizedBox(
-              height: 200,
-              child: FutureBuilder<List<PricePoint>>(
-                future: scope.prices.history(card.setCode, card.id),
-                builder: (context, snap) {
-                  final points = snap.data ?? const [];
-                  if (points.length < 2) {
-                    return const Center(
-                        child: Text("Pas encore assez d'historique"));
-                  }
-                  return _HistoryChart(points: points);
-                },
-              ),
-            ),
             if (card.text != null) ...[
               const SizedBox(height: 24),
               Text(card.text!),
@@ -232,37 +217,223 @@ class _PriceTable extends StatelessWidget {
   }
 }
 
+/// Points approximatifs à partir des moyennes Cardmarket du jour.
+List<PricePoint> recentTrendPoints(CardPrice? p, DateTime? updatedAt) {
+  if (p == null) return const [];
+  final today = updatedAt ?? DateTime.now();
+  return [
+    if (p.avg30 != null) PricePoint(today.subtract(const Duration(days: 30)), p.avg30!),
+    if (p.avg7 != null) PricePoint(today.subtract(const Duration(days: 7)), p.avg7!),
+    if (p.avg1 != null) PricePoint(today.subtract(const Duration(days: 1)), p.avg1!),
+    if (p.trend != null) PricePoint(today, p.trend!),
+  ];
+}
+
+enum _Period { month, quarter, all }
+
+/// Graphique d'évolution du prix, avec choix normal/foil et de la période.
+class _PriceEvolution extends StatefulWidget {
+  const _PriceEvolution({required this.card, required this.price});
+
+  final LorcanaCard card;
+  final CardPrice? price;
+
+  @override
+  State<_PriceEvolution> createState() => _PriceEvolutionState();
+}
+
+class _PriceEvolutionState extends State<_PriceEvolution> {
+  bool _foil = false;
+  _Period _period = _Period.month;
+  Future<List<PricePoint>>? _history;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _history ??= AppScope.of(context)
+        .prices
+        .history(widget.card.setCode, widget.card.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final prices = AppScope.of(context).prices;
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                Text('Évolution du prix', style: theme.textTheme.titleMedium),
+                Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  SegmentedButton<_Period>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: _Period.month, label: Text('30 j')),
+                      ButtonSegment(value: _Period.quarter, label: Text('90 j')),
+                      ButtonSegment(value: _Period.all, label: Text('Tout')),
+                    ],
+                    selected: {_period},
+                    onSelectionChanged: (v) => setState(() => _period = v.first),
+                  ),
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Text('Foil'),
+                    const SizedBox(width: 6),
+                    Switch(
+                      value: _foil,
+                      onChanged: (v) => setState(() => _foil = v),
+                    ),
+                  ]),
+                ]),
+              ],
+            ),
+            const SizedBox(height: 12),
+            FutureBuilder<List<PricePoint>>(
+              future: _history,
+              builder: (context, snap) {
+                if (snap.connectionState != ConnectionState.done) {
+                  return const SizedBox(
+                      height: 240, child: Center(child: CircularProgressIndicator()));
+                }
+                final history = snap.data ?? const [];
+                final useAverages = history.length < 7;
+                var points = useAverages
+                    ? (_foil ? const <PricePoint>[] : recentTrendPoints(widget.price, prices.updatedAt))
+                    : [
+                        for (final p in history)
+                          if (!_foil)
+                            p
+                          else if (p.trendFoil != null)
+                            PricePoint(p.date, p.trendFoil!),
+                      ];
+                if (!useAverages && _period != _Period.all) {
+                  final days = _period == _Period.month ? 30 : 90;
+                  final from = points.isEmpty
+                      ? DateTime.now()
+                      : points.last.date.subtract(Duration(days: days));
+                  points = points.where((p) => !p.date.isBefore(from)).toList();
+                }
+                if (points.length < 2) {
+                  return SizedBox(
+                    height: 120,
+                    child: Center(
+                      child: Text(
+                        _foil
+                            ? "L'historique foil se construit jour après jour. Reviens dans quelques jours."
+                            : 'Pas encore de données de prix pour cette carte.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 240, child: _HistoryChart(points: points)),
+                    const SizedBox(height: 8),
+                    Text(
+                      useAverages
+                          ? "Moyennes Cardmarket sur 30 jours, 7 jours, 1 jour, puis tendance du jour. "
+                              "La courbe jour par jour se remplit chaque matin."
+                          : 'Prix tendance Cardmarket, un point par jour.',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _HistoryChart extends StatelessWidget {
   const _HistoryChart({required this.points});
 
   final List<PricePoint> points;
 
+  static String _dmy(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.primary;
+    final scheme = Theme.of(context).colorScheme;
+    final line = scheme.onSurface;
     final start = points.first.date;
+    double x(PricePoint p) => p.date.difference(start).inHours / 24;
+    DateTime dateAt(double v) => start.add(Duration(hours: (v * 24).round()));
+    final span = x(points.last);
+    final maxY = points.map((p) => p.trend).reduce((a, b) => a > b ? a : b);
+    final textStyle = Theme.of(context).textTheme.bodySmall;
+    final grid = scheme.outlineVariant.withValues(alpha: 0.5);
     return LineChart(LineChartData(
-      gridData: const FlGridData(show: false),
+      minY: 0,
+      maxY: maxY * 1.15,
+      gridData: FlGridData(
+        show: true,
+        verticalInterval: span <= 0 ? 1 : span / 5,
+        getDrawingHorizontalLine: (_) => FlLine(color: grid, strokeWidth: 1),
+        getDrawingVerticalLine: (_) => FlLine(color: grid, strokeWidth: 1),
+      ),
       borderData: FlBorderData(show: false),
-      titlesData: const FlTitlesData(
-        topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      titlesData: FlTitlesData(
+        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: 52,
+            interval: span <= 0 ? 1 : span / 5,
+            getTitlesWidget: (value, meta) => SideTitleWidget(
+              meta: meta,
+              angle: -0.8,
+              child: Text(_dmy(dateAt(value)), style: textStyle),
+            ),
+          ),
+        ),
         leftTitles: AxisTitles(
-          sideTitles: SideTitles(showTitles: true, reservedSize: 44),
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: 60,
+            getTitlesWidget: (value, meta) => SideTitleWidget(
+              meta: meta,
+              child: Text(euros(value), style: textStyle),
+            ),
+          ),
+        ),
+      ),
+      lineTouchData: LineTouchData(
+        touchTooltipData: LineTouchTooltipData(
+          getTooltipColor: (_) => scheme.inverseSurface,
+          getTooltipItems: (spots) => [
+            for (final s in spots)
+              LineTooltipItem(
+                '${_dmy(dateAt(s.x))}\n${euros(s.y)}',
+                TextStyle(
+                    color: scheme.onInverseSurface, fontWeight: FontWeight.w600),
+              ),
+          ],
         ),
       ),
       lineBarsData: [
         LineChartBarData(
-          spots: [
-            for (final p in points)
-              FlSpot(p.date.difference(start).inDays.toDouble(), p.trend),
-          ],
-          color: color,
-          barWidth: 2,
-          dotData: const FlDotData(show: false),
-          belowBarData:
-              BarAreaData(show: true, color: color.withValues(alpha: 0.15)),
+          spots: [for (final p in points) FlSpot(x(p), p.trend)],
+          color: line,
+          barWidth: 2.5,
+          dotData: FlDotData(
+            show: points.length <= 120,
+            getDotPainter: (_, _, _, _) =>
+                FlDotCirclePainter(radius: 3.5, color: line, strokeWidth: 0),
+          ),
         ),
       ],
     ));
