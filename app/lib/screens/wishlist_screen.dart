@@ -8,13 +8,16 @@ import '../widgets/card_image.dart';
 import 'card_detail_screen.dart';
 
 class WishlistScreen extends StatelessWidget {
-  const WishlistScreen({super.key});
+  const WishlistScreen({super.key, this.showAppBar = true});
+
+  /// Faux quand l'écran est affiché dans un onglet de « Ma collection ».
+  final bool showAppBar;
 
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Wishlist')),
+      appBar: showAppBar ? AppBar(title: const Text('Wishlist')) : null,
       body: ListenableBuilder(
         listenable: Listenable.merge([scope.collection, scope.prices]),
         builder: (context, _) {

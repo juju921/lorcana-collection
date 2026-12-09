@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lorcana_collection/models/lorcana_card.dart';
 import 'package:lorcana_collection/models/scan_matcher.dart';
 
-LorcanaCard c(String id, String name, String version, String set, String num) => LorcanaCard(
+LorcanaCard c(String id, String name, String version, String set, String num) =>
+    LorcanaCard(
       id: id,
       name: name,
       version: version,
@@ -43,5 +44,15 @@ void main() {
     expect(m.quickEntry('7-123')?.id, 'c');
     expect(m.quickEntry('p1 5')?.id, 'd');
     expect(m.quickEntry('7-999'), isNull);
+  });
+
+  test('propose les autres versions de la carte lue', () {
+    final withReprint = ScanMatcher([
+      ...cards,
+      c('e', 'Stitch', 'Rock Star', '9', '88'),
+    ]);
+    final r = withReprint.match('123/204 • FR • 7');
+    expect(r.exact, isTrue);
+    expect(r.candidates.map((x) => x.id), ['c', 'e']);
   });
 }

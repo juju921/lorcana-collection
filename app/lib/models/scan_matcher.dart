@@ -22,17 +22,21 @@ class ScanMatch {
 /// anglais).
 class ScanMatcher {
   ScanMatcher(this.cards)
-      : _byKey = {
-          for (final c in cards) '${c.setCode.toUpperCase()}#${c.collectorNumberValue}': c,
-        };
+    : _byKey = {
+        for (final c in cards)
+          '${c.setCode.toUpperCase()}#${c.collectorNumberValue}': c,
+      };
 
   final List<LorcanaCard> cards;
   final Map<String, LorcanaCard> _byKey;
 
   static final _footer = RegExp(
-      r'(\d{1,3})\s*/\s*[A-Z]?\d{1,3}\s*[•·.\-*]?\s*([A-Z]{2})\s*[•·.\-*]?\s*([A-Z]{0,3}\d{1,3})',
-      caseSensitive: false);
-  static final _quick = RegExp(r'^\s*([A-Za-z]{0,3}\d{1,3})\s*[-–—/#: ]\s*(\d{1,3})\s*$');
+    r'(\d{1,3})\s*/\s*[A-Z]?\d{1,3}\s*[•·.\-*]?\s*([A-Z]{2})\s*[•·.\-*]?\s*([A-Z]{0,3}\d{1,3})',
+    caseSensitive: false,
+  );
+  static final _quick = RegExp(
+    r'^\s*([A-Za-z]{0,3}\d{1,3})\s*[-–—/#: ]\s*(\d{1,3})\s*$',
+  );
 
   LorcanaCard? byNumber(String setCode, int number) =>
       _byKey['${setCode.toUpperCase()}#$number'];
@@ -44,6 +48,14 @@ class ScanMatcher {
     return byNumber(m.group(1)!, int.parse(m.group(2)!));
   }
 
+  /// La carte trouvée suivie de ses autres versions (même nom complet dans
+  /// d'autres sets, version Enchantée…), pour laisser choisir la bonne.
+  List<LorcanaCard> withVariants(LorcanaCard card) => [
+    card,
+    for (final c in cards)
+      if (c.id != card.id && c.fullName == card.fullName) c,
+  ];
+
   ScanMatch match(String ocrText) {
     final text = ocrText.replaceAll('\n', ' ');
     for (final m in _footer.allMatches(text)) {
@@ -51,7 +63,9 @@ class ScanMatcher {
       final lang = m.group(2)!.toUpperCase();
       final set = m.group(3)!.toUpperCase();
       final card = byNumber(set, number);
-      if (card != null) return ScanMatch([card], language: lang, exact: true);
+      if (card != null) {
+        return ScanMatch(withVariants(card), language: lang, exact: true);
+      }
     }
     return ScanMatch(_byName(ocrText));
   }
@@ -68,7 +82,10 @@ class ScanMatcher {
     if (words.isEmpty) return const [];
     final scored = <(LorcanaCard, double)>[];
     for (final c in cards) {
-      final nameWords = _norm(c.fullName).split(' ').where((w) => w.length > 2).toList();
+      final nameWords = _norm(c.fullName)
+          .split(' ')
+          .where((w) => w.length > 2)
+          .toList();
       if (nameWords.isEmpty) continue;
       final hits = nameWords.where(words.contains).length;
       if (hits == 0) continue;

@@ -12,7 +12,7 @@ import 'lore_counter_screen.dart';
 import 'scan_screen.dart';
 
 /// Onglets vers lesquels l'accueil peut renvoyer.
-enum HomeTarget { catalog, collection, decks, wishlist, account }
+enum HomeTarget { catalog, collection, decks, wishlist, account, scan }
 
 /// Page d'accueil : la valeur de la collection, les actions principales et
 /// les cartes dont le prix bouge en ce moment.
@@ -142,6 +142,20 @@ class _Hero extends StatelessWidget {
                   letterSpacing: 1.5,
                 ),
               ),
+              const Spacer(),
+              // Sur mobile, le compte s'ouvre d'ici (sur ordinateur, depuis
+              // le bas du menu latéral).
+              if (MediaQuery.sizeOf(context).width < 720)
+                IconButton(
+                  tooltip: 'Mon compte',
+                  onPressed: () => onOpen(HomeTarget.account),
+                  icon: Icon(
+                    scope.account.signedIn
+                        ? Icons.account_circle
+                        : Icons.account_circle_outlined,
+                    size: 30,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 12),
