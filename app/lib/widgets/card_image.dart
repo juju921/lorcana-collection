@@ -20,6 +20,9 @@ class CardImage extends StatelessWidget {
             ? placeholder
             : Image.network(url!,
                 fit: BoxFit.cover,
+                // Sur le web, affiche l'image même si son serveur n'envoie pas
+                // d'en-têtes CORS.
+                webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                 errorBuilder: (_, _, _) => placeholder),
       ),
     );

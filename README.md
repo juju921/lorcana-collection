@@ -22,6 +22,11 @@ Une seule base de code Flutter pour **iOS, Android, web, macOS, Windows et Linux
   chaque fiche carte a donc un bouton « Voir les offres en direct » qui ouvre Cardmarket.
 - Cardmarket et Lorcast n'ont pas d'identifiant commun : `prices/lib/matcher.dart` associe les cartes par nom puis par set.
 
+## Version web
+
+Publiée automatiquement sur GitHub Pages à chaque mise à jour de `main` :
+https://juju921.github.io/lorcana-collection/
+
 ## Lancer l'app
 
 ```bash
