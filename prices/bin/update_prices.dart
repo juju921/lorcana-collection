@@ -78,6 +78,7 @@ Future<void> main(List<String> args) async {
         'strength': c['strength'],
         'willpower': c['willpower'],
         'lore': c['lore'],
+        'legalities': c['legalities'],
         'image_uris': {
           'digital': {
             'small': digital?['small'],

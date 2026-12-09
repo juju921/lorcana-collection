@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
 import '../models/card_filter.dart';
+import '../models/deck.dart';
 import '../models/lorcana_card.dart';
 import '../widgets/card_grid_tile.dart';
 import '../widgets/filter_panel.dart';
@@ -71,7 +72,10 @@ class _ActiveFilters extends StatelessWidget {
 
 /// Toutes les cartes, avec recherche, filtres, choix du set et tri.
 class CatalogScreen extends StatefulWidget {
-  const CatalogScreen({super.key});
+  const CatalogScreen({super.key, this.deckId});
+
+  /// En mode ajout au deck : les tuiles ont des boutons + / −.
+  final String? deckId;
 
   @override
   State<CatalogScreen> createState() => _CatalogScreenState();
@@ -80,6 +84,8 @@ class CatalogScreen extends StatefulWidget {
 class _CatalogScreenState extends State<CatalogScreen> {
   final _filter = CardFilter();
   List<LorcanaCard>? _cards;
+  FormatRules? _rules;
+  bool _legalOnly = true;
   List<LorcanaSet> _sets = [];
   String? _error;
   bool _started = false;
@@ -101,6 +107,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       if (!mounted) return;
       setState(() {
         _cards = results[0] as List<LorcanaCard>;
+        _rules = FormatRules(_cards!);
         _sets = results[1] as List<LorcanaSet>;
       });
     } catch (e) {
@@ -143,6 +150,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final wide = MediaQuery.sizeOf(context).width >= 1000;
+    final deck =
+        widget.deckId == null ? null : scope.decks.byId(widget.deckId!);
+    final rules = _rules;
+    _filter.extra = deck != null && _legalOnly && rules != null
+        ? (c) => rules.isLegal(c, deck.format)
+        : null;
 
     if (_error != null) {
       return Scaffold(
@@ -158,7 +171,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     }
 
     final body = ListenableBuilder(
-      listenable: Listenable.merge([scope.prices, scope.collection]),
+      listenable: Listenable.merge([scope.prices, scope.collection, scope.decks]),
       builder: (context, _) {
         final cards = _cards;
         if (cards == null) {
@@ -206,17 +219,37 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   )
                 : GridView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    gridDelegate: cardGridDelegate(),
+                    gridDelegate: cardGridDelegate(deckMode: deck != null),
                     itemCount: shown.length,
-                    itemBuilder: (_, i) => CardGridTile(card: shown[i]),
+                    itemBuilder: (_, i) =>
+                        CardGridTile(card: shown[i], deck: deck),
                   ),
           ),
         ]);
       },
     );
 
+    final appBar = deck == null
+        ? AppBar(title: const Text('Catalogue'))
+        : AppBar(
+            title: ListenableBuilder(
+              listenable: scope.decks,
+              builder: (context, _) =>
+                  Text('${deck.name} · ${deck.size}/$deckMinCards'),
+            ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: FilterChip(
+                  label: Text('Autorisées en ${deck.format.label.split(' ').first}'),
+                  selected: _legalOnly,
+                  onSelected: (v) => setState(() => _legalOnly = v),
+                ),
+              ),
+            ],
+          );
     return Scaffold(
-      appBar: AppBar(title: const Text('Catalogue')),
+      appBar: appBar,
       body: wide
           ? Row(children: [
               SizedBox(width: 300, child: _panel()),

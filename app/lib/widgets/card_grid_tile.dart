@@ -2,16 +2,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
 import '../format.dart';
+import '../models/deck.dart';
 import '../models/lorcana_card.dart';
 import '../screens/card_detail_screen.dart';
 import 'card_image.dart';
 import 'filter_panel.dart';
 
 class CardGridTile extends StatelessWidget {
-  const CardGridTile({super.key, required this.card, this.subtitle});
+  const CardGridTile({super.key, required this.card, this.subtitle, this.deck});
 
   final LorcanaCard card;
   final String? subtitle;
+
+  /// Si présent, affiche les boutons pour ajouter ou retirer la carte du deck.
+  final Deck? deck;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +63,7 @@ class CardGridTile extends StatelessWidget {
                       style: Theme.of(context).textTheme.labelMedium),
                 ),
               ]),
+              if (deck != null) _DeckStepper(deck: deck!, card: card),
             ],
           );
         },
@@ -68,10 +73,38 @@ class CardGridTile extends StatelessWidget {
 }
 
 /// Grille responsive : plus de colonnes sur tablette et desktop.
-SliverGridDelegate cardGridDelegate() =>
-    const SliverGridDelegateWithMaxCrossAxisExtent(
+SliverGridDelegate cardGridDelegate({bool deckMode = false}) =>
+    SliverGridDelegateWithMaxCrossAxisExtent(
       maxCrossAxisExtent: 180,
-      childAspectRatio: 0.58,
+      childAspectRatio: deckMode ? 0.5 : 0.58,
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
     );
+
+class _DeckStepper extends StatelessWidget {
+  const _DeckStepper({required this.deck, required this.card});
+
+  final Deck deck;
+  final LorcanaCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = AppScope.of(context).decks;
+    final qty = deck.cards[card.id] ?? 0;
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      IconButton(
+        visualDensity: VisualDensity.compact,
+        tooltip: 'Retirer du deck',
+        icon: const Icon(Icons.remove_circle_outline),
+        onPressed: qty == 0 ? null : () => store.setQuantity(deck, card.id, qty - 1),
+      ),
+      Text('$qty', style: Theme.of(context).textTheme.titleMedium),
+      IconButton(
+        visualDensity: VisualDensity.compact,
+        tooltip: 'Ajouter au deck',
+        icon: const Icon(Icons.add_circle),
+        onPressed: () => store.setQuantity(deck, card.id, qty + 1),
+      ),
+    ]);
+  }
+}

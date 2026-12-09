@@ -45,6 +45,9 @@ class CardFilter {
   OwnedFilter owned = OwnedFilter.all;
   CardSort sort = CardSort.set;
 
+  /// Condition supplémentaire (ex. cartes légales dans le format d'un deck).
+  bool Function(LorcanaCard card)? extra;
+
   int get activeCount =>
       sets.length +
       inks.length +
@@ -71,6 +74,7 @@ class CardFilter {
   }) {
     final q = query.trim().toLowerCase();
     final result = cards.where((c) {
+      if (extra != null && !extra!(c)) return false;
       if (q.isNotEmpty &&
           !c.fullName.toLowerCase().contains(q) &&
           !(c.text?.toLowerCase().contains(q) ?? false) &&
