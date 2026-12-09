@@ -19,6 +19,9 @@ class LorcanaCard {
   final List<String> classifications;
   final DateTime? setReleasedAt;
 
+  /// Légalité par format telle que fournie par Lorcast (ex. core: legal).
+  final Map<String, String> legalities;
+
   const LorcanaCard({
     required this.id,
     required this.name,
@@ -38,6 +41,7 @@ class LorcanaCard {
     this.inks = const [],
     this.classifications = const [],
     this.setReleasedAt,
+    this.legalities = const {},
   });
 
   int get collectorNumberValue =>
@@ -76,6 +80,8 @@ class LorcanaCard {
           .map((e) => '$e')
           .toList(),
       setReleasedAt: DateTime.tryParse('${json['set_released_at']}'),
+      legalities: ((json['legalities'] as Map?) ?? const {})
+          .map((k, v) => MapEntry('$k', '$v')),
     );
   }
 }
