@@ -4,6 +4,7 @@ import '../app_scope.dart';
 import '../format.dart';
 import '../models/lorcana_card.dart';
 import '../models/market_movers.dart';
+import '../models/price_alert.dart';
 import '../theme.dart';
 import '../widgets/card_image.dart';
 import '../widgets/set_grid.dart';
@@ -45,6 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
             scope.prices,
             scope.decks,
             scope.account,
+            scope.alerts,
           ]),
           builder: (context, _) => FutureBuilder<List<LorcanaCard>>(
             future: _cards,
@@ -66,6 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               _Hero(onOpen: widget.onOpen, wide: wide),
+                              _AlertsBanner(byId: byId),
                               const SizedBox(height: 24),
                               _Stats(onOpen: widget.onOpen, wide: wide),
                               const SizedBox(height: 12),
@@ -378,6 +381,107 @@ class _StatTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: text.bodyMedium?.copyWith(color: Colors.white70),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cartes suivies dont le prix a fortement monté.
+class _AlertsBanner extends StatelessWidget {
+  const _AlertsBanner({required this.byId});
+
+  final Map<String, LorcanaCard> byId;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    final hits = triggeredAlerts(
+      scope.alerts.alerts,
+      (id, {required foil}) => scope.prices.priceOf(id)?.priceFor(foil: foil),
+    ).where((t) => byId.containsKey(t.alert.cardId)).toList();
+    if (hits.isEmpty) return const SizedBox.shrink();
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: Card(
+        margin: EdgeInsets.zero,
+        color: const Color(0xFF1E3A2A),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: Color(0xFF5BD18B)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.notifications_active,
+                    color: Color(0xFF5BD18B),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      hits.length == 1
+                          ? 'Alerte : une carte a pris de la valeur'
+                          : 'Alerte : ${hits.length} cartes ont pris de la valeur',
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              for (final t in hits)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: SizedBox(
+                    width: 36,
+                    child: CardImage(
+                      url: byId[t.alert.cardId]!.imageSmall,
+                      radius: 4,
+                    ),
+                  ),
+                  title: Text(
+                    byId[t.alert.cardId]!.fullName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    '${euros(t.alert.basePrice)} → ${euros(t.currentPrice)}'
+                    '${t.alert.foil ? ' · Foil' : ''}',
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '+${(t.change * 100).round()} %',
+                        style: const TextStyle(
+                          color: Color(0xFF5BD18B),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Vu : repartir de ce prix',
+                        onPressed: () =>
+                            scope.alerts.rebase(t.alert.cardId, t.currentPrice),
+                        icon: const Icon(Icons.check),
+                      ),
+                    ],
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          CardDetailScreen(card: byId[t.alert.cardId]!),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
