@@ -1,0 +1,47 @@
+# Lorcana Collection
+
+Application de collection de cartes Disney Lorcana avec suivi des prix en euros.
+Une seule base de code Flutter pour **iOS, Android, web, macOS, Windows et Linux**.
+
+> Application non officielle, non affiliée à Disney ni à Ravensburger.
+
+## Contenu
+
+| Dossier | Rôle |
+|---|---|
+| `app/` | L'application Flutter : catalogue, collection, wishlist, prix, historique |
+| `prices/` | Script Dart qui calcule chaque jour les prix en € |
+| `.github/workflows/` | CI (analyse, tests, build web) et mise à jour quotidienne des prix |
+
+## Sources de données
+
+- **Cartes** : API publique [Lorcast](https://lorcast.com) (sans clé). Les cartes sont mises en cache en mémoire.
+- **Prix en €** : [fichier de prix public de Cardmarket](https://news.cardmarket.com/en/Magic/were-making-the-price-guide-and-product-catalogue-available-for-download),
+  mis à jour **une fois par jour** (tendance, prix bas, moyennes 1/7/30 jours, foil).
+  L'API temps réel de Cardmarket n'accepte plus de nouvelles demandes, et le scraping est interdit :
+  chaque fiche carte a donc un bouton « Voir les offres en direct » qui ouvre Cardmarket.
+- Cardmarket et Lorcast n'ont pas d'identifiant commun : `prices/lib/matcher.dart` associe les cartes par nom puis par set.
+
+## Lancer l'app
+
+```bash
+cd app
+flutter pub get
+flutter run -d chrome          # web
+flutter run -d macos           # ou windows / linux / un téléphone
+# avec les prix :
+flutter run --dart-define=PRICES_BASE_URL=https://<hébergement>/prices
+```
+
+## Prix quotidiens
+
+Le workflow `prices.yml` tourne chaque jour, lance `prices/bin/update_prices.dart` et publie
+`latest.json` et `history/<set>.json` sur la branche `prices-data`.
+L'identifiant du jeu Lorcana chez Cardmarket est réglable avec la variable `CM_GAME_ID` (19 par défaut, à vérifier).
+
+## Reste à faire
+
+- Héberger les fichiers de prix à une adresse lisible par l'app (le dépôt est privé).
+- Comptes et synchro entre appareils (aujourd'hui la collection est stockée sur l'appareil).
+- Notifications push pour les alertes de prix (aujourd'hui l'alerte s'affiche dans la wishlist).
+- Icône, nom définitif, politique de confidentialité, puis publication App Store et Google Play.
