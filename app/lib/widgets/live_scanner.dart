@@ -22,6 +22,7 @@ class LiveScanner extends StatefulWidget {
     required this.onFound,
     required this.onSuggest,
     required this.onUnavailable,
+    required this.onCaptureFailed,
   });
 
   final ScanMatcher matcher;
@@ -31,6 +32,9 @@ class LiveScanner extends StatefulWidget {
   /// Cartes possibles après une seule lecture incertaine : proposées sans
   /// arrêter la caméra.
   final ValueChanged<ScanMatch> onSuggest;
+
+  /// La caméra intégrée n'a pas pu prendre de photo (message d'erreur).
+  final ValueChanged<String> onCaptureFailed;
 
   /// Pas de caméra ou permission refusée.
   final ValueChanged<String> onUnavailable;
@@ -158,7 +162,8 @@ class _LiveScannerState extends State<LiveScanner> with WidgetsBindingObserver {
         _blankFrames = 0;
       }
       _handle(text);
-    } catch (_) {
+    } catch (e) {
+      _setHint('Lecture du texte impossible : ${_short(e)}');
       _countBlank();
     } finally {
       _processing = false;
@@ -188,16 +193,34 @@ class _LiveScannerState extends State<LiveScanner> with WidgetsBindingObserver {
     if (c == null || _capturing || (auto && widget.paused) || !mounted) return;
     setState(() => _capturing = true);
     if (!auto) _setHint('Analyse de la photo…');
+    XFile file;
     try {
-      final file = await c.takePicture();
+      file = await c.takePicture();
+    } catch (e) {
+      // La caméra intégrée refuse la photo sur certains téléphones : l'écran
+      // parent passe alors par l'appareil photo du système.
+      _photoTimer?.cancel();
+      _setHint('Photo impossible : ${_short(e)}');
+      if (mounted) setState(() => _capturing = false);
+      widget.onCaptureFailed(_short(e));
+      return;
+    }
+    try {
       final text = await _ocr.read(file.path);
       if (!mounted || (auto && widget.paused)) return;
       _handle(text, force: !auto);
     } catch (e) {
-      if (!auto) _setHint('La photo a échoué, réessaie');
+      _setHint('Lecture du texte impossible : ${_short(e)}');
     } finally {
       if (mounted) setState(() => _capturing = false);
     }
+  }
+
+  static String _short(Object e) {
+    final t = e is CameraException
+        ? '${e.code} ${e.description ?? ''}'.trim()
+        : e.toString();
+    return t.length > 90 ? '${t.substring(0, 90)}…' : t;
   }
 
   /// [force] : photo demandée par l'utilisateur, on propose tout de suite ce
