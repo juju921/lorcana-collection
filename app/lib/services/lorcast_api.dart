@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/lorcana_card.dart';
+import 'price_service.dart';
 
 /// Client de l'API publique Lorcast (sans clé). Doc : https://lorcast.com/docs/api
 /// Lorcast demande de limiter le débit et de mettre en cache : on garde les
@@ -14,6 +15,7 @@ class LorcastApi {
   final http.Client _client;
 
   List<LorcanaSet>? _sets;
+  Future<List<LorcanaCard>>? _allCards;
   final Map<String, List<LorcanaCard>> _cardsBySet = {};
   final Map<String, LorcanaCard> _cardsById = {};
 
@@ -45,6 +47,30 @@ class LorcastApi {
     final json = await _get('/sets/$setCode/cards') as List;
     final cards = _remember(json);
     return _cardsBySet[setCode] = cards;
+  }
+
+  /// Toutes les cartes. On lit d'abord le fichier préparé chaque jour par le
+  /// script de prix (une seule requête), sinon on charge les sets un par un.
+  Future<List<LorcanaCard>> allCards() => _allCards ??= _loadAllCards();
+
+  Future<List<LorcanaCard>> _loadAllCards() async {
+    try {
+      final res = await _client
+          .get(Uri.parse('${PriceService.baseUrl}/cards.json'));
+      if (res.statusCode == 200) {
+        final json =
+            jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+        final cards = _remember(json['cards'] as List);
+        if (cards.isNotEmpty) return cards;
+      }
+    } catch (_) {
+      // On passe au chargement set par set.
+    }
+    final all = <LorcanaCard>[];
+    for (final set in await sets()) {
+      all.addAll(await cardsOfSet(set.code));
+    }
+    return all;
   }
 
   Future<List<LorcanaCard>> search(String query) async {

@@ -5,6 +5,7 @@ import '../format.dart';
 import '../models/lorcana_card.dart';
 import '../screens/card_detail_screen.dart';
 import 'card_image.dart';
+import 'filter_panel.dart';
 
 class CardGridTile extends StatelessWidget {
   const CardGridTile({super.key, required this.card, this.subtitle});
@@ -42,8 +43,22 @@ class CardGridTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelLarge),
-              Text(subtitle ?? euros(price),
-                  style: Theme.of(context).textTheme.labelMedium),
+              Row(children: [
+                for (final ink in card.allInks)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: Tooltip(
+                      message: inkLabels[ink] ?? ink,
+                      child: CircleAvatar(
+                          radius: 5, backgroundColor: inkColors[ink]),
+                    ),
+                  ),
+                Expanded(
+                  child: Text(subtitle ?? euros(price),
+                      textAlign: TextAlign.end,
+                      style: Theme.of(context).textTheme.labelMedium),
+                ),
+              ]),
             ],
           );
         },

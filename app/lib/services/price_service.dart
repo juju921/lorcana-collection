@@ -65,6 +65,7 @@ class PriceService extends ChangeNotifier {
                   .map((p) => PricePoint(
                         DateTime.parse(p[0] as String),
                         (p[1] as num).toDouble(),
+                        p.length > 2 ? (p[2] as num?)?.toDouble() : null,
                       ))
                   .toList(),
             ));

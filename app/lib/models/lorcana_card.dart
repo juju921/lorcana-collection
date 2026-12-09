@@ -15,6 +15,9 @@ class LorcanaCard {
   final String? imageSmall;
   final String? imageNormal;
   final String? imageLarge;
+  final List<String> inks;
+  final List<String> classifications;
+  final DateTime? setReleasedAt;
 
   const LorcanaCard({
     required this.id,
@@ -32,7 +35,16 @@ class LorcanaCard {
     this.imageSmall,
     this.imageNormal,
     this.imageLarge,
+    this.inks = const [],
+    this.classifications = const [],
+    this.setReleasedAt,
   });
+
+  int get collectorNumberValue =>
+      int.tryParse(collectorNumber.replaceAll(RegExp(r'\D'), '')) ?? 0;
+
+  /// Encres de la carte (deux pour les cartes bicolores).
+  List<String> get allInks => inks.isNotEmpty ? inks : [?ink];
 
   /// Nom complet, ex. « Elsa - Snow Queen ».
   String get fullName =>
@@ -59,6 +71,11 @@ class LorcanaCard {
       imageSmall: digital['small'] as String?,
       imageNormal: digital['normal'] as String?,
       imageLarge: digital['large'] as String?,
+      inks: ((json['inks'] as List?) ?? const []).map((e) => '$e').toList(),
+      classifications: ((json['classifications'] as List?) ?? const [])
+          .map((e) => '$e')
+          .toList(),
+      setReleasedAt: DateTime.tryParse('${json['set_released_at']}'),
     );
   }
 }

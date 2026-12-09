@@ -41,7 +41,7 @@ jobs:
             -H "apikey: $SUPABASE_SECRET_KEY" -H "Content-Type: application/json" \
             -d '{"id":"prices","name":"prices","public":true}'
           cd out
-          for f in latest.json history/*.json; do
+          for f in latest.json cards.json history/*.json; do
             code=$(curl -sS -o /tmp/resp -w "%{http_code}" -X POST "$SUPABASE_URL/storage/v1/object/prices/$f" \
               -H "apikey: $SUPABASE_SECRET_KEY" -H "Content-Type: application/json" \
               -H "x-upsert: true" -H "cache-control: max-age=3600" --data-binary "@$f")
