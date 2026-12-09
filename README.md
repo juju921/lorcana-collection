@@ -38,10 +38,9 @@ flutter run --dart-define=PRICES_BASE_URL=https://<hébergement>/prices
 1. Crée un projet gratuit sur [supabase.com](https://supabase.com).
 2. Dans **SQL Editor**, exécute `supabase/migrations/0001_collection.sql`.
 3. Récupère l'URL du projet et la clé *publishable* (Project Settings > API Keys).
-4. Lance l'app avec :
+4. L'URL et la clé du projet sont déjà dans `app/lib/services/account_service.dart`.
+   Pour utiliser un autre projet :
    `flutter run --dart-define=SUPABASE_URL=https://xxxx.supabase.co --dart-define=SUPABASE_KEY=...`
-
-Sans ces valeurs, l'app marche hors ligne et l'onglet Compte l'indique.
 À la connexion, les cartes présentes seulement sur l'appareil sont envoyées sur le compte, puis le compte fait foi.
 
 ## Prix quotidiens

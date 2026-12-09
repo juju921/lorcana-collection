@@ -5,13 +5,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Comptes utilisateurs (Supabase Auth, e-mail + mot de passe).
 ///
-/// Réglage au build :
+/// Projet Supabase par défaut ci-dessous ; on peut le remplacer au build :
 ///   --dart-define=SUPABASE_URL=https://xxxx.supabase.co
 ///   --dart-define=SUPABASE_KEY=CLE_PUBLISHABLE
-/// Sans ces valeurs, l'app fonctionne hors ligne, sans compte.
 class AccountService extends ChangeNotifier {
-  static const _url = String.fromEnvironment('SUPABASE_URL');
-  static const _key = String.fromEnvironment('SUPABASE_KEY');
+  // La clé publishable est faite pour être embarquée dans l'app : la sécurité
+  // repose sur les règles RLS de la base (supabase/migrations).
+  static const _url = String.fromEnvironment('SUPABASE_URL',
+      defaultValue: 'https://djwlzctjoxfclzjcenrm.supabase.co');
+  static const _key = String.fromEnvironment('SUPABASE_KEY',
+      defaultValue: 'sb_publishable_5jyVQNpykj2uEYKPREfKTQ_5OsqYjVH');
 
   static bool get configured => _url.isNotEmpty && _key.isNotEmpty;
 
