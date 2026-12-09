@@ -8,6 +8,7 @@ import '../models/card_price.dart';
 import '../models/collection_entry.dart';
 import '../models/lorcana_card.dart';
 import '../widgets/card_image.dart';
+import '../widgets/quick_add_panel.dart';
 
 class CardDetailScreen extends StatelessWidget {
   const CardDetailScreen({super.key, required this.card});
@@ -48,11 +49,12 @@ class CardDetailScreen extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 16),
+            QuickAddPanel(card: card),
+            const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              FilledButton.icon(
-                icon: const Icon(Icons.add),
-                label: Text(
-                    'Ajouter (${scope.collection.quantityOf(card.id)} possédée(s))'),
+              TextButton.icon(
+                icon: const Icon(Icons.tune),
+                label: const Text('Ajouter avec état et langue'),
                 onPressed: () => _addDialog(context),
               ),
               OutlinedButton.icon(
