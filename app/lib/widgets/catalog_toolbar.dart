@@ -6,9 +6,12 @@ import 'filter_panel.dart';
 
 /// Les filtres actifs, visibles et retirables d'un clic.
 class ActiveFilters extends StatelessWidget {
-  const ActiveFilters(
-      {super.key,
-      required this.filter, required this.sets, required this.onChanged});
+  const ActiveFilters({
+    super.key,
+    required this.filter,
+    required this.sets,
+    required this.onChanged,
+  });
 
   final CardFilter filter;
   final List<LorcanaSet> sets;
@@ -16,9 +19,12 @@ class ActiveFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String setName(String code) =>
-        sets.firstWhere((s) => s.code == code,
-            orElse: () => LorcanaSet(code: code, name: 'Set $code')).name;
+    String setName(String code) => sets
+        .firstWhere(
+          (s) => s.code == code,
+          orElse: () => LorcanaSet(code: code, name: 'Set $code'),
+        )
+        .name;
     final chips = <(String, VoidCallback)>[
       if (filter.owned == OwnedFilter.owned)
         ('Possédées', () => filter.owned = OwnedFilter.all),
@@ -28,14 +34,19 @@ class ActiveFilters extends StatelessWidget {
       for (final i in filter.inks)
         (inkLabels[i] ?? i, () => filter.inks.remove(i)),
       for (final c in filter.costs.toList()..sort())
-        ('Coût ${c == maxCostBucket ? '$c+' : c}', () => filter.costs.remove(c)),
+        (
+          'Coût ${c == maxCostBucket ? '$c+' : c}',
+          () => filter.costs.remove(c),
+        ),
       for (final r in filter.rarities)
         (prettyLabel(r), () => filter.rarities.remove(r)),
       for (final t in filter.types)
         (prettyLabel(t), () => filter.types.remove(t)),
       if (filter.inkwell != null)
-        (filter.inkwell! ? 'Avec encrier' : 'Sans encrier',
-            () => filter.inkwell = null),
+        (
+          filter.inkwell! ? 'Avec encrier' : 'Sans encrier',
+          () => filter.inkwell = null,
+        ),
     ];
     return SizedBox(
       height: 48,
@@ -142,9 +153,11 @@ class CatalogToolbarState extends State<CatalogToolbar> {
           // Choix rapide d'un set.
           DropdownButton<String?>(
             value: selectedSet,
-            hint: Text(filter.sets.length > 1
-                ? '${filter.sets.length} sets'
-                : 'Tous les sets'),
+            hint: Text(
+              filter.sets.length > 1
+                  ? '${filter.sets.length} sets'
+                  : 'Tous les sets',
+            ),
             items: [
               const DropdownMenuItem(value: null, child: Text('Tous les sets')),
               for (final s in sets)
@@ -165,6 +178,23 @@ class CatalogToolbarState extends State<CatalogToolbar> {
             ],
             onChanged: (s) {
               filter.sort = s!;
+              onChanged();
+            },
+          ),
+          // Voir les cartes en version normale ou foil.
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: false, label: Text('Normal')),
+              ButtonSegment(
+                value: true,
+                icon: Icon(Icons.auto_awesome, size: 16),
+                label: Text('Foil'),
+              ),
+            ],
+            selected: {filter.foil},
+            onSelectionChanged: (s) {
+              filter.foil = s.first;
               onChanged();
             },
           ),

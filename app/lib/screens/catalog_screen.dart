@@ -47,25 +47,29 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final api = AppScope.of(context).api;
     setState(() => _error = null);
     try {
-      final results = await api.allCards().then((c) async => [c, await api.sets()]);
+      final results = await api.allCards().then(
+        (c) async => [c, await api.sets()],
+      );
       if (!mounted) return;
       setState(() {
         _cards = results[0] as List<LorcanaCard>;
         _sets = results[1] as List<LorcanaSet>;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = 'Impossible de charger les cartes : $e');
+      if (mounted) {
+        setState(() => _error = 'Impossible de charger les cartes : $e');
+      }
     }
   }
 
   void _changed() => setState(() {});
 
   Widget _panel() => FilterPanel(
-        filter: _filter,
-        sets: _sets,
-        cards: _cards ?? const [],
-        onChanged: _changed,
-      );
+    filter: _filter,
+    sets: _sets,
+    cards: _cards ?? const [],
+    onChanged: _changed,
+  );
 
   void _openFilters() {
     showModalBottomSheet<void>(
@@ -98,11 +102,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
       return Scaffold(
         appBar: AppBar(title: const Text('Catalogue')),
         body: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(_error!),
-            const SizedBox(height: 12),
-            FilledButton(onPressed: _load, child: const Text('Réessayer')),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_error!),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: _load, child: const Text('Réessayer')),
+            ],
+          ),
         ),
       );
     }
@@ -113,55 +120,67 @@ class _CatalogScreenState extends State<CatalogScreen> {
         final cards = _cards;
         if (cards == null) {
           return const Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 12),
-              Text('Chargement de toutes les cartes…'),
-            ]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 12),
+                Text('Chargement de toutes les cartes…'),
+              ],
+            ),
           );
         }
         final shown = _filter.apply(
           cards,
-          priceOf: (id) => scope.prices.priceOf(id)?.trend,
+          priceOf: (id) =>
+              scope.prices.priceOf(id)?.priceFor(foil: _filter.foil),
           quantityOf: scope.collection.quantityOf,
         );
-        return Column(children: [
-          CatalogToolbar(
-            filter: _filter,
-            sets: _sets,
-            count: shown.length,
-            showFilterButton: !wide,
-            onFilters: _openFilters,
-            onChanged: _changed,
-          ),
-          if (_filter.activeCount > 0)
-            ActiveFilters(filter: _filter, sets: _sets, onChanged: _changed),
-          Expanded(
-            child: shown.isEmpty
-                ? Center(
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.search_off, size: 40),
-                      const SizedBox(height: 8),
-                      const Text('Aucune carte ne correspond à ces critères.'),
-                      const SizedBox(height: 12),
-                      if (_filter.activeCount > 0)
-                        OutlinedButton(
-                          onPressed: () {
-                            _filter.reset();
-                            _changed();
-                          },
-                          child: const Text('Effacer les filtres'),
-                        ),
-                    ]),
-                  )
-                : GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    gridDelegate: cardGridDelegate(),
-                    itemCount: shown.length,
-                    itemBuilder: (_, i) => CardGridTile(card: shown[i]),
-                  ),
-          ),
-        ]);
+        return Column(
+          children: [
+            CatalogToolbar(
+              filter: _filter,
+              sets: _sets,
+              count: shown.length,
+              showFilterButton: !wide,
+              onFilters: _openFilters,
+              onChanged: _changed,
+            ),
+            if (_filter.activeCount > 0)
+              ActiveFilters(filter: _filter, sets: _sets, onChanged: _changed),
+            Expanded(
+              child: shown.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.search_off, size: 40),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Aucune carte ne correspond à ces critères.',
+                          ),
+                          const SizedBox(height: 12),
+                          if (_filter.activeCount > 0)
+                            OutlinedButton(
+                              onPressed: () {
+                                _filter.reset();
+                                _changed();
+                              },
+                              child: const Text('Effacer les filtres'),
+                            ),
+                        ],
+                      ),
+                    )
+                  : GridView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                      gridDelegate: cardGridDelegate(),
+                      itemCount: shown.length,
+                      itemBuilder: (_, i) =>
+                          CardGridTile(card: shown[i], foil: _filter.foil),
+                    ),
+            ),
+          ],
+        );
       },
     );
 
@@ -172,19 +191,20 @@ class _CatalogScreenState extends State<CatalogScreen> {
           IconButton(
             tooltip: 'Scanner des cartes',
             icon: const Icon(Icons.document_scanner_outlined),
-            onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ScanScreen())),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ScanScreen())),
           ),
         ],
       ),
       body: wide
-          ? Row(children: [
-              SizedBox(width: 300, child: _panel()),
-              const VerticalDivider(width: 1),
-              Expanded(child: body),
-            ])
+          ? Row(
+              children: [
+                SizedBox(width: 300, child: _panel()),
+                const VerticalDivider(width: 1),
+                Expanded(child: body),
+              ],
+            )
           : body,
     );
   }
 }
-
