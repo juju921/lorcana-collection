@@ -55,4 +55,17 @@ void main() {
     expect(r.exact, isTrue);
     expect(r.candidates.map((x) => x.id), ['c', 'e']);
   });
+
+  test('accepte des points mal lus dans le bas de carte', () {
+    expect(m.match('123/204 e FR - 7').candidates.first.id, 'c');
+    expect(m.match('123/204 ,, FR ,, 7').exact, isTrue);
+  });
+
+  test('numéro seul : propose les cartes portant ce numéro', () {
+    final r = m.match('ROCK STAR\n123/204');
+    expect(r.exact, isFalse);
+    expect(r.candidates.map((x) => x.id), ['c']);
+    final r2 = m.match('blabla 42/204 texte illisible');
+    expect(r2.candidates.map((x) => x.id), ['a']);
+  });
 }

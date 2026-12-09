@@ -35,6 +35,9 @@ class _ScanScreenState extends State<ScanScreen> {
   /// direct. Toujours le cas sur le web et sur ordinateur.
   bool _manual = !CardOcr.available;
 
+  /// Cartes possibles d'après une lecture incertaine, en direct.
+  List<LorcanaCard> _suggestions = const [];
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -54,6 +57,7 @@ class _ScanScreenState extends State<ScanScreen> {
 
   void _show(ScanMatch match, {String? emptyMessage}) {
     setState(() {
+      _suggestions = const [];
       _result = match;
       // Numéro lu : la carte est sûre, on la présélectionne (ses autres
       // versions restent proposées).
@@ -121,6 +125,7 @@ class _ScanScreenState extends State<ScanScreen> {
 
   /// Reprend la lecture en direct pour la carte suivante.
   void _next() => setState(() {
+    _suggestions = const [];
     _result = null;
     _selected = null;
     _message = null;
@@ -162,6 +167,11 @@ class _ScanScreenState extends State<ScanScreen> {
             onFound: (m) {
               if (_result == null) _show(m);
             },
+            onSuggest: (m) {
+              if (_result == null) {
+                setState(() => _suggestions = m.candidates.take(10).toList());
+              }
+            },
             onUnavailable: (msg) {
               if (!mounted) return;
               setState(() {
@@ -173,7 +183,37 @@ class _ScanScreenState extends State<ScanScreen> {
         ),
         AnimatedSize(
           duration: const Duration(milliseconds: 200),
-          child: !found
+          child: !found && _suggestions.isNotEmpty
+              ? Material(
+                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'C\'est une de ces cartes ? Touche la bonne',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 8),
+                        CandidatePicker(
+                          candidates: _suggestions,
+                          selected: null,
+                          onSelect: (c) {
+                            _show(ScanMatch(_matcher!.withVariants(c)));
+                            setState(() {
+                              _selected = c;
+                              _remember(c);
+                            });
+                          },
+                          imageBuilder: (c) =>
+                              CardImage(url: c.imageSmall, radius: 6),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : !found
               ? (_history.isEmpty
                     ? const SizedBox(width: double.infinity)
                     : Padding(

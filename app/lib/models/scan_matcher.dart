@@ -31,9 +31,14 @@ class ScanMatcher {
   final Map<String, LorcanaCard> _byKey;
 
   static final _footer = RegExp(
-    r'(\d{1,3})\s*/\s*[A-Z]?\d{1,3}\s*[•·.\-*]?\s*([A-Z]{2})\s*[•·.\-*]?\s*([A-Z]{0,3}\d{1,3})',
+    // L'OCR lit souvent mal les petits points « • » : on accepte jusqu'à
+    // quatre caractères quelconques entre les morceaux.
+    r'(\d{1,3})\s*/\s*[A-Z]?\d{1,3}[^A-Za-z0-9]{0,4}([A-Z]{2})[^A-Za-z0-9]{0,4}([A-Z]{0,3}\d{1,3})\b',
     caseSensitive: false,
   );
+
+  /// Seulement « 123/204 » : le numéro est lisible mais pas le set.
+  static final _numberOnly = RegExp(r'(?<!\d)(\d{1,3})\s*/\s*(\d{2,3})(?!\d)');
   static final _quick = RegExp(
     r'^\s*([A-Za-z]{0,3}\d{1,3})\s*[-–—/#: ]\s*(\d{1,3})\s*$',
   );
@@ -67,7 +72,39 @@ class ScanMatcher {
         return ScanMatch(withVariants(card), language: lang, exact: true);
       }
     }
-    return ScanMatch(_byName(ocrText));
+    // Pas de set lisible : on combine le numéro (valable quelle que soit la
+    // langue de la carte) et les mots du nom (cartes anglaises).
+    final byName = _byName(ocrText);
+    final byNum = _byNumberOnly(text);
+    if (byNum.isEmpty) return ScanMatch(byName);
+    final nameIds = byName.map((c) => c.id).toSet();
+    final both = byNum.where((c) => nameIds.contains(c.id)).toList();
+    if (both.isNotEmpty) return ScanMatch(both);
+    return ScanMatch([...byName, ...byNum].take(12).toList());
+  }
+
+  /// Cartes des sets principaux qui portent ce numéro, de la plus récente à
+  /// la plus ancienne.
+  List<LorcanaCard> _byNumberOnly(String text) {
+    final found = <LorcanaCard>[];
+    for (final m in _numberOnly.allMatches(text)) {
+      final number = int.parse(m.group(1)!);
+      final total = int.parse(m.group(2)!);
+      if (number == 0 || number > total + 30) continue;
+      for (final c in cards) {
+        if (c.collectorNumberValue == number &&
+            int.tryParse(c.setCode) != null &&
+            !found.contains(c)) {
+          found.add(c);
+        }
+      }
+    }
+    found.sort(
+      (a, b) => (int.tryParse(b.setCode) ?? 0).compareTo(
+        int.tryParse(a.setCode) ?? 0,
+      ),
+    );
+    return found;
   }
 
   static String _norm(String s) => s
