@@ -26,6 +26,7 @@ class PriceService extends ChangeNotifier {
 
   bool get configured => baseUrl.isNotEmpty;
   CardPrice? priceOf(String cardId) => _prices[cardId];
+  Map<String, CardPrice> get all => _prices;
 
   Future<void> load() async {
     if (!configured) {
