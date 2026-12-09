@@ -59,6 +59,26 @@ flutter run --dart-define=PRICES_BASE_URL=https://<hébergement>/prices
    `flutter run --dart-define=SUPABASE_URL=https://xxxx.supabase.co --dart-define=SUPABASE_KEY=...`
 À la connexion, les cartes présentes seulement sur l'appareil sont envoyées sur le compte, puis le compte fait foi.
 
+### Connexion avec Google et Discord
+
+Le code est prêt ; il reste à activer les deux fournisseurs dans Supabase.
+
+1. **Supabase > Authentication > URL Configuration**
+   - Site URL : `https://juju921.github.io/lorcana-collection/`
+   - Redirect URLs : ajouter `https://juju921.github.io/lorcana-collection/**`
+     et `com.juju921.lorcanacollection://login-callback/`
+2. **Google** ([Google Cloud Console](https://console.cloud.google.com/apis/credentials))
+   - Configurer l'écran de consentement OAuth (type « Externe »).
+   - Créer un « ID client OAuth » de type *Application Web*, avec comme URI de
+     redirection autorisée : `https://djwlzctjoxfclzjcenrm.supabase.co/auth/v1/callback`
+   - Copier l'ID client et le secret dans **Supabase > Authentication >
+     Sign In / Providers > Google**, puis activer.
+3. **Discord** ([Discord Developer Portal](https://discord.com/developers/applications))
+   - Créer une application, onglet **OAuth2** : ajouter la redirection
+     `https://djwlzctjoxfclzjcenrm.supabase.co/auth/v1/callback`
+   - Copier le Client ID et le Client Secret dans **Supabase > Authentication >
+     Sign In / Providers > Discord**, puis activer.
+
 ## Prix quotidiens
 
 Le workflow `prices.yml` tourne chaque jour, lance `prices/bin/update_prices.dart`, envoie
