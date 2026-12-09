@@ -32,12 +32,13 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
       - run: flutter pub get
-      - run: flutter build apk --debug
+      # Version release : c'est elle qui passe par R8, comme l'APK publié.
+      - run: flutter build apk --release
 
   prices:
     runs-on: ubuntu-latest
