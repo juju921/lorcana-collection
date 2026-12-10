@@ -35,6 +35,15 @@ void main() {
     expect(rules.isLegal(banned, DeckFormat.infinity), isFalse);
   });
 
+  test('statut de légalité pour la fiche', () {
+    expect(rules.status(recent, DeckFormat.core), Legality.legal);
+    expect(rules.status(rotated, DeckFormat.core), Legality.notLegal);
+    final banned = c('b', 'X', '2', ['Amber'], legal: {'core': 'banned'});
+    expect(rules.status(banned, DeckFormat.core), Legality.banned);
+    expect(rules.status(banned, DeckFormat.infinity), Legality.legal);
+    expect(Legality.banned.label, 'Bannie');
+  });
+
   test('vérification : taille, copies, encres, format', () {
     final deck = Deck(id: '1', name: 'Test', cards: {
       'old': 3, 'new': 2, // 5 Elsa au total

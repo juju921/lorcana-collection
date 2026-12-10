@@ -6,6 +6,7 @@ import '../app_scope.dart';
 import '../format.dart';
 import '../models/card_price.dart';
 import '../models/collection_entry.dart';
+import '../models/deck.dart';
 import '../models/lorcana_card.dart';
 import '../widgets/card_tags.dart';
 import '../widgets/card_image.dart';
@@ -47,6 +48,8 @@ class CardDetailScreen extends StatelessWidget {
             Text('${card.setName} · #${card.collectorNumber}'),
             const SizedBox(height: 8),
             CardTags(card: card),
+            const SizedBox(height: 12),
+            _LegalityPanel(card: card),
             const SizedBox(height: 16),
             _PriceTable(price: price),
             if (scope.prices.updatedAt != null)
@@ -573,6 +576,87 @@ class _FoilToggleImageState extends State<_FoilToggleImage> {
           onSelectionChanged: (s) => setState(() => _foil = s.first),
         ),
       ],
+    );
+  }
+}
+
+/// Légalité de la carte en Construit Core et en Infinity.
+class _LegalityPanel extends StatefulWidget {
+  const _LegalityPanel({required this.card});
+
+  final LorcanaCard card;
+
+  @override
+  State<_LegalityPanel> createState() => _LegalityPanelState();
+}
+
+class _LegalityPanelState extends State<_LegalityPanel> {
+  late final Future<List<LorcanaCard>> _all = AppScope.of(
+    context,
+  ).api.allCards();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<LorcanaCard>>(
+      future: _all,
+      builder: (context, snap) {
+        final rules = FormatRules(snap.data ?? [widget.card]);
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (format, label) in const [
+              (DeckFormat.core, 'Construit Core'),
+              (DeckFormat.infinity, 'Infinity'),
+            ])
+              _LegalityChip(
+                label: label,
+                status: rules.status(widget.card, format),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _LegalityChip extends StatelessWidget {
+  const _LegalityChip({required this.label, required this.status});
+
+  final String label;
+  final Legality status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (color, icon) = switch (status) {
+      Legality.legal => (const Color(0xFF4CC38A), Icons.check_circle),
+      Legality.notLegal => (Colors.white54, Icons.remove_circle_outline),
+      Legality.banned => (const Color(0xFFFF6B6B), Icons.block),
+    };
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.6)),
+        color: color.withValues(alpha: 0.08),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 6),
+          Text(label, style: text.labelMedium),
+          const SizedBox(width: 6),
+          Text(
+            status.label,
+            style: text.labelMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

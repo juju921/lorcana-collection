@@ -67,6 +67,16 @@ class Deck {
       );
 }
 
+enum Legality { legal, notLegal, banned }
+
+extension LegalityLabel on Legality {
+  String get label => switch (this) {
+        Legality.legal => 'Légale',
+        Legality.notLegal => 'Non légale',
+        Legality.banned => 'Bannie',
+      };
+}
+
 /// Légalité d'une carte dans un format. On se fie d'abord à Lorcast, puis à la
 /// règle de rotation (set >= Fabled, ou réimpression d'une carte de ces sets).
 class FormatRules {
@@ -83,13 +93,25 @@ class FormatRules {
     return n != null && n >= coreFirstSet;
   }
 
-  bool isLegal(LorcanaCard card, DeckFormat format) {
-    final key = format.name;
-    final official = card.legalities[key];
-    if (official != null) return official == 'legal';
+  bool isLegal(LorcanaCard card, DeckFormat format) =>
+      status(card, format) == Legality.legal;
+
+  /// Statut de la carte dans le format : celui de Lorcast s'il existe, sinon
+  /// la règle de rotation (Core) ; en Infinity, tout est permis sauf les
+  /// cartes bannies.
+  Legality status(LorcanaCard card, DeckFormat format) {
+    final official = card.legalities[format.name];
+    if (official != null) {
+      return switch (official) {
+        'legal' => Legality.legal,
+        'banned' => Legality.banned,
+        _ => Legality.notLegal,
+      };
+    }
     return switch (format) {
-      DeckFormat.core => _coreNames.contains(card.fullName),
-      DeckFormat.infinity => true,
+      DeckFormat.core =>
+        _coreNames.contains(card.fullName) ? Legality.legal : Legality.notLegal,
+      DeckFormat.infinity => Legality.legal,
     };
   }
 }
