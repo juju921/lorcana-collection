@@ -251,6 +251,15 @@ Future<void> updateDisplays(List sets, Directory out) async {
     }
   }
 
+  // Adresse versionnée par le contenu : une image remplacée change d'adresse,
+  // donc les navigateurs ne gardent pas l'ancienne en cache.
+  for (final e in index.entries.toList()) {
+    final file = File('${out.path}/${e.value}');
+    if (file.existsSync()) {
+      index[e.key] = '${e.value}?v=${contentHash(file.readAsBytesSync())}';
+    }
+  }
+
   await indexFile.writeAsString(
     jsonEncode({
       'updatedAt': DateTime.now().toUtc().toIso8601String(),
