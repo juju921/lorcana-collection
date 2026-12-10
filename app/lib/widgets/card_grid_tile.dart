@@ -5,8 +5,8 @@ import '../format.dart';
 import '../models/lorcana_card.dart';
 import '../screens/card_detail_screen.dart';
 import 'card_image.dart';
+import 'card_tags.dart';
 import 'foil_effect.dart';
-import 'filter_panel.dart';
 
 class CardGridTile extends StatelessWidget {
   const CardGridTile({
@@ -64,19 +64,11 @@ class CardGridTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelLarge,
               ),
+              const SizedBox(height: 4),
+              CardTags(card: card, dense: true),
+              const SizedBox(height: 4),
               Row(
                 children: [
-                  for (final ink in card.allInks)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: Tooltip(
-                        message: inkLabels[ink] ?? ink,
-                        child: CircleAvatar(
-                          radius: 5,
-                          backgroundColor: inkColors[ink],
-                        ),
-                      ),
-                    ),
                   Expanded(
                     child: subtitle != null
                         ? Text(
@@ -118,7 +110,7 @@ class CardGridTile extends StatelessWidget {
 }
 
 /// Grille responsive : plus de colonnes sur tablette et desktop.
-SliverGridDelegate cardGridDelegate({double aspectRatio = 0.58}) =>
+SliverGridDelegate cardGridDelegate({double aspectRatio = 0.53}) =>
     SliverGridDelegateWithMaxCrossAxisExtent(
       maxCrossAxisExtent: 180,
       childAspectRatio: aspectRatio,

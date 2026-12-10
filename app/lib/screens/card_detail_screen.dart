@@ -7,6 +7,7 @@ import '../format.dart';
 import '../models/card_price.dart';
 import '../models/collection_entry.dart';
 import '../models/lorcana_card.dart';
+import '../widgets/card_tags.dart';
 import '../widgets/card_image.dart';
 import '../widgets/foil_effect.dart';
 import '../widgets/quick_add_panel.dart';
@@ -43,7 +44,9 @@ class CardDetailScreen extends StatelessWidget {
               card.fullName,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            Text('${card.setName} · #${card.collectorNumber} · ${card.rarity}'),
+            Text('${card.setName} · #${card.collectorNumber}'),
+            const SizedBox(height: 8),
+            CardTags(card: card),
             const SizedBox(height: 16),
             _PriceTable(price: price),
             if (scope.prices.updatedAt != null)
