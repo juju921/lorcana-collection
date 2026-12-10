@@ -40,6 +40,33 @@ class MetaDeck {
       );
 }
 
+/// Importance d'un tournoi (voir coach/lib/meta.dart).
+enum EventTier { major, qualifier, local }
+
+extension EventTierLabel on EventTier {
+  String get label => switch (this) {
+        EventTier.major => 'Majeurs',
+        EventTier.qualifier => 'Qualificatifs',
+        EventTier.local => 'Locaux',
+      };
+
+  String get description => switch (this) {
+        EventTier.major => 'Championnat du monde, Disney Lorcana Challenge, championnats',
+        EventTier.qualifier => 'CCQ, Set Championships et tournois de 64 joueurs ou plus',
+        EventTier.local => 'Boutiques et ligues',
+      };
+}
+
+/// Bilan d'un archétype dans une catégorie de tournois.
+class TierStats {
+  const TierStats({this.decks = 0, this.wins = 0, this.losses = 0, this.top8 = 0});
+  final int decks;
+  final int wins;
+  final int losses;
+  final int top8;
+  double? get winrate => wins + losses == 0 ? null : wins / (wins + losses) * 100;
+}
+
 class Archetype {
   Archetype({
     required this.name,
@@ -53,9 +80,15 @@ class Archetype {
     this.tournamentWins = 0,
     this.coreCards = const [],
     this.sampleDecks = const [],
+    this.weightedWinrate,
+    this.byTier = const {},
   });
 
   final String name;
+
+  /// Winrate pondéré : majeurs x3, qualificatifs x2, locaux x1.
+  final double? weightedWinrate;
+  final Map<EventTier, TierStats> byTier;
   final List<String> inks;
   final double share;
   final int decks;
@@ -94,6 +127,17 @@ class Archetype {
           for (final d in (j['sampleDecks'] as List? ?? const []))
             MetaDeck.fromJson((d as Map).cast<String, dynamic>()),
         ],
+        weightedWinrate: (j['weightedWinrate'] as num?)?.toDouble(),
+        byTier: {
+          for (final t in EventTier.values)
+            if ((j['byTier'] as Map?)?[t.name] case final Map m)
+              t: TierStats(
+                decks: (m['decks'] as num?)?.toInt() ?? 0,
+                wins: (m['wins'] as num?)?.toInt() ?? 0,
+                losses: (m['losses'] as num?)?.toInt() ?? 0,
+                top8: (m['top8'] as num?)?.toInt() ?? 0,
+              ),
+        },
       );
 }
 
@@ -115,7 +159,10 @@ class CoachMeta {
     required this.tournamentCount,
     required this.archetypes,
     required this.matchups,
+    this.tournamentsByTier = const {},
   });
+
+  final Map<EventTier, int> tournamentsByTier;
 
   final DateTime? updatedAt;
   final String format;
@@ -149,6 +196,10 @@ class CoachMeta {
           Archetype.fromJson((a as Map).cast<String, dynamic>()),
       ],
       matchups: matchups,
+      tournamentsByTier: {
+        for (final t in EventTier.values)
+          if ((j['tiers'] as Map?)?[t.name] case final num n) t: n.toInt(),
+      },
     );
   }
 }

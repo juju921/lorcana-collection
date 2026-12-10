@@ -55,4 +55,34 @@ void main() {
     expect(m['A']['B'], {'wins': 1, 'losses': 1});
     expect(m['B']['A'], {'wins': 1, 'losses': 1});
   });
+
+  test('classe les tournois par importance', () {
+    expect(classifyEvent(type: 'DLC', name: 'DLC Nanjing 2026'), EventTier.major);
+    expect(classifyEvent(name: 'Disney Lorcana World Championship'), EventTier.major);
+    expect(classifyEvent(type: 'CCQ', name: 'Shanghai CCQ 2026 - China Championship Qualifier'),
+        EventTier.qualifier);
+    expect(classifyEvent(name: 'Set Championship Lyon'), EventTier.qualifier);
+    expect(classifyEvent(name: 'Uninkables Masters', players: 70), EventTier.qualifier);
+    expect(classifyEvent(name: 'Road To Lorcana 6', players: 10), EventTier.local);
+  });
+
+  test('winrate pondéré par importance', () {
+    final meta = buildMeta(
+      decks: [
+        TournamentDeck(archetype: 'A', cards: const [], wins: 6, losses: 0, tier: EventTier.major),
+        TournamentDeck(archetype: 'A', cards: const [], wins: 0, losses: 6, tier: EventTier.local),
+      ],
+      tournaments: const [
+        {'tier': 'major'},
+        {'tier': 'local'},
+      ],
+      format: 'core',
+      days: 90,
+    );
+    final a = (meta['archetypes'] as List).single as Map;
+    expect(a['winrate'], 50);
+    expect(a['weightedWinrate'], 75);
+    expect((a['byTier'] as Map)['major'], {'decks': 1, 'wins': 6, 'losses': 0, 'top8': 0});
+    expect(meta['tiers'], {'major': 1, 'qualifier': 0, 'local': 1});
+  });
 }

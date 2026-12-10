@@ -110,6 +110,10 @@ quoi jouer dans le méta, comment jouer un matchup et quoi garder au mulligan.
   90 derniers jours sur l'[API développeur de Lorcanahunter](https://lorcanahunter.com/developers)
   (classements et decklists publiques), calcule parts de méta, winrates, top 8,
   cartes clés et matchups, et dépose `coach/meta.json` dans le stockage Supabase.
+  Chaque tournoi est classé par importance : **majeur** (Championnat du monde,
+  Disney Lorcana Challenge, championnats), **qualificatif** (CCQ, Set
+  Championships, 64 joueurs et plus) ou **local**. Les stats existent pour chaque
+  catégorie, avec un winrate pondéré (majeur ×3, qualificatif ×2, local ×1).
 - **Conseils** : l'app appelle la fonction Supabase `coach`, qui ajoute le méta et
   interroge Claude Opus 5.5. La clé API Claude reste dans les secrets Supabase,
   jamais dans le site ni dans l'APK. Il faut être connecté, avec un quota par

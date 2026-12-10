@@ -29,6 +29,10 @@ void main() {
           'decks': 40,
           'winrate': 53.2,
           'top8': 9,
+          'weightedWinrate': 55.1,
+          'byTier': {
+            'major': {'decks': 10, 'wins': 40, 'losses': 30, 'top8': 4},
+          },
           'coreCards': [
             {'name': 'Elsa - Snow Queen', 'avgQty': 4, 'playRate': 95},
           ],
@@ -43,6 +47,7 @@ void main() {
           ],
         },
       ],
+      'tiers': {'major': 3, 'qualifier': 10, 'local': 53},
       'matchups': {
         'Emerald Steel Evasive': {
           'Amber Sapphire': {'wins': 6, 'losses': 4},
@@ -52,6 +57,10 @@ void main() {
     expect(meta.tournamentCount, 2);
     final a = meta.archetypes.single;
     expect(a.tier, 'S');
+    expect(a.weightedWinrate, 55.1);
+    expect(a.byTier[EventTier.major]!.winrate, closeTo(57.1, 0.1));
+    expect(a.byTier[EventTier.local], isNull);
+    expect(meta.tournamentsByTier[EventTier.major], 3);
     expect(a.coreCards.single.playRate, 95);
     expect(a.sampleDecks.single.listText, '4 Elsa - Snow Queen');
     expect(meta.matchup('Emerald Steel Evasive', 'Amber Sapphire')!.winrate, 60);

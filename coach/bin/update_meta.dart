@@ -69,23 +69,34 @@ Future<void> main(List<String> args) async {
         pickInt(t, ['players', 'playerCount', 'participants']) ??
         (standings.isEmpty ? null : standings.length);
 
+    final tier = classifyEvent(
+      type: pickString(t, ['eventType', 'type', 'category']) ?? pickString(detail, ['eventType', 'type']),
+      name: name,
+      players: players,
+    );
     final lists = await api.get('/tournaments/$tid/decklists');
     final tDecks = <TournamentDeck>[];
     for (final d in items(lists).whereType<Map>()) {
-      final deck = TournamentDeck.fromJson(d, tournament: name, date: date, players: players);
+      final deck = TournamentDeck.fromJson(d, tournament: name, date: date, players: players, tier: tier);
       if (deck != null) tDecks.add(deck);
     }
     // Ligne de classement sans liste publique : on garde l'archétype et le score.
     final seenRanks = {for (final d in tDecks) d.rank};
     for (final s in standings.whereType<Map>()) {
-      final deck = TournamentDeck.fromJson(s, tournament: name, date: date, players: players);
+      final deck = TournamentDeck.fromJson(s, tournament: name, date: date, players: players, tier: tier);
       if (deck == null || seenRanks.contains(deck.rank)) continue;
       if (deck.archetype != 'Inconnu') tDecks.add(deck);
     }
     decks.addAll(tDecks);
     matches.addAll(_matches(detail, tDecks));
-    summary.add({'name': name, 'date': date, 'players': players, 'country': pickString(t, ['country', 'countryCode'])});
-    stdout.writeln('  $date $name : ${tDecks.length} decks');
+    summary.add({
+      'name': name,
+      'date': date,
+      'players': players,
+      'tier': tier.name,
+      'country': pickString(t, ['country', 'countryCode']),
+    });
+    stdout.writeln('  $date [${tier.name}] $name : ${tDecks.length} decks');
   }
 
   final meta = buildMeta(

@@ -48,6 +48,9 @@ class _CoachScreenState extends State<CoachScreen> {
   String? _error;
   int? _remaining;
 
+  /// Filtre des « decks du moment » par importance de tournoi (null : tous).
+  EventTier? _tier;
+
   @override
   void initState() {
     super.initState();
@@ -132,6 +135,14 @@ class _CoachScreenState extends State<CoachScreen> {
     }
   }
 
+  List<Archetype> _tiered(CoachMeta meta, EventTier tier) => [
+        for (final a in meta.archetypes)
+          if ((a.byTier[tier]?.decks ?? 0) > 0) a,
+      ]..sort((x, y) => y.byTier[tier]!.decks.compareTo(x.byTier[tier]!.decks));
+
+  int _tierTotal(CoachMeta meta, EventTier tier) =>
+      meta.archetypes.fold(0, (n, a) => n + (a.byTier[tier]?.decks ?? 0));
+
   void _prepareMatchup(String archetype) {
     Navigator.of(context).maybePop();
     setState(() {
@@ -212,9 +223,37 @@ class _CoachScreenState extends State<CoachScreen> {
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 8),
-                    for (final a in meta.archetypes)
+                    Wrap(spacing: 6, runSpacing: 6, children: [
+                      ChoiceChip(
+                        label: const Text('Tous'),
+                        selected: _tier == null,
+                        onSelected: (_) => setState(() => _tier = null),
+                      ),
+                      for (final t in EventTier.values)
+                        ChoiceChip(
+                          label: Text(meta.tournamentsByTier[t] == null
+                              ? t.label
+                              : '${t.label} (${meta.tournamentsByTier[t]})'),
+                          tooltip: t.description,
+                          selected: _tier == t,
+                          onSelected: (_) => setState(() => _tier = t),
+                        ),
+                    ]),
+                    if (_tier != null) ...[
+                      const SizedBox(height: 6),
+                      Text(_tier!.description, style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                    const SizedBox(height: 8),
+                    if (_tier != null && _tiered(meta, _tier!).isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Text('Aucun deck pour ces tournois sur la période.'),
+                      ),
+                    for (final a in _tier == null ? meta.archetypes : _tiered(meta, _tier!))
                       _ArchetypeTile(
                         archetype: a,
+                        tier: _tier,
+                        tierTotal: _tier == null ? 0 : _tierTotal(meta, _tier!),
                         onTap: () => showModalBottomSheet<void>(
                           context: context,
                           isScrollControlled: true,
@@ -429,10 +468,14 @@ String _pct(num? v) => v == null ? '–' : '${v.toStringAsFixed(1).replaceAll('.
 String _keep(String s) => s.replaceAll(' ', '\u00a0');
 
 class _ArchetypeTile extends StatelessWidget {
-  const _ArchetypeTile({required this.archetype, required this.onTap});
+  const _ArchetypeTile({required this.archetype, required this.onTap, this.tier, this.tierTotal = 0});
 
   final Archetype archetype;
   final VoidCallback onTap;
+
+  /// Catégorie de tournois affichée (null : toutes, avec winrate pondéré).
+  final EventTier? tier;
+  final int tierTotal;
 
   @override
   Widget build(BuildContext context) {
@@ -455,12 +498,21 @@ class _ArchetypeTile extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(child: Text(a.name, overflow: TextOverflow.ellipsis)),
         ]),
-        subtitle: Text([
-          _keep('méta ${_pct(a.share)}'),
-          _keep('winrate ${_pct(a.winrate)}'),
-          _keep('${a.top8} top 8'),
-          if (a.tournamentWins > 0) _keep('${a.tournamentWins} victoire${a.tournamentWins > 1 ? 's' : ''}'),
-        ].join(' · ')),
+        subtitle: Text(switch (tier) {
+          null => [
+              _keep('méta ${_pct(a.share)}'),
+              _keep('winrate ${_pct(a.winrate)}'),
+              if (a.weightedWinrate != null) _keep('pondéré ${_pct(a.weightedWinrate)}'),
+              _keep('${a.top8} top 8'),
+              if (a.tournamentWins > 0) _keep('${a.tournamentWins} victoire${a.tournamentWins > 1 ? 's' : ''}'),
+            ].join(' · '),
+          final t => [
+              _keep('${a.byTier[t]!.decks} decks'),
+              if (tierTotal > 0) _keep('${_pct(a.byTier[t]!.decks / tierTotal * 100)} de ces tournois'),
+              _keep('winrate ${_pct(a.byTier[t]!.winrate)}'),
+              _keep('${a.byTier[t]!.top8} top 8'),
+            ].join(' · '),
+        }),
         trailing: const Icon(Icons.chevron_right),
       ),
     );
@@ -524,6 +576,33 @@ class _ArchetypeSheet extends StatelessWidget {
             if (a.wins + a.losses > 0) _keep('bilan ${a.wins}\u2011${a.losses}'),
             _keep('${a.top8} top 8'),
           ].join(' · ')),
+          if (a.byTier.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('Par importance de tournoi', style: theme.textTheme.titleSmall),
+            for (final t in EventTier.values)
+              if (a.byTier[t] case final st?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(children: [
+                    SizedBox(width: 110, child: Text(t.label)),
+                    Expanded(
+                      child: Text([
+                        _keep('${st.decks} decks'),
+                        _keep('winrate ${_pct(st.winrate)}'),
+                        _keep('${st.top8} top 8'),
+                      ].join(' · ')),
+                    ),
+                  ]),
+                ),
+            if (a.weightedWinrate != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Winrate pondéré ${_pct(a.weightedWinrate)} (${_keep('majeurs ×3')}, ${_keep('qualificatifs ×2')}, ${_keep('locaux ×1')})',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+          ],
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton.icon(

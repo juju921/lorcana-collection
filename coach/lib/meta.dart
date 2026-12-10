@@ -1,5 +1,36 @@
 import 'json_utils.dart';
 
+/// Importance d'un tournoi : les résultats des gros tournois comptent plus.
+enum EventTier { major, qualifier, local }
+
+extension EventTierInfo on EventTier {
+  /// Poids dans les statistiques pondérées.
+  int get weight => switch (this) {
+        EventTier.major => 3,
+        EventTier.qualifier => 2,
+        EventTier.local => 1,
+      };
+}
+
+/// Classe un tournoi d'après son type Lorcanahunter, son nom et sa taille :
+/// - majeur : Championnat du monde, Disney Lorcana Challenge (DLC), championnats ;
+/// - qualificatif : CCQ (Championship Qualifier), Set Championship, 64 joueurs et plus ;
+/// - local : le reste (boutiques, ligues).
+EventTier classifyEvent({String? type, String? name, int? players}) {
+  final text = '${type ?? ''} ${name ?? ''}'.toLowerCase();
+  bool has(String pattern) => RegExp(pattern).hasMatch(text);
+  if (has(r'world|mondial|\bdlc\b|lorcana challenge|\bchamp\.?\b|championship(?! qualifier)|championnat(?! qualif)')) {
+    if (!has(r'\bccq\b|qualifier|qualificatif|set championship|store championship')) {
+      return EventTier.major;
+    }
+  }
+  if (has(r'\bccq\b|qualifier|qualificatif|set championship|championnat de set') ||
+      (players ?? 0) >= 64) {
+    return EventTier.qualifier;
+  }
+  return EventTier.local;
+}
+
 /// Une carte d'une decklist.
 class DeckCard {
   DeckCard(this.name, this.qty);
@@ -24,9 +55,11 @@ class TournamentDeck {
     this.losses,
     this.draws,
     this.inks = const [],
+    this.tier = EventTier.local,
   });
 
   final String archetype;
+  final EventTier tier;
   final List<DeckCard> cards;
   final String? player;
   final String? playerId;
@@ -44,7 +77,7 @@ class TournamentDeck {
   /// Lit un deck d'une réponse Lorcanahunter (decklist ou ligne de
   /// classement), en acceptant plusieurs formes possibles.
   static TournamentDeck? fromJson(Map json,
-      {String? tournament, String? date, int? players}) {
+      {String? tournament, String? date, int? players, EventTier tier = EventTier.local}) {
     final deck = pick(json, ['deck', 'decklist']) ?? json;
     final cards = <DeckCard>[];
     for (final c in pickList(deck, ['cards', 'mainDeck', 'main', 'list', 'decklist'])) {
@@ -74,6 +107,7 @@ class TournamentDeck {
       losses: pickInt(json, ['losses', 'record.losses', 'matchLosses']),
       draws: pickInt(json, ['draws', 'ties', 'record.draws']),
       inks: _inks(json),
+      tier: tier,
     );
   }
 
@@ -125,6 +159,19 @@ Map<String, Object?> buildMeta({
       draws += d.draws ?? 0;
     }
     final played = wins + losses + draws;
+    // Statistiques par importance de tournoi, et winrate pondéré (majeur x3,
+    // qualificatif x2, local x1).
+    final byTier = <String, Map<String, int>>{};
+    var wWins = 0, wGames = 0;
+    for (final d in list) {
+      final t = byTier.putIfAbsent(d.tier.name, () => {'decks': 0, 'wins': 0, 'losses': 0, 'top8': 0});
+      t['decks'] = t['decks']! + 1;
+      t['wins'] = t['wins']! + (d.wins ?? 0);
+      t['losses'] = t['losses']! + (d.losses ?? 0);
+      if (d.top8) t['top8'] = t['top8']! + 1;
+      wWins += (d.wins ?? 0) * d.tier.weight;
+      wGames += ((d.wins ?? 0) + (d.losses ?? 0) + (d.draws ?? 0)) * d.tier.weight;
+    }
     final withList = list.where((d) => d.cards.isNotEmpty).toList()
       ..sort((a, b) => _score(b).compareTo(_score(a)));
     archetypes.add({
@@ -137,6 +184,8 @@ Map<String, Object?> buildMeta({
       'losses': losses,
       'draws': draws,
       'winrate': played == 0 ? null : _round(wins / played * 100),
+      'weightedWinrate': wGames == 0 ? null : _round(wWins / wGames * 100),
+      'byTier': byTier,
       'top8': list.where((d) => d.top8).length,
       'wins_tournament': list.where((d) => d.rank == 1).length,
       'coreCards': _coreCards(withList),
@@ -178,6 +227,10 @@ Map<String, Object?> buildMeta({
     'format': format,
     'days': days,
     'decks': total,
+    'tiers': {
+      for (final t in EventTier.values)
+        t.name: tournaments.where((x) => x['tier'] == t.name).length,
+    },
     'tournaments': tournaments,
     'archetypes': archetypes.take(maxArchetypes).toList(),
     'matchups': matchups,
@@ -188,7 +241,7 @@ Map<String, Object?> buildMeta({
 double _score(TournamentDeck d) {
   final rank = d.rank ?? 999;
   final players = d.players ?? 0;
-  return players / rank;
+  return players * d.tier.weight / rank;
 }
 
 /// Cartes jouées par la majorité des listes d'un archétype.
