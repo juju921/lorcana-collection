@@ -220,7 +220,7 @@ class _DeckBuilderScreenState extends State<DeckBuilderScreen> {
                 ? const Center(child: Text('Aucune carte ne correspond à ces critères.'))
                 : GridView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                    gridDelegate: cardGridDelegate(aspectRatio: 0.6),
+                    gridDelegate: cardGridDelegate(aspectRatio: 0.55),
                     itemCount: shown.length,
                     itemBuilder: (_, i) {
                       final card = shown[i];

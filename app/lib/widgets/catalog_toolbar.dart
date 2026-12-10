@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'card_tags.dart' show rarityLabel;
+
 import '../models/card_filter.dart';
 import '../models/lorcana_card.dart';
 import 'filter_panel.dart';
@@ -39,7 +41,7 @@ class ActiveFilters extends StatelessWidget {
           () => filter.costs.remove(c),
         ),
       for (final r in filter.rarities)
-        (prettyLabel(r), () => filter.rarities.remove(r)),
+        (rarityLabel(r), () => filter.rarities.remove(r)),
       for (final t in filter.types)
         (prettyLabel(t), () => filter.types.remove(t)),
       if (filter.inkwell != null)
