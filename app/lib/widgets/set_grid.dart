@@ -9,8 +9,9 @@ import '../theme.dart';
 import '../screens/catalog_screen.dart';
 import '../services/price_service.dart';
 
-/// Images des boîtes de boosters (displays), préparées chaque jour avec les
-/// prix : `displays.json` associe le code du set à son image.
+/// Images des sets, préparées chaque jour avec les prix : `displays.json`
+/// associe le code du set à son visuel officiel (`art/…`, choisi à la main)
+/// ou, à défaut, à la photo de sa boîte de boosters (`displays/…`).
 class SetDisplays {
   static Future<Map<String, String>>? _loading;
 
@@ -210,7 +211,16 @@ class _SetTile extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (display != null)
+                  if (display != null && display!.contains('/art/'))
+                    // Visuel officiel du set, en plein cadre.
+                    Image.network(
+                      display!,
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(0, -0.3),
+                      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+                      errorBuilder: (_, _, _) => placeholder,
+                    )
+                  else if (display != null)
                     // Photo de la boîte, sur un fond clair qui se fond avec
                     // le blanc de la photo.
                     DecoratedBox(

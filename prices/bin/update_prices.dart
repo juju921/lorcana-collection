@@ -18,7 +18,10 @@ const lorcastBase = 'https://api.lorcast.com/v0';
 const userAgent = 'lorcana-collection-prices/0.1';
 
 Future<dynamic> getJson(String url) async {
-  final res = await http.get(Uri.parse(url), headers: {'User-Agent': userAgent});
+  final res = await http.get(
+    Uri.parse(url),
+    headers: {'User-Agent': userAgent},
+  );
   if (res.statusCode != 200) {
     throw HttpException('HTTP ${res.statusCode} sur $url');
   }
@@ -38,13 +41,17 @@ Future<void> main(List<String> args) async {
   final today = DateTime.now().toUtc().toIso8601String().substring(0, 10);
 
   stdout.writeln('Cardmarket : catalogue et prix (jeu $cmGameId)…');
-  final catalog =
-      await getJson('$cmBase/productList/products_singles_$cmGameId.json');
+  final catalog = await getJson(
+    '$cmBase/productList/products_singles_$cmGameId.json',
+  );
   final guide = await getJson('$cmBase/priceGuide/price_guide_$cmGameId.json');
   final products = [
     for (final p in (catalog['products'] as List))
-      CmProduct(p['idProduct'] as int, p['name'] as String,
-          p['idExpansion'] as int?),
+      CmProduct(
+        p['idProduct'] as int,
+        p['name'] as String,
+        p['idExpansion'] as int?,
+      ),
   ];
   final guideById = {
     for (final g in (guide['priceGuides'] as List))
@@ -57,7 +64,8 @@ Future<void> main(List<String> args) async {
   final allCards = <Map<String, Object?>>[]; // toutes les cartes, pour l'app
   for (final s in sets) {
     await Future.delayed(const Duration(milliseconds: 150)); // politesse
-    for (final c in await getJson('$lorcastBase/sets/${s['code']}/cards') as List) {
+    for (final c
+        in await getJson('$lorcastBase/sets/${s['code']}/cards') as List) {
       final version = c['version'] as String?;
       final full = version == null || version.isEmpty
           ? c['name'] as String
@@ -85,13 +93,22 @@ Future<void> main(List<String> args) async {
             'small': digital?['small'],
             'normal': digital?['normal'],
             'large': digital?['large'],
-          }
+          },
         },
         'set': {'code': '${s['code']}', 'name': s['name']},
         'set_released_at': s['released_at'],
       });
-      cards.add(LcCard(c['id'] as String, full, '${s['code']}',
-          int.tryParse('${c['collector_number']}'.replaceAll(RegExp(r'\D'), '')) ?? 0));
+      cards.add(
+        LcCard(
+          c['id'] as String,
+          full,
+          '${s['code']}',
+          int.tryParse(
+                '${c['collector_number']}'.replaceAll(RegExp(r'\D'), ''),
+              ) ??
+              0,
+        ),
+      );
     }
   }
 
@@ -115,16 +132,21 @@ Future<void> main(List<String> args) async {
   }
 
   await Directory('${out.path}/history').create(recursive: true);
-  await File('${out.path}/cards.json').writeAsString(jsonEncode({
-    'updatedAt': DateTime.now().toUtc().toIso8601String(),
-    'cards': allCards,
-  }));
-  await File('${out.path}/latest.json').writeAsString(jsonEncode({
-    'updatedAt': guide['createdAt'] ?? DateTime.now().toUtc().toIso8601String(),
-    'currency': 'EUR',
-    'source': 'Cardmarket price guide',
-    'prices': prices,
-  }));
+  await File('${out.path}/cards.json').writeAsString(
+    jsonEncode({
+      'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      'cards': allCards,
+    }),
+  );
+  await File('${out.path}/latest.json').writeAsString(
+    jsonEncode({
+      'updatedAt':
+          guide['createdAt'] ?? DateTime.now().toUtc().toIso8601String(),
+      'currency': 'EUR',
+      'source': 'Cardmarket price guide',
+      'prices': prices,
+    }),
+  );
 
   // Historique : un fichier par set, un point [date, tendance, foil] par jour.
   final cardsBySet = <String, List<LcCard>>{};
@@ -164,40 +186,73 @@ Future<void> updateDisplays(List sets, Directory out) async {
   final dir = Directory('${out.path}/displays');
   await dir.create(recursive: true);
   final indexFile = File('${out.path}/displays.json');
-  final index = indexFile.existsSync()
-      ? Map<String, dynamic>.from(
-          jsonDecode(await indexFile.readAsString())['displays'] as Map)
-      : <String, dynamic>{};
+  // L'index est refait à chaque passage, à partir des images présentes.
+  final index = <String, String>{
+    for (final f in dir.listSync().whereType<File>())
+      if (f.path.endsWith('.jpg'))
+        f.uri.pathSegments.last.replaceAll('.jpg', ''):
+            'displays/${f.uri.pathSegments.last}',
+  };
 
-  final groups = [
-    for (final g in (await getJson('$tcgcsv/groups'))['results'] as List)
-      TcgGroup(g['groupId'] as int, g['name'] as String,
-          g['abbreviation'] as String?),
-  ];
-  for (final s in sets) {
-    final code = '${s['code']}';
-    final file = File('${dir.path}/$code.jpg');
-    if (file.existsSync() && index.containsKey(code)) continue;
-    final group = groupForSet(code, '${s['name']}', groups);
-    if (group == null) continue;
-    await Future.delayed(const Duration(milliseconds: 150)); // politesse
-    final products = [
-      for (final p in (await getJson('$tcgcsv/${group.groupId}/products'))
-          ['results'] as List)
-        TcgProduct(p['productId'] as int, p['name'] as String,
-            p['imageUrl'] as String?),
+  try {
+    final groups = [
+      for (final g in (await getJson('$tcgcsv/groups'))['results'] as List)
+        TcgGroup(
+          g['groupId'] as int,
+          g['name'] as String,
+          g['abbreviation'] as String?,
+        ),
     ];
-    final product = displayProduct(products);
-    if (product == null) continue;
-    final res = await http.get(Uri.parse(largeImage(product.imageUrl!)),
-        headers: {'User-Agent': userAgent});
-    if (res.statusCode != 200 || res.bodyBytes.length < 2000) continue;
-    await file.writeAsBytes(res.bodyBytes);
-    index[code] = 'displays/$code.jpg';
-    stdout.writeln('Display du set $code : ${product.name}');
+    for (final s in sets) {
+      final code = '${s['code']}';
+      final file = File('${dir.path}/$code.jpg');
+      if (file.existsSync()) continue;
+      final group = groupForSet(code, '${s['name']}', groups);
+      if (group == null) continue;
+      await Future.delayed(const Duration(milliseconds: 150)); // politesse
+      final products = [
+        for (final p
+            in (await getJson('$tcgcsv/${group.groupId}/products'))['results']
+                as List)
+          TcgProduct(
+            p['productId'] as int,
+            p['name'] as String,
+            p['imageUrl'] as String?,
+          ),
+      ];
+      final product = displayProduct(products);
+      if (product == null) continue;
+      final res = await http.get(
+        Uri.parse(largeImage(product.imageUrl!)),
+        headers: {'User-Agent': userAgent},
+      );
+      if (res.statusCode != 200 || res.bodyBytes.length < 2000) continue;
+      await file.writeAsBytes(res.bodyBytes);
+      index[code] = 'displays/$code.jpg';
+      stdout.writeln('Display du set $code : ${product.name}');
+    }
+  } catch (e) {
+    stdout.writeln('Boîtes TCGplayer non mises à jour : $e');
   }
-  await indexFile.writeAsString(jsonEncode({
-    'updatedAt': DateTime.now().toUtc().toIso8601String(),
-    'displays': index,
-  }));
+
+  // Visuels choisis à la main (prices/set-art/<code>.jpg) : ils passent
+  // devant la photo de la boîte.
+  final art = Directory('set-art');
+  if (art.existsSync()) {
+    await Directory('${out.path}/art').create(recursive: true);
+    for (final f in art.listSync().whereType<File>()) {
+      final name = f.uri.pathSegments.last;
+      final m = RegExp(r'^([A-Za-z0-9]+)\.(jpe?g|png|webp)$').firstMatch(name);
+      if (m == null) continue;
+      await f.copy('${out.path}/art/$name');
+      index[m.group(1)!] = 'art/$name';
+    }
+  }
+
+  await indexFile.writeAsString(
+    jsonEncode({
+      'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      'displays': index,
+    }),
+  );
 }
