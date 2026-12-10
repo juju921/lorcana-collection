@@ -15,6 +15,9 @@ const _inkdecksTournaments = 'https://inkdecks.com/lorcana-tournaments';
 const _inkdecksWinrates = 'https://inkdecks.com/meta/winrate';
 const _lorcanahunter = 'https://lorcanahunter.com/';
 
+/// Choix « Plan de jeu général » dans la liste des adversaires.
+const _general = '';
+
 /// Coach IA : méta des tournois récents, et conseils de Claude sur le deck à
 /// jouer, le mulligan et le plan de jeu d'un matchup.
 class CoachScreen extends StatefulWidget {
@@ -39,7 +42,7 @@ class _CoachScreenState extends State<CoachScreen> {
   Future<List<LorcanaCard>>? _cards;
   CoachMode _mode = CoachMode.matchup;
   String? _deckId;
-  String? _opponent;
+  String? _opponent = _general;
   final _question = TextEditingController();
   final _followUp = TextEditingController();
   final _turns = <_Turn>[];
@@ -86,12 +89,14 @@ class _CoachScreenState extends State<CoachScreen> {
       setState(() => _error = 'Écris ta question au coach.');
       return;
     }
-    if (_mode == CoachMode.matchup && followUp == null && (_opponent ?? '').isEmpty) {
-      setState(() => _error = "Choisis le deck adverse.");
+    final general = (_opponent ?? _general).isEmpty;
+    if (_mode == CoachMode.matchup && followUp == null && general && deck == null) {
+      setState(() => _error = 'Choisis ton deck pour avoir son plan de jeu, ou un deck adverse.');
       return;
     }
     final prompt = followUp ??
         switch (_mode) {
+          CoachMode.matchup when general => 'Comment jouer ${deck?.name ?? 'mon deck'} ?',
           CoachMode.matchup => 'Comment jouer ${deck?.name ?? 'mon deck'} contre $_opponent ?',
           CoachMode.build => 'Quel deck jouer en ce moment ?',
           CoachMode.question => question,
@@ -108,7 +113,7 @@ class _CoachScreenState extends State<CoachScreen> {
         mode: followUp != null ? CoachMode.question : _mode,
         deck: deck,
         byId: byId,
-        opponent: _mode == CoachMode.matchup ? _opponent : null,
+        opponent: _mode == CoachMode.matchup && !general ? _opponent : null,
         question: followUp ?? (_mode == CoachMode.matchup ? null : question),
         history: history,
       );
@@ -282,7 +287,9 @@ class _CoachScreenState extends State<CoachScreen> {
     final decks = scope.decks.decks;
     if (_deckId != null && scope.decks.byId(_deckId!) == null) _deckId = null;
     final opponents = [for (final a in meta?.archetypes ?? const <Archetype>[]) a.name];
-    if (_opponent != null && !opponents.contains(_opponent)) opponents.insert(0, _opponent!);
+    if (_opponent != null && _opponent != _general && !opponents.contains(_opponent)) {
+      opponents.insert(0, _opponent!);
+    }
 
     return Card(
       child: Padding(
@@ -330,7 +337,8 @@ class _CoachScreenState extends State<CoachScreen> {
             if (opponents.isEmpty)
               TextField(
                 decoration: const InputDecoration(
-                  labelText: 'Deck adverse (ex. Amber Steel)',
+                  labelText: 'Deck adverse (vide : plan de jeu général)',
+                  hintText: 'ex. Amber Steel',
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => _opponent = v.trim(),
@@ -338,10 +346,14 @@ class _CoachScreenState extends State<CoachScreen> {
             else
               DropdownButtonFormField<String>(
                 key: ValueKey(_opponent),
-                initialValue: _opponent,
+                initialValue: _opponent ?? _general,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Deck adverse', border: OutlineInputBorder()),
+                decoration: const InputDecoration(labelText: 'Contre', border: OutlineInputBorder()),
                 items: [
+                  const DropdownMenuItem(
+                    value: _general,
+                    child: Text('Plan de jeu général (tous adversaires)', overflow: TextOverflow.ellipsis),
+                  ),
                   for (final o in opponents) DropdownMenuItem(value: o, child: Text(o, overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (v) => setState(() => _opponent = v),
@@ -356,7 +368,7 @@ class _CoachScreenState extends State<CoachScreen> {
               border: const OutlineInputBorder(),
               labelText: _mode == CoachMode.question ? 'Ta question' : 'Précision (facultatif)',
               hintText: switch (_mode) {
-                CoachMode.matchup => 'ex. Je commence souvent second',
+                CoachMode.matchup => 'ex. Je joue en Bo1, je commence souvent second',
                 CoachMode.build => 'ex. Je préfère les decks agressifs, budget 150 €',
                 CoachMode.question => 'ex. Combien de cartes non encrables maximum ?',
               },

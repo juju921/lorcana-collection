@@ -153,10 +153,20 @@ function task(req: CoachRequest) {
   const parts = [`Format : ${format}.`, deckText(req.deck)];
   switch (req.mode) {
     case "matchup":
-      parts.push(
-        `Adversaire : ${req.opponent ?? "non précisé"}.`,
-        "Prépare ce matchup : verdict, mulligan, cartes adverses à respecter et plan de jeu.",
-      );
+      if (req.opponent?.trim()) {
+        parts.push(
+          `Adversaire : ${req.opponent}.`,
+          "Prépare ce matchup : verdict, mulligan, cartes adverses à respecter et plan de jeu.",
+        );
+      } else {
+        parts.push(
+          "Pas d'adversaire précis : donne le plan de jeu général de ce deck. Son rôle (agressif, contrôle, " +
+            "milieu de partie), la main de départ idéale et le mulligan, quoi encrer en priorité, le plan tour " +
+            "par tour (début, milieu, fin de partie), les cartes clés et comment les utiliser, les erreurs " +
+            "fréquentes, puis un conseil court contre chacun des 3 ou 4 decks les plus joués du méta. " +
+            "Verdict : non_applicable.",
+        );
+      }
       break;
     case "build":
       parts.push(
