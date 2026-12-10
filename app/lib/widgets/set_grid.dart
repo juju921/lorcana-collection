@@ -212,7 +212,37 @@ class _SetTile extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (display != null && display!.contains('-bandeau'))
+                  if (display != null && display!.contains('-logo'))
+                    // Logo du set, sur un fond sombre avec un halo doré.
+                    DecoratedBox(
+                      decoration: const BoxDecoration(
+                        gradient: RadialGradient(
+                          radius: 0.85,
+                          colors: [Color(0xFF3A3354), AppTheme.night],
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 36, 18, 16),
+                        // Les logos sont petits : on évite de trop les agrandir.
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: 280,
+                              maxHeight: 170,
+                            ),
+                            child: Image.network(
+                              display!,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.medium,
+                              webHtmlElementStrategy:
+                                  WebHtmlElementStrategy.fallback,
+                              errorBuilder: (_, _, _) => placeholder,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (display != null && display!.contains('-bandeau'))
                     // Bandeau recadré : en entier, sur un fond flou fait de
                     // la même image.
                     Stack(
