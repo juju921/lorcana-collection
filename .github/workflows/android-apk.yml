@@ -47,9 +47,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk lorcana-collection.apk
-          gh release delete android-latest --yes --cleanup-tag || true
-          gh release create android-latest lorcana-collection.apk \
-            --prerelease \
-            --target "${{ github.sha }}" \
-            --title "Version Android à tester" \
-            --notes "Version construite automatiquement le $(date -u +%d/%m/%Y) à partir de ${GITHUB_SHA::7}. Télécharge lorcana-collection.apk depuis ton téléphone Android et ouvre-le pour l'installer."
+          NOTES="Version construite automatiquement le $(date -u +%d/%m/%Y) à partir de ${GITHUB_SHA::7}. Télécharge lorcana-collection.apk depuis ton téléphone Android et ouvre-le pour l'installer."
+          # On remplace l'APK dans la release existante plutôt que de la
+          # supprimer : la suppression échoue parfois côté GitHub (erreur 500).
+          if gh release view android-latest >/dev/null 2>&1; then
+            gh release upload android-latest lorcana-collection.apk --clobber
+            gh release edit android-latest --notes "$NOTES" || true
+          else
+            gh release create android-latest lorcana-collection.apk \
+              --prerelease \
+              --target "${{ github.sha }}" \
+              --title "Version Android à tester" \
+              --notes "$NOTES"
+          fi
