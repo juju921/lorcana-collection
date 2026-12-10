@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/lorcana_card.dart';
 import 'filter_panel.dart' show inkColors, inkLabels;
+import 'rarity_icon.dart';
 
 const rarityLabels = {
   'Common': 'Commune',
@@ -13,18 +14,6 @@ const rarityLabels = {
   'Enchanted': 'Enchantée',
   'Iconic': 'Iconique',
   'Promo': 'Promo',
-};
-
-const rarityColors = {
-  'Common': Color(0xFFB9BCC6),
-  'Uncommon': Color(0xFFE8ECF2),
-  'Rare': Color(0xFFD98C4A),
-  'Super_rare': Color(0xFFC7D3E6),
-  'Legendary': Color(0xFFE2B04A),
-  'Epic': Color(0xFF6FC3FF),
-  'Enchanted': Color(0xFFE58AD8),
-  'Iconic': Color(0xFFFF6B6B),
-  'Promo': Color(0xFF5FD3B5),
 };
 
 String rarityLabel(String raw) => rarityLabels[raw] ?? raw.replaceAll('_', ' ');
@@ -43,15 +32,17 @@ class CardTags extends StatelessWidget {
     final chips = [
       for (final ink in card.allInks)
         _Tag(
-          icon: Icons.hexagon,
-          color: inkColors[ink] ?? Colors.white54,
+          leading: Icon(
+            Icons.hexagon,
+            size: dense ? 12 : 16,
+            color: inkColors[ink] ?? Colors.white54,
+          ),
           label: inkLabels[ink] ?? ink,
           dense: dense,
         ),
       if (card.rarity.isNotEmpty)
         _Tag(
-          icon: card.rarity == 'Enchanted' ? Icons.auto_awesome : Icons.diamond,
-          color: rarityColors[card.rarity] ?? Colors.white70,
+          leading: RarityIcon(card.rarity, size: dense ? 12 : 16),
           label: rarityLabel(card.rarity),
           dense: dense,
         ),
@@ -74,15 +65,9 @@ class CardTags extends StatelessWidget {
 }
 
 class _Tag extends StatelessWidget {
-  const _Tag({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.dense,
-  });
+  const _Tag({required this.leading, required this.label, required this.dense});
 
-  final IconData icon;
-  final Color color;
+  final Widget leading;
   final String label;
   final bool dense;
 
@@ -102,7 +87,7 @@ class _Tag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: dense ? 12 : 16, color: color),
+          leading,
           SizedBox(width: dense ? 4 : 6),
           Text(
             label,
