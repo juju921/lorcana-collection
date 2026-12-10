@@ -10,8 +10,8 @@ import '../screens/catalog_screen.dart';
 import '../services/price_service.dart';
 
 /// Images des sets, préparées chaque jour avec les prix : `displays.json`
-/// associe le code du set à son visuel officiel (`art/…`, choisi à la main)
-/// ou, à défaut, à la photo de sa boîte de boosters (`displays/…`).
+/// associe le code du set à la photo de sa boîte de boosters, choisie à la
+/// main (`art/…`) ou, à défaut, trouvée chez TCGplayer (`displays/…`).
 class SetDisplays {
   static Future<Map<String, String>>? _loading;
 
@@ -211,25 +211,11 @@ class _SetTile extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (display != null && display!.contains('/art/'))
-                    // Visuel officiel du set, en plein cadre.
-                    Image.network(
-                      display!,
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(0, -0.3),
-                      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                      errorBuilder: (_, _, _) => placeholder,
-                    )
-                  else if (display != null)
-                    // Photo de la boîte, sur un fond clair qui se fond avec
-                    // le blanc de la photo.
+                  if (display != null)
+                    // Photo de la boîte, sur un fond blanc qui se fond avec
+                    // celui de la photo.
                     DecoratedBox(
-                      decoration: const BoxDecoration(
-                        gradient: RadialGradient(
-                          radius: 0.9,
-                          colors: [Color(0xFFFFFFFF), Color(0xFFE9E4D8)],
-                        ),
-                      ),
+                      decoration: const BoxDecoration(color: Colors.white),
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(10, 26, 10, 6),
                         child: Image.network(
