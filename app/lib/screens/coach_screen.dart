@@ -352,7 +352,7 @@ class _CoachScreenState extends State<CoachScreen> {
                 items: [
                   const DropdownMenuItem(
                     value: _general,
-                    child: Text('Plan de jeu général (tous adversaires)', overflow: TextOverflow.ellipsis),
+                    child: Text('Plan de jeu général', overflow: TextOverflow.ellipsis),
                   ),
                   for (final o in opponents) DropdownMenuItem(value: o, child: Text(o, overflow: TextOverflow.ellipsis)),
                 ],
