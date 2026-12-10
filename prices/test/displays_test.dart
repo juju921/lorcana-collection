@@ -34,4 +34,10 @@ void main() {
       'https://tcgplayer-cdn.tcgplayer.com/product/645298_in_1000x1000.jpg',
     );
   });
+
+  test('empreinte du contenu', () {
+    expect(contentHash([1, 2, 3]), contentHash([1, 2, 3]));
+    expect(contentHash([1, 2, 3]), isNot(contentHash([1, 2, 4])));
+    expect(contentHash([]), hasLength(8));
+  });
 }

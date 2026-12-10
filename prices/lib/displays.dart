@@ -53,3 +53,12 @@ TcgProduct? displayProduct(List<TcgProduct> products) {
 
 /// Image en grand format (« _200w » devient « _in_1000x1000 »).
 String largeImage(String url) => url.replaceFirst('_200w', '_in_1000x1000');
+
+/// Empreinte courte (FNV-1a 32 bits) du contenu d'un fichier.
+String contentHash(List<int> bytes) {
+  var h = 0x811c9dc5;
+  for (final b in bytes) {
+    h = ((h ^ b) * 0x01000193) & 0xffffffff;
+  }
+  return h.toRadixString(16).padLeft(8, '0');
+}

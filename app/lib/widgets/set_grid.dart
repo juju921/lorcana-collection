@@ -21,7 +21,9 @@ class SetDisplays {
   static Future<Map<String, String>> _fetch() async {
     try {
       final base = PriceService.baseUrl;
-      final res = await http.get(Uri.parse('$base/displays.json'));
+      // Paramètre qui change toutes les 10 minutes : on évite le cache.
+      final t = DateTime.now().millisecondsSinceEpoch ~/ 600000;
+      final res = await http.get(Uri.parse('$base/displays.json?t=$t'));
       if (res.statusCode != 200) return const {};
       final json = jsonDecode(utf8.decode(res.bodyBytes)) as Map;
       return {
