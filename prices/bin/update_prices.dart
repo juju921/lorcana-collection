@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:lorcana_prices/displays.dart';
+import 'package:lorcana_prices/french.dart';
 import 'package:lorcana_prices/matcher.dart';
 
 /// Identifiant du jeu Lorcana chez Cardmarket. À vérifier sur
@@ -16,6 +17,8 @@ final cmGameId = Platform.environment['CM_GAME_ID'] ?? '19';
 const cmBase = 'https://downloads.s3.cardmarket.com/productCatalog';
 const lorcastBase = 'https://api.lorcast.com/v0';
 const userAgent = 'lorcana-collection-prices/0.1';
+const frenchCardsUrl =
+    'https://lorcanajson.org/files/current/fr/allCards.json';
 
 Future<dynamic> getJson(String url) async {
   final res = await http.get(
@@ -110,6 +113,24 @@ Future<void> main(List<String> args) async {
         ),
       );
     }
+  }
+
+  // Textes en français (LorcanaJSON) : un échec ne bloque pas les prix.
+  try {
+    final fr = frenchIndex(await getJson(frenchCardsUrl) as Map);
+    var found = 0;
+    for (final c in allCards) {
+      final f = fr[frenchKey(
+          '${(c['set'] as Map)['code']}', '${c['collector_number']}')];
+      if (f == null) continue;
+      found++;
+      c['name_fr'] = f.name;
+      c['version_fr'] = f.version;
+      c['text_fr'] = f.text;
+    }
+    stdout.writeln('Textes français : $found / ${allCards.length} cartes.');
+  } catch (e) {
+    stdout.writeln('Textes français non récupérés : $e');
   }
 
   final matches = matchProducts(products, cards);

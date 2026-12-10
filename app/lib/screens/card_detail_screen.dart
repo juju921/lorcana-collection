@@ -48,6 +48,7 @@ class CardDetailScreen extends StatelessWidget {
             Text('${card.setName} · #${card.collectorNumber}'),
             const SizedBox(height: 8),
             CardTags(card: card),
+            _CardText(card: card),
             const SizedBox(height: 12),
             _LegalityPanel(card: card),
             const SizedBox(height: 16),
@@ -87,10 +88,6 @@ class CardDetailScreen extends StatelessWidget {
             const SizedBox(height: 24),
             _PriceEvolution(card: card, price: price),
             const SizedBox(height: 8),
-            if (card.text != null) ...[
-              const SizedBox(height: 24),
-              Text(card.text!),
-            ],
           ],
         );
       },
@@ -591,9 +588,8 @@ class _LegalityPanel extends StatefulWidget {
 }
 
 class _LegalityPanelState extends State<_LegalityPanel> {
-  late final Future<List<LorcanaCard>> _all = AppScope.of(
-    context,
-  ).api.allCards();
+  late final Future<List<LorcanaCard>> _all = AppScope.of(context).api
+      .allCards();
 
   @override
   Widget build(BuildContext context) {
@@ -657,6 +653,70 @@ class _LegalityChip extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Effet de la carte, en français quand le fichier du jour l'a, sinon en
+/// anglais. Le texte français vient de la liste complète des cartes.
+class _CardText extends StatelessWidget {
+  const _CardText({required this.card});
+
+  final LorcanaCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<LorcanaCard>>(
+      future: AppScope.of(context).api.allCards(),
+      builder: (context, snap) {
+        var fr = card.textFr;
+        var nameFr = card.fullNameFr;
+        if (fr == null && snap.hasData) {
+          for (final c in snap.data!) {
+            if (c.id == card.id) {
+              fr = c.textFr;
+              nameFr = c.fullNameFr;
+              break;
+            }
+          }
+        }
+        final text = (fr != null && fr.trim().isNotEmpty) ? fr : card.text;
+        if (text == null || text.trim().isEmpty) {
+          if (nameFr == null) return const SizedBox.shrink();
+        }
+        final theme = Theme.of(context);
+        return Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (nameFr != null && nameFr != card.fullName)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    nameFr,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+              if (text != null && text.trim().isNotEmpty)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    text.trim(),
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
