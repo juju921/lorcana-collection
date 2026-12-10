@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'card_tags.dart' show rarityLabel;
+import 'rarity_icon.dart';
 
 import '../models/card_filter.dart';
 import '../models/lorcana_card.dart';
@@ -105,6 +106,7 @@ class FilterPanel extends StatelessWidget {
         _Section('Rareté', [
           for (final r in orderedRarities)
             FilterChip(
+              avatar: RarityIcon(r, size: 18),
               label: Text(rarityLabel(r)),
               selected: filter.rarities.contains(r),
               onSelected: (_) => toggle(filter.rarities, r),
