@@ -12,6 +12,11 @@ class LorcanaCard {
   final bool inkwell;
   final List<String> types;
   final String? text;
+
+  /// Nom, version et texte d'effet en français (LorcanaJSON), s'ils existent.
+  final String? nameFr;
+  final String? versionFr;
+  final String? textFr;
   final String? imageSmall;
   final String? imageNormal;
   final String? imageLarge;
@@ -35,6 +40,9 @@ class LorcanaCard {
     this.inkwell = false,
     this.types = const [],
     this.text,
+    this.nameFr,
+    this.versionFr,
+    this.textFr,
     this.imageSmall,
     this.imageNormal,
     this.imageLarge,
@@ -54,9 +62,17 @@ class LorcanaCard {
   String get fullName =>
       version == null || version!.isEmpty ? name : '$name - $version';
 
+  /// Nom complet en français quand on l'a, sinon en anglais.
+  String? get fullNameFr {
+    if (nameFr == null || nameFr!.isEmpty) return null;
+    final v = versionFr;
+    return v == null || v.isEmpty ? nameFr : '$nameFr - $v';
+  }
+
   factory LorcanaCard.fromJson(Map<String, dynamic> json) {
     final set = (json['set'] as Map?)?.cast<String, dynamic>() ?? const {};
-    final digital = ((json['image_uris'] as Map?)?['digital'] as Map?)
+    final digital =
+        ((json['image_uris'] as Map?)?['digital'] as Map?)
             ?.cast<String, dynamic>() ??
         const {};
     return LorcanaCard(
@@ -72,6 +88,9 @@ class LorcanaCard {
       inkwell: json['inkwell'] as bool? ?? false,
       types: ((json['type'] as List?) ?? const []).map((e) => '$e').toList(),
       text: json['text'] as String?,
+      nameFr: json['name_fr'] as String?,
+      versionFr: json['version_fr'] as String?,
+      textFr: json['text_fr'] as String?,
       imageSmall: digital['small'] as String?,
       imageNormal: digital['normal'] as String?,
       imageLarge: digital['large'] as String?,
@@ -80,8 +99,9 @@ class LorcanaCard {
           .map((e) => '$e')
           .toList(),
       setReleasedAt: DateTime.tryParse('${json['set_released_at']}'),
-      legalities: ((json['legalities'] as Map?) ?? const {})
-          .map((k, v) => MapEntry('$k', '$v')),
+      legalities: ((json['legalities'] as Map?) ?? const {}).map(
+        (k, v) => MapEntry('$k', '$v'),
+      ),
     );
   }
 }
@@ -94,8 +114,8 @@ class LorcanaSet {
   const LorcanaSet({required this.code, required this.name, this.releasedAt});
 
   factory LorcanaSet.fromJson(Map<String, dynamic> json) => LorcanaSet(
-        code: '${json['code']}',
-        name: json['name'] as String? ?? '',
-        releasedAt: DateTime.tryParse('${json['released_at']}'),
-      );
+    code: '${json['code']}',
+    name: json['name'] as String? ?? '',
+    releasedAt: DateTime.tryParse('${json['released_at']}'),
+  );
 }
