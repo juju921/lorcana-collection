@@ -4,6 +4,7 @@ import '../app_scope.dart';
 import '../models/deck.dart';
 import '../models/lorcana_card.dart';
 import '../widgets/filter_panel.dart';
+import 'coach_screen.dart';
 import 'deck_builder_screen.dart';
 
 class DecksScreen extends StatefulWidget {
@@ -35,7 +36,20 @@ class _DecksScreenState extends State<DecksScreen> {
   Widget build(BuildContext context) {
     final store = AppScope.of(context).decks;
     return Scaffold(
-      appBar: AppBar(title: const Text('Mes decks')),
+      appBar: AppBar(
+        title: const Text('Mes decks'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FilledButton.tonalIcon(
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const CoachScreen())),
+              icon: const Icon(Icons.psychology_alt),
+              label: const Text('Coach IA'),
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _create,
         icon: const Icon(Icons.add),

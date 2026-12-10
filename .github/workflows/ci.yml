@@ -51,3 +51,15 @@ jobs:
       - run: dart pub get
       - run: dart analyze
       - run: dart test
+
+  coach:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: coach
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart analyze
+      - run: dart test

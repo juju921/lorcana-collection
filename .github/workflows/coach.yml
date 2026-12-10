@@ -1,0 +1,45 @@
+name: Méta du coach IA
+
+on:
+  schedule:
+    - cron: "45 6 * * *" # chaque jour à 7 h 45 (heure de Paris en hiver)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - name: Calculer le méta (Lorcanahunter, 90 derniers jours)
+        id: meta
+        working-directory: coach
+        env:
+          LORCANAHUNTER_CLIENT_ID: ${{ secrets.LORCANAHUNTER_CLIENT_ID }}
+          LORCANAHUNTER_CLIENT_SECRET: ${{ secrets.LORCANAHUNTER_CLIENT_SECRET }}
+        run: |
+          if [ -z "$LORCANAHUNTER_CLIENT_ID" ] || [ -z "$LORCANAHUNTER_CLIENT_SECRET" ]; then
+            echo "::warning::Secrets LORCANAHUNTER_CLIENT_ID / LORCANAHUNTER_CLIENT_SECRET absents : méta non calculé."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          dart pub get
+          dart run bin/update_meta.dart ../out
+      - name: Envoyer le méta vers le stockage Supabase
+        if: steps.meta.outputs.skip != 'true'
+        env:
+          SUPABASE_URL: https://djwlzctjoxfclzjcenrm.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "::warning::Secret SUPABASE_SECRET_KEY absent : méta non envoyé."
+            exit 0
+          fi
+          code=$(curl -sS -o /tmp/resp -w "%{http_code}" -X POST "$SUPABASE_URL/storage/v1/object/prices/coach/meta.json" \
+            -H "apikey: $SUPABASE_SECRET_KEY" -H "Content-Type: application/json" \
+            -H "x-upsert: true" -H "cache-control: max-age=3600" --data-binary "@out/coach/meta.json")
+          if [ "$code" != "200" ]; then echo "Échec ($code)"; cat /tmp/resp; exit 1; fi
+          echo "Méta envoyé."

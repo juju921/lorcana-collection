@@ -1,0 +1,9 @@
+name: lorcana_coach
+description: Calcule chaque jour le méta compétitif Lorcana (Lorcanahunter) pour le coach IA.
+publish_to: none
+environment:
+  sdk: ^3.9.0
+dependencies:
+  http: ^1.2.0
+dev_dependencies:
+  test: ^1.25.0

@@ -1,0 +1,277 @@
+// Fonction Supabase « coach » : le coach IA de l'app.
+//
+// L'app envoie son deck, l'adversaire visé ou une question ; la fonction y
+// ajoute le méta du jour (coach/meta.json, calculé chaque matin depuis
+// Lorcanahunter) et demande des conseils à Claude. La clé API Claude reste
+// ici, dans les secrets du projet Supabase : elle n'est jamais dans l'app.
+//
+// Secrets à définir (Supabase > Edge Functions > Secrets) :
+//   ANTHROPIC_API_KEY     clé API Claude (obligatoire)
+//   COACH_DAILY_LIMIT     questions par utilisateur et par jour (20 par défaut)
+//   COACH_MODEL           modèle Claude (claude-opus-5-5 par défaut)
+//
+// Déploiement : supabase functions deploy coach
+import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const MODEL = Deno.env.get("COACH_MODEL") ?? "claude-opus-5-5";
+const DAILY_LIMIT = Number(Deno.env.get("COACH_DAILY_LIMIT") ?? "20");
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+const META_URL = `${SUPABASE_URL}/storage/v1/object/public/prices/coach/meta.json`;
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+type CoachCard = {
+  qty: number;
+  name: string;
+  ink?: string;
+  cost?: number;
+  type?: string;
+  inkable?: boolean;
+};
+
+type CoachRequest = {
+  mode: "matchup" | "build" | "question";
+  format?: string;
+  deck?: { name?: string; cards: CoachCard[] };
+  opponent?: string;
+  question?: string;
+  history?: { role: "user" | "assistant"; content: string }[];
+};
+
+/** Réponse structurée, affichée telle quelle par l'app. */
+const answerSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["title", "summary", "verdict", "sections", "mulligan", "deckChanges", "basis"],
+  properties: {
+    title: { type: "string", description: "Titre court de la réponse." },
+    summary: { type: "string", description: "Le conseil principal en 2 ou 3 phrases." },
+    verdict: {
+      type: "string",
+      enum: ["favorable", "equilibre", "defavorable", "non_applicable"],
+      description: "Pour un matchup : tendance pour le deck du joueur.",
+    },
+    sections: {
+      type: "array",
+      description: "Plan de jeu, cartes adverses à surveiller, conseils par phase de la partie.",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["title", "items"],
+        properties: {
+          title: { type: "string" },
+          items: { type: "array", items: { type: "string" } },
+        },
+      },
+    },
+    mulligan: {
+      type: "object",
+      additionalProperties: false,
+      required: ["keep", "toss", "notes"],
+      properties: {
+        keep: { type: "array", items: { type: "string" }, description: "Cartes à garder en main de départ." },
+        toss: { type: "array", items: { type: "string" }, description: "Cartes à renvoyer au mulligan." },
+        notes: { type: "string", description: "Main idéale et logique du mulligan." },
+      },
+    },
+    deckChanges: {
+      type: "array",
+      description: "Modifications de deck proposées (vide si aucune).",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["action", "qty", "card", "reason"],
+        properties: {
+          action: { type: "string", enum: ["add", "remove"] },
+          qty: { type: "integer" },
+          card: { type: "string", description: "Nom complet anglais, ex. « Elsa - Snow Queen »." },
+          reason: { type: "string" },
+        },
+      },
+    },
+    basis: {
+      type: "string",
+      description: "Sur quelles données repose la réponse, et ce qui est déduit plutôt que mesuré.",
+    },
+  },
+} as const;
+
+const SYSTEM = `Tu es le coach compétitif de Disney Lorcana de l'application Lorcana Collection.
+Tu aides le joueur à choisir un deck, à préparer un matchup, à faire son mulligan et à jouer la partie.
+
+Règles :
+- Réponds toujours en français, de façon concrète et actionnable, comme un joueur expérimenté qui coache un ami.
+- Appuie-toi d'abord sur le méta fourni (tournois récents de Lorcanahunter : parts de méta, winrates, top 8, listes, matchups quand ils existent). Cite les chiffres quand tu t'en sers.
+- Aucune source publique n'enregistre les mains de départ : tes conseils de mulligan sont déduits des listes et du matchup. Dis-le dans « basis ».
+- Si une matrice de matchup est vide ou a peu de matchs (moins de 20), dis que le verdict est une estimation.
+- Ne propose que des cartes légales dans le format demandé et qui respectent les règles de construction (60 cartes minimum, 4 exemplaires maximum par nom complet, 2 encres maximum).
+- Désigne les cartes par leur nom complet anglais (« Nom - Version ») pour que l'app les reconnaisse.
+- Pour un matchup : dis ce qu'il faut garder au mulligan, les cartes adverses à respecter, le plan de jeu tour par tour (début, milieu, fin de partie) et les erreurs à éviter.
+- Pour la construction : propose le ou les archétypes les mieux placés dans le méta, et ce qu'il faut changer dans le deck du joueur.
+- Si on te parle d'autre chose que de Lorcana, ramène poliment la conversation au jeu.`;
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
+/** Garde l'essentiel du méta pour limiter le coût de chaque question. */
+function trimMeta(meta: Record<string, unknown>) {
+  const archetypes = (meta.archetypes as Record<string, unknown>[] | undefined) ?? [];
+  return {
+    ...meta,
+    archetypes: archetypes.slice(0, 15).map((a) => ({
+      ...a,
+      sampleDecks: ((a.sampleDecks as unknown[]) ?? []).slice(0, 2),
+    })),
+  };
+}
+
+function deckText(deck: CoachRequest["deck"]) {
+  if (!deck || deck.cards.length === 0) return "Le joueur n'a pas fourni de deck.";
+  const lines = deck.cards.map((c) => {
+    const info = [c.ink, c.cost != null ? `coût ${c.cost}` : null, c.type, c.inkable ? "encrable" : null]
+      .filter(Boolean)
+      .join(", ");
+    return `${c.qty} ${c.name}${info ? ` (${info})` : ""}`;
+  });
+  const size = deck.cards.reduce((n, c) => n + c.qty, 0);
+  return `Deck du joueur « ${deck.name ?? "Deck"} » (${size} cartes) :\n${lines.join("\n")}`;
+}
+
+function task(req: CoachRequest) {
+  const format = req.format === "infinity" ? "Infinity Constructed" : "Core Constructed";
+  const parts = [`Format : ${format}.`, deckText(req.deck)];
+  switch (req.mode) {
+    case "matchup":
+      parts.push(
+        `Adversaire : ${req.opponent ?? "non précisé"}.`,
+        "Prépare ce matchup : verdict, mulligan, cartes adverses à respecter et plan de jeu.",
+      );
+      break;
+    case "build":
+      parts.push(
+        "Quel deck jouer en ce moment pour gagner des tournois ? Analyse le méta, propose le meilleur choix " +
+          "et les changements à faire dans mon deck (s'il y en a un) pour qu'il soit compétitif.",
+      );
+      break;
+    default:
+      parts.push(`Question : ${req.question ?? ""}`);
+  }
+  if (req.question && req.mode !== "question") parts.push(`Précision du joueur : ${req.question}`);
+  return parts.join("\n\n");
+}
+
+Deno.serve(async (request) => {
+  if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (request.method !== "POST") return json({ error: "Méthode non autorisée" }, 405);
+
+  // Seuls les joueurs connectés peuvent poser des questions (quota par compte).
+  const auth = request.headers.get("Authorization") ?? "";
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: { headers: { Authorization: auth } },
+  });
+  const { data: userData } = await supabase.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
+  if (!userData?.user) return json({ error: "Connecte-toi pour utiliser le coach." }, 401);
+
+  let body: CoachRequest;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Requête illisible." }, 400);
+  }
+  if (!["matchup", "build", "question"].includes(body.mode)) {
+    return json({ error: "Mode inconnu." }, 400);
+  }
+  if (body.mode === "question" && !body.question?.trim()) {
+    return json({ error: "Pose une question au coach." }, 400);
+  }
+  if ((body.question?.length ?? 0) > 2000 || (body.deck?.cards.length ?? 0) > 120) {
+    return json({ error: "Requête trop longue." }, 400);
+  }
+
+  const { data: remaining, error: quotaError } = await supabase.rpc("coach_take_quota", {
+    p_limit: DAILY_LIMIT,
+  });
+  if (quotaError) return json({ error: `Quota indisponible : ${quotaError.message}` }, 500);
+  if (remaining < 0) {
+    return json({ error: `Tu as utilisé tes ${DAILY_LIMIT} questions du jour. Reviens demain !` }, 429);
+  }
+
+  let meta: Record<string, unknown> = {};
+  try {
+    const res = await fetch(META_URL);
+    if (res.ok) meta = await res.json();
+  } catch (_) {
+    // Sans méta, le coach répond quand même mais le signale.
+  }
+  const metaText = Object.keys(meta).length
+    ? `Méta compétitif du moment (JSON) :\n${JSON.stringify(trimMeta(meta))}`
+    : "Méta indisponible aujourd'hui : réponds avec tes connaissances générales et dis-le clairement dans « basis ».";
+
+  // Historique court : les 6 derniers échanges suffisent pour le contexte.
+  const history = (body.history ?? []).slice(-6).map((m) => ({
+    role: m.role,
+    content: String(m.content).slice(0, 4000),
+  }));
+
+  const client = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
+  try {
+    const response = await client.beta.messages.create({
+      model: MODEL,
+      max_tokens: 16000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      thinking: { type: "adaptive" },
+      output_config: {
+        effort: "medium",
+        format: { type: "json_schema", schema: answerSchema },
+      },
+      // Le prompt système et le méta changent une fois par jour : mis en cache.
+      system: [
+        { type: "text", text: SYSTEM },
+        { type: "text", text: metaText, cache_control: { type: "ephemeral" } },
+      ],
+      messages: [...history, { role: "user", content: task(body) }],
+    });
+
+    if (response.stop_reason === "refusal") {
+      return json({ error: "Le coach ne peut pas répondre à cette demande." }, 422);
+    }
+    const text = response.content
+      .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
+      .map((b) => b.text)
+      .join("");
+    let answer: unknown;
+    try {
+      answer = JSON.parse(text);
+    } catch {
+      return json({ error: "Réponse du coach incomplète, réessaie." }, 502);
+    }
+    return json({
+      answer,
+      remaining,
+      metaUpdatedAt: meta.updatedAt ?? null,
+      model: response.model,
+    });
+  } catch (e) {
+    if (e instanceof Anthropic.RateLimitError) {
+      return json({ error: "Le coach est très demandé, réessaie dans une minute." }, 429);
+    }
+    if (e instanceof Anthropic.AuthenticationError) {
+      return json({ error: "Clé API Claude absente ou invalide (secret ANTHROPIC_API_KEY)." }, 500);
+    }
+    if (e instanceof Anthropic.APIError) {
+      return json({ error: `Erreur du service IA (${e.status ?? "?"}).` }, 502);
+    }
+    return json({ error: `Erreur : ${e}` }, 500);
+  }
+});

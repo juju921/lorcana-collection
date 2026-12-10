@@ -8,6 +8,7 @@ import '../models/deck.dart';
 import '../models/lorcana_card.dart';
 import '../widgets/filter_panel.dart';
 import 'card_detail_screen.dart';
+import 'coach_screen.dart';
 import 'deck_builder_screen.dart';
 import 'decks_screen.dart';
 
@@ -126,6 +127,13 @@ class _DeckScreenState extends State<DeckScreen> {
               appBar: AppBar(
                 title: Text(deck.name),
                 actions: [
+                  IconButton(
+                    tooltip: 'Coach IA : matchups et mulligan',
+                    icon: const Icon(Icons.psychology_alt),
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => CoachScreen(deckId: deck.id),
+                    )),
+                  ),
                   if (all != null)
                     PopupMenuButton<_Menu>(
                       onSelected: (a) => _menu(a, deck, all),

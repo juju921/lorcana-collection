@@ -4,6 +4,7 @@ import 'app_scope.dart';
 import 'screens/home_shell.dart';
 import 'services/account_service.dart';
 import 'services/alert_store.dart';
+import 'services/coach_service.dart';
 import 'services/collection_store.dart';
 import 'services/collection_sync.dart';
 import 'services/deck_store.dart';
@@ -50,6 +51,7 @@ Future<void> main() async {
       account: account,
       decks: decks,
       alerts: alerts,
+      coach: CoachService(),
     ),
   );
 }
@@ -63,6 +65,7 @@ class LorcanaApp extends StatelessWidget {
     required this.account,
     required this.decks,
     required this.alerts,
+    required this.coach,
   });
 
   final LorcastApi api;
@@ -71,6 +74,7 @@ class LorcanaApp extends StatelessWidget {
   final AccountService account;
   final DeckStore decks;
   final AlertStore alerts;
+  final CoachService coach;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +85,7 @@ class LorcanaApp extends StatelessWidget {
       account: account,
       decks: decks,
       alerts: alerts,
+      coach: coach,
       child: MaterialApp(
         title: 'Lorcana Collection',
         debugShowCheckedModeBanner: false,

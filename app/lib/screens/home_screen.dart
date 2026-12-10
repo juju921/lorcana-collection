@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../widgets/card_image.dart';
 import '../widgets/set_grid.dart';
 import 'card_detail_screen.dart';
+import 'coach_screen.dart';
 import 'lore_counter_screen.dart';
 import 'scan_screen.dart';
 
@@ -223,8 +224,15 @@ class _HeroActions extends StatelessWidget {
       label: Text(wide ? 'Créer un deck' : 'Mes decks'),
       style: OutlinedButton.styleFrom(padding: pad),
     );
+    final coach = OutlinedButton.icon(
+      onPressed: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const CoachScreen())),
+      icon: const Icon(Icons.psychology_alt, color: AppTheme.gold),
+      label: const Text('Coach IA'),
+      style: OutlinedButton.styleFrom(padding: pad),
+    );
     if (wide) {
-      return Wrap(spacing: 12, runSpacing: 12, children: [catalog, scan, deck]);
+      return Wrap(spacing: 12, runSpacing: 12, children: [catalog, scan, deck, coach]);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -238,6 +246,8 @@ class _HeroActions extends StatelessWidget {
             Expanded(child: deck),
           ],
         ),
+        const SizedBox(height: 10),
+        coach,
       ],
     );
   }
