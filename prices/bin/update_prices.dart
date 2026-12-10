@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:lorcana_prices/displays.dart';
 import 'package:lorcana_prices/matcher.dart';
 
 /// Identifiant du jeu Lorcana chez Cardmarket. À vérifier sur
@@ -147,4 +148,56 @@ Future<void> main(List<String> args) async {
     await file.writeAsString(jsonEncode(history));
   }
   stdout.writeln('Prix écrits dans ${out.path}.');
+
+  // Images des boîtes de boosters : un échec ne bloque pas les prix.
+  try {
+    await updateDisplays(sets, out);
+  } catch (e) {
+    stdout.writeln('Images des displays non mises à jour : $e');
+  }
+}
+
+/// Télécharge l'image de la boîte de chaque set (une seule fois) dans
+/// <sortie>/displays/<code>.jpg et écrit <sortie>/displays.json.
+Future<void> updateDisplays(List sets, Directory out) async {
+  const tcgcsv = 'https://tcgcsv.com/tcgplayer/71';
+  final dir = Directory('${out.path}/displays');
+  await dir.create(recursive: true);
+  final indexFile = File('${out.path}/displays.json');
+  final index = indexFile.existsSync()
+      ? Map<String, dynamic>.from(
+          jsonDecode(await indexFile.readAsString())['displays'] as Map)
+      : <String, dynamic>{};
+
+  final groups = [
+    for (final g in (await getJson('$tcgcsv/groups'))['results'] as List)
+      TcgGroup(g['groupId'] as int, g['name'] as String,
+          g['abbreviation'] as String?),
+  ];
+  for (final s in sets) {
+    final code = '${s['code']}';
+    final file = File('${dir.path}/$code.jpg');
+    if (file.existsSync() && index.containsKey(code)) continue;
+    final group = groupForSet(code, '${s['name']}', groups);
+    if (group == null) continue;
+    await Future.delayed(const Duration(milliseconds: 150)); // politesse
+    final products = [
+      for (final p in (await getJson('$tcgcsv/${group.groupId}/products'))
+          ['results'] as List)
+        TcgProduct(p['productId'] as int, p['name'] as String,
+            p['imageUrl'] as String?),
+    ];
+    final product = displayProduct(products);
+    if (product == null) continue;
+    final res = await http.get(Uri.parse(largeImage(product.imageUrl!)),
+        headers: {'User-Agent': userAgent});
+    if (res.statusCode != 200 || res.bodyBytes.length < 2000) continue;
+    await file.writeAsBytes(res.bodyBytes);
+    index[code] = 'displays/$code.jpg';
+    stdout.writeln('Display du set $code : ${product.name}');
+  }
+  await indexFile.writeAsString(jsonEncode({
+    'updatedAt': DateTime.now().toUtc().toIso8601String(),
+    'displays': index,
+  }));
 }

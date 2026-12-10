@@ -47,6 +47,15 @@ jobs:
               -H "x-upsert: true" -H "cache-control: max-age=3600" --data-binary "@$f")
             if [ "$code" != "200" ]; then echo "Échec $f ($code)"; cat /tmp/resp; exit 1; fi
           done
+          # Images des boîtes de boosters (displays) de chaque set.
+          for f in displays.json displays/*.jpg; do
+            [ -f "$f" ] || continue
+            case "$f" in *.jpg) type=image/jpeg; cache=max-age=604800 ;; *) type=application/json; cache=max-age=3600 ;; esac
+            code=$(curl -sS -o /tmp/resp -w "%{http_code}" -X POST "$SUPABASE_URL/storage/v1/object/prices/$f" \
+              -H "apikey: $SUPABASE_SECRET_KEY" -H "Content-Type: $type" \
+              -H "x-upsert: true" -H "cache-control: $cache" --data-binary "@$f")
+            if [ "$code" != "200" ]; then echo "::warning::Échec $f ($code)"; cat /tmp/resp; fi
+          done
           echo "Prix envoyés vers Supabase."
       - name: Publier sur la branche prices-data
         run: |
