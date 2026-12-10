@@ -242,7 +242,9 @@ Future<void> updateDisplays(List sets, Directory out) async {
     await Directory('${out.path}/art').create(recursive: true);
     for (final f in art.listSync().whereType<File>()) {
       final name = f.uri.pathSegments.last;
-      final m = RegExp(r'^([A-Za-z0-9]+)\.(jpe?g|png|webp)$').firstMatch(name);
+      final m = RegExp(
+        r'^([A-Za-z0-9]+)(-bandeau)?\.(jpe?g|png|webp)$',
+      ).firstMatch(name);
       if (m == null) continue;
       await f.copy('${out.path}/art/$name');
       index[m.group(1)!] = 'art/$name';

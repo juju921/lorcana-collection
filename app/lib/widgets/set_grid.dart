@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show ImageFilter;
 
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -211,7 +212,38 @@ class _SetTile extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (display != null)
+                  if (display != null && display!.contains('-bandeau'))
+                    // Bandeau recadré : en entier, sur un fond flou fait de
+                    // la même image.
+                    Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ImageFiltered(
+                          imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                          child: Image.network(
+                            display!,
+                            fit: BoxFit.cover,
+                            webHtmlElementStrategy:
+                                WebHtmlElementStrategy.fallback,
+                            errorBuilder: (_, _, _) => const SizedBox(),
+                          ),
+                        ),
+                        ColoredBox(
+                          color: AppTheme.night.withValues(alpha: 0.35),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(6, 30, 6, 6),
+                          child: Image.network(
+                            display!,
+                            fit: BoxFit.contain,
+                            webHtmlElementStrategy:
+                                WebHtmlElementStrategy.fallback,
+                            errorBuilder: (_, _, _) => placeholder,
+                          ),
+                        ),
+                      ],
+                    )
+                  else if (display != null)
                     // Photo de la boîte, sur un fond blanc qui se fond avec
                     // celui de la photo.
                     DecoratedBox(
