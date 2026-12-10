@@ -11,6 +11,8 @@ Une seule base de code Flutter pour **iOS, Android, web, macOS, Windows et Linux
 |---|---|
 | `app/` | L'application Flutter : catalogue, collection, wishlist, prix, historique |
 | `prices/` | Script Dart qui calcule chaque jour les prix en € |
+| `coach/` | Script Dart qui calcule chaque jour le méta compétitif pour le coach IA |
+| `supabase/functions/coach/` | Fonction Supabase qui interroge Claude pour le coach IA |
 | `.github/workflows/` | CI (analyse, tests, build web) et mise à jour quotidienne des prix |
 
 ## Sources de données
@@ -98,3 +100,46 @@ la saisie rapide « set-numéro » (ex. `7-123`) fait la même chose.
 
 - Notifications push pour les alertes de prix (aujourd'hui l'alerte s'affiche dans la wishlist).
 - Icône, nom définitif, politique de confidentialité, puis publication App Store et Google Play.
+
+## Coach IA
+
+Le coach (bouton « Coach IA » sur l'accueil, la page Decks et chaque deck) dit
+quoi jouer dans le méta, comment jouer un matchup et quoi garder au mulligan.
+
+- **Méta** : chaque matin, `.github/workflows/coach.yml` lit les tournois des
+  90 derniers jours sur l'[API développeur de Lorcanahunter](https://lorcanahunter.com/developers)
+  (classements et decklists publiques), calcule parts de méta, winrates, top 8,
+  cartes clés et matchups, et dépose `coach/meta.json` dans le stockage Supabase.
+  Chaque tournoi est classé par importance : **majeur** (Championnat du monde,
+  Disney Lorcana Challenge, championnats), **qualificatif** (CCQ, Set
+  Championships, 64 joueurs et plus) ou **local**. Les stats existent pour chaque
+  catégorie, avec un winrate pondéré (majeur ×3, qualificatif ×2, local ×1).
+- **Conseils** : l'app appelle la fonction Supabase `coach`, qui ajoute le méta et
+  interroge Claude Opus 5.5. La clé API Claude reste dans les secrets Supabase,
+  jamais dans le site ni dans l'APK. Il faut être connecté, avec un quota par
+  jour et par compte (20 par défaut).
+- **Mulligan** : aucune plateforme publique ne publie les mains de départ ; ces
+  conseils sont déduits des listes gagnantes et du matchup, et l'app le dit.
+- **InkDecks** interdit la lecture automatique de son site : l'app propose des
+  liens vers ses pages, et un champ « Ajouter des données InkDecks » où le joueur
+  colle lui-même le texte d'une page (méta, winrates, decklist) pour que le
+  coach l'analyse.
+
+Mise en place (une seule fois) :
+
+1. Demander un accès sur https://lorcanahunter.com/developers, puis ajouter les
+   secrets GitHub `LORCANAHUNTER_CLIENT_ID` et `LORCANAHUNTER_CLIENT_SECRET`
+   (Settings > Secrets and variables > Actions). Lancer une fois le workflow
+   « Méta du coach IA » à la main.
+2. Dans Supabase **SQL Editor**, exécuter `supabase/migrations/0003_coach.sql`.
+3. Créer une clé API Claude sur https://platform.claude.com, puis :
+   ```bash
+   supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # COACH_DAILY_LIMIT=20 en option
+   supabase functions deploy coach
+   ```
+   (ou Supabase > Edge Functions : créer la fonction `coach` avec le contenu de
+   `supabase/functions/coach/index.ts`, et le secret dans Edge Functions > Secrets).
+
+Coût indicatif : environ 0,10 € par question avec Claude Opus 5.5 (le méta est
+mis en cache entre deux questions rapprochées). Pour un modèle moins cher,
+définir le secret `COACH_MODEL` (ex. `claude-sonnet-5-5`).
