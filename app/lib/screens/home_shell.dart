@@ -9,7 +9,7 @@ import 'home_screen.dart';
 import 'scan_screen.dart';
 
 /// Navigation : 5 onglets en bas sur mobile (Scanner au centre, mis en
-/// avant), rail latéral sur ordinateur et web large. La wishlist est un onglet
+/// avant), menu horizontal en haut sur ordinateur et web large. La wishlist est un onglet
 /// de « Collection » et le compte s'ouvre depuis l'avatar de l'accueil.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -102,35 +102,14 @@ class _HomeShellState extends State<HomeShell> {
     final body = IndexedStack(index: _page, children: _pages);
     if (wide) {
       return Scaffold(
-        body: Row(
+        body: Column(
           children: [
-            NavigationRail(
-              selectedIndex: _selectedSlot,
-              onDestinationSelected: _onSlot,
-              labelType: NavigationRailLabelType.all,
-              trailing: Expanded(
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: IconButton(
-                      tooltip: 'Mon compte',
-                      onPressed: () => openAccount(context),
-                      icon: const Icon(Icons.account_circle_outlined, size: 30),
-                    ),
-                  ),
-                ),
-              ),
-              destinations: [
-                for (final (i, (icon, selected, label)) in _items.indexed)
-                  NavigationRailDestination(
-                    icon: i == _scanSlot ? _scanIcon() : Icon(icon),
-                    selectedIcon: i == _scanSlot ? _scanIcon() : Icon(selected),
-                    label: Text(label),
-                  ),
-              ],
+            _TopBar(
+              items: _items,
+              selected: _selectedSlot,
+              scanSlot: _scanSlot,
+              onSelect: _onSlot,
             ),
-            const VerticalDivider(width: 1),
             Expanded(child: body),
           ],
         ),
@@ -160,3 +139,162 @@ class _HomeShellState extends State<HomeShell> {
 void openAccount(BuildContext context) =>
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const AccountScreen()));
+
+/// Menu horizontal de la version ordinateur : nom de l'app à gauche, onglets
+/// au centre (Scanner en pastille dorée), compte à droite.
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.items,
+    required this.selected,
+    required this.scanSlot,
+    required this.onSelect,
+  });
+
+  final List<(IconData, IconData, String)> items;
+  final int selected;
+  final int scanSlot;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final width = MediaQuery.sizeOf(context).width;
+    final roomy = width >= 1000;
+    final showLabels = width >= 840;
+    return Material(
+      color: AppTheme.night,
+      child: SafeArea(
+        bottom: false,
+        child: Container(
+          height: 64,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: Colors.white12)),
+          ),
+          child: Row(
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => onSelect(0),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.auto_awesome, color: AppTheme.gold),
+                      if (roomy) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          'Lorcana Collection',
+                          style: text.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const Spacer(),
+              for (final (i, (icon, selectedIcon, label)) in items.indexed)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: i == scanSlot
+                      ? FilledButton.icon(
+                          onPressed: () => onSelect(i),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppTheme.gold,
+                            foregroundColor: AppTheme.night,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 14,
+                            ),
+                          ),
+                          icon: Icon(icon),
+                          label: Text(label),
+                        )
+                      : _TopTab(
+                          icon: i == selected ? selectedIcon : icon,
+                          label: label,
+                          selected: i == selected,
+                          showLabel: showLabels,
+                          onTap: () => onSelect(i),
+                        ),
+                ),
+              const Spacer(),
+              IconButton(
+                tooltip: 'Mon compte',
+                onPressed: () => openAccount(context),
+                icon: const Icon(Icons.account_circle_outlined, size: 30),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopTab extends StatelessWidget {
+  const _TopTab({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.showLabel,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final bool showLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppTheme.gold : Colors.white70;
+    return Tooltip(
+      message: showLabel ? '' : label,
+      child: Semantics(
+        selected: selected,
+        button: true,
+        label: showLabel ? null : label,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            height: 64,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: selected ? AppTheme.gold : Colors.transparent,
+                  width: 3,
+                ),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: color, size: 22),
+                if (showLabel) ...[
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: color,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

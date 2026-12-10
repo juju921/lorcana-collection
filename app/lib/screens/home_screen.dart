@@ -815,7 +815,7 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       'Données des cartes : Lorcast. Prix : fichier public quotidien de '
-      'Cardmarket. Application non officielle, sans lien avec Disney ou '
+      'Cardmarket. Images des boîtes : TCGplayer (via tcgcsv.com). Application non officielle, sans lien avec Disney ou '
       'Ravensburger.',
       textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.bodySmall

@@ -1,9 +1,38 @@
+import 'dart:convert';
+import 'dart:ui' show ImageFilter;
+
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_scope.dart';
 import '../models/lorcana_card.dart';
 import '../theme.dart';
 import '../screens/catalog_screen.dart';
+import '../services/price_service.dart';
+
+/// Images des sets, préparées chaque jour avec les prix : `displays.json`
+/// associe le code du set à la photo de sa boîte de boosters, choisie à la
+/// main (`art/…`) ou, à défaut, trouvée chez TCGplayer (`displays/…`).
+class SetDisplays {
+  static Future<Map<String, String>>? _loading;
+
+  static Future<Map<String, String>> load() => _loading ??= _fetch();
+
+  static Future<Map<String, String>> _fetch() async {
+    try {
+      final base = PriceService.baseUrl;
+      final res = await http.get(Uri.parse('$base/displays.json'));
+      if (res.statusCode != 200) return const {};
+      final json = jsonDecode(utf8.decode(res.bodyBytes)) as Map;
+      return {
+        for (final e in (json['displays'] as Map).entries)
+          '${e.key}': '$base/${e.value}',
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+}
 
 /// Résumé d'un set pour la grille de l'accueil.
 class SetSummary {
@@ -110,29 +139,40 @@ class _SetGridState extends State<SetGrid> {
     );
   }
 
-  Widget _grid(List<SetSummary> sets) => LayoutBuilder(
-    builder: (context, box) {
-      const gap = 12.0;
-      final w = (box.maxWidth - gap) / 2;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [
-          for (final s in sets)
-            SizedBox(
-              width: w,
-              child: _SetTile(summary: s),
-            ),
-        ],
-      );
-    },
+  final _displays = SetDisplays.load();
+
+  Widget _grid(List<SetSummary> sets) => FutureBuilder<Map<String, String>>(
+    future: _displays,
+    builder: (context, snap) => _wrap(sets, snap.data ?? const {}),
   );
+
+  Widget _wrap(List<SetSummary> sets, Map<String, String> displays) =>
+      LayoutBuilder(
+        builder: (context, box) {
+          const gap = 12.0;
+          final w = (box.maxWidth - gap) / 2;
+          return Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              for (final s in sets)
+                SizedBox(
+                  width: w,
+                  child: _SetTile(summary: s, display: displays[s.set.code]),
+                ),
+            ],
+          );
+        },
+      );
 }
 
 class _SetTile extends StatelessWidget {
-  const _SetTile({required this.summary});
+  const _SetTile({required this.summary, this.display});
 
   final SetSummary summary;
+
+  /// Image de la boîte de boosters du set, si elle existe.
+  final String? display;
 
   @override
   Widget build(BuildContext context) {
@@ -168,11 +208,88 @@ class _SetTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AspectRatio(
-              aspectRatio: compact ? 4 / 3 : 16 / 9,
+              aspectRatio: compact ? 1 : 16 / 9,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (url == null)
+                  if (display != null && display!.contains('-logo'))
+                    // Logo du set, sur un fond sombre avec un halo doré.
+                    DecoratedBox(
+                      decoration: const BoxDecoration(
+                        gradient: RadialGradient(
+                          radius: 0.85,
+                          colors: [Color(0xFF3A3354), AppTheme.night],
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 36, 18, 16),
+                        // Les logos sont petits : on évite de trop les agrandir.
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: 280,
+                              maxHeight: 170,
+                            ),
+                            child: Image.network(
+                              display!,
+                              fit: BoxFit.contain,
+                              filterQuality: FilterQuality.medium,
+                              webHtmlElementStrategy:
+                                  WebHtmlElementStrategy.fallback,
+                              errorBuilder: (_, _, _) => placeholder,
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (display != null && display!.contains('-bandeau'))
+                    // Bandeau recadré : en entier, sur un fond flou fait de
+                    // la même image.
+                    Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ImageFiltered(
+                          imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                          child: Image.network(
+                            display!,
+                            fit: BoxFit.cover,
+                            webHtmlElementStrategy:
+                                WebHtmlElementStrategy.fallback,
+                            errorBuilder: (_, _, _) => const SizedBox(),
+                          ),
+                        ),
+                        ColoredBox(
+                          color: AppTheme.night.withValues(alpha: 0.35),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(6, 30, 6, 6),
+                          child: Image.network(
+                            display!,
+                            fit: BoxFit.contain,
+                            webHtmlElementStrategy:
+                                WebHtmlElementStrategy.fallback,
+                            errorBuilder: (_, _, _) => placeholder,
+                          ),
+                        ),
+                      ],
+                    )
+                  else if (display != null)
+                    // Photo de la boîte, sur un fond blanc qui se fond avec
+                    // celui de la photo.
+                    DecoratedBox(
+                      decoration: const BoxDecoration(color: Colors.white),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 26, 10, 6),
+                        child: Image.network(
+                          display!,
+                          fit: BoxFit.contain,
+                          webHtmlElementStrategy:
+                              WebHtmlElementStrategy.fallback,
+                          errorBuilder: (_, _, _) => placeholder,
+                        ),
+                      ),
+                    )
+                  else if (url == null)
                     placeholder
                   else
                     // On cadre le haut de la carte, là où se trouve l'illustration.
@@ -183,16 +300,6 @@ class _SetTile extends StatelessWidget {
                       webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                       errorBuilder: (_, _, _) => placeholder,
                     ),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: [0.45, 1],
-                        colors: [Colors.transparent, Color(0xE614172B)],
-                      ),
-                    ),
-                  ),
                   Positioned(
                     top: 8,
                     left: 8,
@@ -219,18 +326,6 @@ class _SetTile extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Positioned(
-                    left: 12,
-                    right: 12,
-                    bottom: 10,
-                    child: Text(
-                      summary.set.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: (compact ? text.titleSmall : text.titleMedium)
-                          ?.copyWith(fontWeight: FontWeight.w700, height: 1.15),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -239,6 +334,16 @@ class _SetTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  ...[
+                    Text(
+                      summary.set.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: (compact ? text.titleSmall : text.titleMedium)
+                          ?.copyWith(fontWeight: FontWeight.w700, height: 1.15),
+                    ),
+                    const SizedBox(height: 4),
+                  ],
                   Text(
                     '$owned / $total cartes',
                     style: text.bodySmall?.copyWith(color: Colors.white70),
