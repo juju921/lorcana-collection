@@ -63,6 +63,7 @@ class CoachService extends ChangeNotifier {
     Map<String, LorcanaCard> byId = const {},
     String? opponent,
     String? question,
+    String? pasted,
     List<({bool fromUser, String text})> history = const [],
   }) async {
     try {
@@ -72,6 +73,7 @@ class CoachService extends ChangeNotifier {
         if (deck != null) 'deck': {'name': deck.name, 'cards': deckPayload(deck, byId)},
         'opponent': ?opponent,
         if (question != null && question.trim().isNotEmpty) 'question': question.trim(),
+        if (pasted != null && pasted.trim().isNotEmpty) 'pasted': pasted.trim(),
         'history': [
           for (final m in history) {'role': m.fromUser ? 'user' : 'assistant', 'content': m.text},
         ],

@@ -120,8 +120,10 @@ quoi jouer dans le méta, comment jouer un matchup et quoi garder au mulligan.
   jour et par compte (20 par défaut).
 - **Mulligan** : aucune plateforme publique ne publie les mains de départ ; ces
   conseils sont déduits des listes gagnantes et du matchup, et l'app le dit.
-- **InkDecks** interdit la lecture automatique de son site : l'app propose
-  seulement des liens vers ses pages tournois et winrates.
+- **InkDecks** interdit la lecture automatique de son site : l'app propose des
+  liens vers ses pages, et un champ « Ajouter des données InkDecks » où le joueur
+  colle lui-même le texte d'une page (méta, winrates, decklist) pour que le
+  coach l'analyse.
 
 Mise en place (une seule fois) :
 

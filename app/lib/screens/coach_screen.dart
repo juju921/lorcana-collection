@@ -45,6 +45,9 @@ class _CoachScreenState extends State<CoachScreen> {
   String? _opponent = _general;
   final _question = TextEditingController();
   final _followUp = TextEditingController();
+
+  /// Texte d'une page InkDecks collé par le joueur (gardé pour les questions de suivi).
+  final _pasted = TextEditingController();
   final _turns = <_Turn>[];
   final _scroll = ScrollController();
   bool _busy = false;
@@ -73,6 +76,7 @@ class _CoachScreenState extends State<CoachScreen> {
   void dispose() {
     _question.dispose();
     _followUp.dispose();
+    _pasted.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -115,6 +119,7 @@ class _CoachScreenState extends State<CoachScreen> {
         byId: byId,
         opponent: _mode == CoachMode.matchup && !general ? _opponent : null,
         question: followUp ?? (_mode == CoachMode.matchup ? null : question),
+        pasted: _pasted.text.length > 40000 ? _pasted.text.substring(0, 40000) : _pasted.text,
         history: history,
       );
       if (!mounted) return;
@@ -373,6 +378,62 @@ class _CoachScreenState extends State<CoachScreen> {
                 CoachMode.question => 'ex. Combien de cartes non encrables maximum ?',
               },
             ),
+          ),
+          const SizedBox(height: 4),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: 8),
+            initiallyExpanded: _pasted.text.isNotEmpty,
+            title: Text(
+              _pasted.text.isEmpty ? 'Ajouter des données InkDecks (facultatif)' : 'Données InkDecks ajoutées',
+              style: theme.textTheme.bodyMedium,
+            ),
+            subtitle: Text(
+              'Ouvre une page InkDecks, sélectionne tout, copie et colle ici : le coach analysera ces chiffres.',
+              style: theme.textTheme.bodySmall,
+            ),
+            children: [
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final (label, url) in const [
+                  ('Méta', 'https://inkdecks.com/lorcana-metagame'),
+                  ('Winrates', _inkdecksWinrates),
+                  ('Tournois', _inkdecksTournaments),
+                ])
+                  ActionChip(
+                    avatar: const Icon(Icons.open_in_new, size: 16),
+                    label: Text(label),
+                    onPressed: () => launchUrl(Uri.parse(url)),
+                  ),
+                ActionChip(
+                  avatar: const Icon(Icons.content_paste, size: 16),
+                  label: const Text('Coller'),
+                  onPressed: () async {
+                    final data = await Clipboard.getData(Clipboard.kTextPlain);
+                    if (data?.text != null) setState(() => _pasted.text = data!.text!);
+                  },
+                ),
+                if (_pasted.text.isNotEmpty)
+                  ActionChip(
+                    avatar: const Icon(Icons.clear, size: 16),
+                    label: const Text('Effacer'),
+                    onPressed: () => setState(_pasted.clear),
+                  ),
+              ]),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _pasted,
+                minLines: 3,
+                maxLines: 8,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  border: const OutlineInputBorder(),
+                  hintText: 'Colle ici le texte de la page',
+                  helperText: _pasted.text.isEmpty
+                      ? null
+                      : '${_pasted.text.length} caractères${_pasted.text.length > 40000 ? ' (seuls les 40 000 premiers seront envoyés)' : ''}',
+                ),
+              ),
+            ],
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
