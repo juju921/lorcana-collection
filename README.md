@@ -129,6 +129,13 @@ quoi jouer dans le méta, comment jouer un matchup et quoi garder au mulligan.
     avec un quiz. Les leçons générées et la progression restent sur l'appareil.
   Chaque conseil, main notée, situation ou leçon compte comme une question du
   quota (`COACH_DAILY_LIMIT`).
+- **Mode invité** : sans compte, 5 actions par jour (`COACH_GUEST_LIMIT`). La
+  fonction les compte par appareil (identifiant aléatoire) et par adresse IP
+  (empreintes SHA-256), avec un plafond global pour tous les invités
+  (`COACH_GUEST_GLOBAL_LIMIT`, 100 par jour) : la clé Claude ne peut pas être
+  vidée. Il faut exécuter `supabase/migrations/0004_coach_guest.sql` et
+  déployer la fonction avec « Verify JWT » désactivé (`--no-verify-jwt`), car
+  elle vérifie elle-même la connexion.
 - **Mulligan** : aucune plateforme publique ne publie les mains de départ ; ces
   conseils sont déduits des listes gagnantes et du matchup, et l'app le dit.
 - **InkDecks** interdit la lecture automatique de son site : l'app propose des
@@ -146,7 +153,7 @@ Mise en place (une seule fois) :
 3. Créer une clé API Claude sur https://platform.claude.com, puis :
    ```bash
    supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # COACH_DAILY_LIMIT=20 en option
-   supabase functions deploy coach
+   supabase functions deploy coach --no-verify-jwt
    ```
    (ou Supabase > Edge Functions : créer la fonction `coach` avec le contenu de
    `supabase/functions/coach/index.ts`, et le secret dans Edge Functions > Secrets).
