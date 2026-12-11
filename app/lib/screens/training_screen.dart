@@ -96,20 +96,9 @@ class _Page extends StatelessWidget {
       );
 }
 
-class _ErrorText extends StatelessWidget {
-  const _ErrorText(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(text, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-      );
-}
-
 String? _signInError(BuildContext context) {
   final account = AppScope.of(context).account;
-  return account.client == null || !account.signedIn ? 'Connecte-toi (onglet Compte) pour utiliser le coach.' : null;
+  return account.client == null || !account.signedIn ? coachSignInMessage : null;
 }
 
 // ---------------------------------------------------------------- Mulligan
@@ -260,7 +249,7 @@ class _MulliganDrillState extends State<_MulliganDrill> with AutomaticKeepAliveC
               : const Icon(Icons.check),
           label: Text(_toss.isEmpty ? 'Je garde tout' : 'Je renvoie ${_toss.length} carte${_toss.length > 1 ? 's' : ''}'),
         ),
-      if (_error != null) _ErrorText(_error!),
+      if (_error != null) CoachError(_error!),
       if (result != null) ...[
         _ScoreBanner(score: result.score, title: result.title),
         const SizedBox(height: 8),
@@ -387,7 +376,7 @@ class _ScenarioDrillState extends State<_ScenarioDrill> with AutomaticKeepAliveC
       widget.opponentPicker,
       const SizedBox(height: 12),
       if (scenario == null) nextButton,
-      if (_error != null) _ErrorText(_error!),
+      if (_error != null) CoachError(_error!),
       if (scenario != null) ...[
         Text(scenario.title, style: theme.textTheme.titleMedium),
         const SizedBox(height: 6),
