@@ -95,4 +95,22 @@ Total: 60
     final deck = Deck(id: '1', name: 'T', cards: {'old': 1, 'new': 3, 'rec': 2});
     expect(exportDeck(deck, byId), '2 Belle\n4 Elsa');
   });
+
+  test('import duels.ink en français : numéro set-carte entre parenthèses', () {
+    const pepita = LorcanaCard(
+      id: 'pep', name: 'Pepita', version: 'Fierce Alebrije', setCode: '14',
+      setName: 'S14', collectorNumber: '40', rarity: 'Rare',
+    );
+    const song = LorcanaCard(
+      id: 'song', name: 'Hotter Than Volcano', setCode: '9',
+      setName: 'S9', collectorNumber: '201', rarity: 'Rare',
+    );
+    final (found, unknown) = parseDeckList(
+        '4 Pepita - Alebrije vigilante (14-40)\n'
+        '4 Plus ardent que le feu des volcans (9-201)\n'
+        '2 Carte inconnue (99-1)',
+        [pepita, song]);
+    expect(found, {'pep': 4, 'song': 4});
+    expect(unknown, ['2 Carte inconnue (99-1)']);
+  });
 }

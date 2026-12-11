@@ -233,7 +233,20 @@ final _sectionLine = RegExp(
     if (fr != null && !byName.containsKey(_normName(fr))) index(fr, c);
   }
 
+  // Numéro « set-carte », ex. « (14-40) » dans les exports duels.ink en français.
+  String printKey(String set, String number) =>
+      '${set.toLowerCase().replaceFirst(RegExp(r'^0+(?=.)'), '')}-'
+      '${number.toLowerCase().replaceFirst(RegExp(r'^0+(?=.)'), '')}';
+  final byPrint = {for (final c in allCards) printKey(c.setCode, c.collectorNumber): c};
+  final printSuffix = RegExp(r'[(\[]\s*([a-z0-9]+)\s*[-/]\s*([a-z0-9]+)\s*[)\]]\s*$',
+      caseSensitive: false);
+
   LorcanaCard? find(String name) {
+    final print = printSuffix.firstMatch(name);
+    if (print != null) {
+      final card = byPrint[printKey(print.group(1)!, print.group(2)!)];
+      if (card != null) return card;
+    }
     final card = byName[_normName(name)];
     if (card != null) return card;
     // « Elsa - Snow Queen (1-42) » ou « Elsa - Snow Queen [TFC] » : on enlève le suffixe.
