@@ -4,6 +4,7 @@ import '../app_scope.dart';
 import '../models/coach.dart';
 import '../models/lorcana_card.dart';
 import '../services/coach_service.dart';
+import '../widgets/coach_widgets.dart';
 
 /// Parcours de leçons pour apprendre à jouer un deck, avec quiz et progression.
 class LessonsScreen extends StatefulWidget {
@@ -141,7 +142,7 @@ class _LessonViewState extends State<LessonView> {
       final account = scope.account;
       final deck = scope.decks.byId(widget.deckId);
       if (account.client == null || !account.signedIn) {
-        throw CoachException('Connecte-toi (onglet Compte) pour utiliser le coach.');
+        throw CoachException(coachSignInMessage);
       }
       if (deck == null) throw CoachException('Deck introuvable.');
       final all = await scope.api.allCards();
@@ -208,11 +209,7 @@ class _LessonViewState extends State<LessonView> {
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                   children: [
-                    if (_error != null) ...[
-                      Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-                      const SizedBox(height: 8),
-                      FilledButton(onPressed: _load, child: const Text('Réessayer')),
-                    ],
+                    if (_error != null) CoachError(_error!, onRetry: _load),
                     if (lesson != null) ...[
                       Text(lesson.title, style: theme.textTheme.headlineSmall),
                       const SizedBox(height: 8),

@@ -4,6 +4,7 @@ import '../app_scope.dart';
 import '../models/coach.dart';
 import '../models/lorcana_card.dart';
 import '../screens/deck_screen.dart';
+import '../screens/home_shell.dart';
 import '../theme.dart';
 import 'filter_panel.dart';
 
@@ -169,4 +170,36 @@ class CostBadge extends StatelessWidget {
         child: Text('${card.cost ?? '?'}',
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white)),
       );
+}
+
+/// Message affiché quand le joueur doit se connecter pour utiliser le coach.
+const coachSignInMessage = 'Connecte-toi pour utiliser le coach : chaque compte a son quota de questions par jour.';
+
+/// Erreur du coach, avec un bouton « Se connecter » quand il le faut.
+class CoachError extends StatelessWidget {
+  const CoachError(this.text, {super.key, this.onRetry});
+  final String text;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final signIn = text == coachSignInMessage;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(text, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        const SizedBox(height: 8),
+        if (signIn)
+          FilledButton.icon(
+            onPressed: () => openAccount(context),
+            icon: const Icon(Icons.login),
+            label: const Text('Se connecter'),
+          ),
+        if (onRetry != null) ...[
+          if (signIn) const SizedBox(height: 6),
+          OutlinedButton(onPressed: onRetry, child: const Text('Réessayer')),
+        ],
+      ]),
+    );
+  }
 }
