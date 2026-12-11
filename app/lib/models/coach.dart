@@ -1,6 +1,8 @@
 /// Données du coach IA : méta des tournois récents et réponses du coach.
 library;
 
+import 'dart:math';
+
 import 'deck.dart';
 import 'lorcana_card.dart';
 
@@ -321,3 +323,133 @@ List<String> applyDeckChanges(
   }
   return unknown;
 }
+
+/// Tire [n] cartes au hasard dans un deck (ids répétés selon les quantités).
+List<String> drawHand(Map<String, int> cards, int n, Random random) {
+  final pool = [
+    for (final e in cards.entries)
+      for (var i = 0; i < e.value; i++) e.key,
+  ]..shuffle(random);
+  return pool.take(n).toList();
+}
+
+/// Correction d'un exercice de mulligan.
+class DrillResult {
+  DrillResult({
+    required this.score,
+    required this.title,
+    required this.verdict,
+    required this.keep,
+    required this.toss,
+    required this.explanation,
+    required this.tip,
+  });
+
+  final int score;
+  final String title;
+  final String verdict;
+  final List<String> keep;
+  final List<String> toss;
+  final String explanation;
+  final String tip;
+
+  factory DrillResult.fromJson(Map<String, dynamic> j) => DrillResult(
+        score: ((j['score'] as num?)?.toInt() ?? 0).clamp(0, 10),
+        title: '${j['title'] ?? 'Ton mulligan'}',
+        verdict: '${j['verdict'] ?? ''}',
+        keep: CoachAnswer._strings(j['keep']),
+        toss: CoachAnswer._strings(j['toss']),
+        explanation: '${j['explanation'] ?? ''}',
+        tip: '${j['tip'] ?? ''}',
+      );
+}
+
+/// Situation de jeu à résoudre.
+class Scenario {
+  Scenario({
+    required this.title,
+    required this.situation,
+    required this.myBoard,
+    required this.oppBoard,
+    required this.hand,
+    required this.options,
+    required this.best,
+    required this.explanation,
+    required this.tip,
+  });
+
+  final String title;
+  final String situation;
+  final List<String> myBoard;
+  final List<String> oppBoard;
+  final List<String> hand;
+  final List<String> options;
+  final int best;
+  final String explanation;
+  final String tip;
+
+  factory Scenario.fromJson(Map<String, dynamic> j) {
+    final options = CoachAnswer._strings(j['options']);
+    return Scenario(
+      title: '${j['title'] ?? 'Situation'}',
+      situation: '${j['situation'] ?? ''}',
+      myBoard: CoachAnswer._strings(j['myBoard']),
+      oppBoard: CoachAnswer._strings(j['oppBoard']),
+      hand: CoachAnswer._strings(j['hand']),
+      options: options,
+      best: ((j['best'] as num?)?.toInt() ?? 0).clamp(0, options.isEmpty ? 0 : options.length - 1),
+      explanation: '${j['explanation'] ?? ''}',
+      tip: '${j['tip'] ?? ''}',
+    );
+  }
+}
+
+class QuizQuestion {
+  QuizQuestion(this.question, this.options, this.answer, this.explanation);
+  final String question;
+  final List<String> options;
+  final int answer;
+  final String explanation;
+}
+
+/// Leçon du parcours d'apprentissage d'un deck.
+class Lesson {
+  Lesson({required this.title, required this.intro, required this.sections, required this.quiz, required this.next});
+
+  final String title;
+  final String intro;
+  final List<CoachSection> sections;
+  final List<QuizQuestion> quiz;
+  final String next;
+
+  factory Lesson.fromJson(Map<String, dynamic> j) => Lesson(
+        title: '${j['title'] ?? 'Leçon'}',
+        intro: '${j['intro'] ?? ''}',
+        sections: [
+          for (final s in (j['sections'] as List? ?? const []))
+            CoachSection('${s['title']}', CoachAnswer._strings(s['items'])),
+        ],
+        quiz: [
+          for (final q in (j['quiz'] as List? ?? const []))
+            if (CoachAnswer._strings(q['options']) case final options when options.isNotEmpty)
+              QuizQuestion(
+                '${q['question']}',
+                options,
+                ((q['answer'] as num?)?.toInt() ?? 0).clamp(0, options.length - 1),
+                '${q['explanation'] ?? ''}',
+              ),
+        ],
+        next: '${j['next'] ?? ''}',
+      );
+}
+
+/// Sujets du parcours d'apprentissage : les bases, puis un par deck du méta.
+List<String> lessonTopics(CoachMeta? meta) => [
+      'Le rôle du deck et son plan pour gagner',
+      'Les cartes clés et leurs synergies',
+      "L'encre : quoi encrer, quand, et la courbe de coût",
+      'Le mulligan : la main de départ idéale',
+      'Les premiers tours (1 à 3)',
+      'Le milieu et la fin de partie : quêter ou défier',
+      for (final a in (meta?.archetypes ?? const <Archetype>[]).take(4)) 'Jouer contre ${a.name}',
+    ];

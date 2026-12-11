@@ -13,6 +13,11 @@ class LorcanaCard {
   final List<String> types;
   final String? text;
 
+  /// Force, volonté et lore (personnages), s'ils existent.
+  final int? strength;
+  final int? willpower;
+  final int? lore;
+
   /// Nom, version et texte d'effet en français (LorcanaJSON), s'ils existent.
   final String? nameFr;
   final String? versionFr;
@@ -40,6 +45,9 @@ class LorcanaCard {
     this.inkwell = false,
     this.types = const [],
     this.text,
+    this.strength,
+    this.willpower,
+    this.lore,
     this.nameFr,
     this.versionFr,
     this.textFr,
@@ -88,6 +96,9 @@ class LorcanaCard {
       inkwell: json['inkwell'] as bool? ?? false,
       types: ((json['type'] as List?) ?? const []).map((e) => '$e').toList(),
       text: json['text'] as String?,
+      strength: (json['strength'] as num?)?.toInt(),
+      willpower: (json['willpower'] as num?)?.toInt(),
+      lore: (json['lore'] as num?)?.toInt(),
       nameFr: json['name_fr'] as String?,
       versionFr: json['version_fr'] as String?,
       textFr: json['text_fr'] as String?,

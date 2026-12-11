@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lorcana_collection/models/coach.dart';
 import 'package:lorcana_collection/models/lorcana_card.dart';
@@ -102,5 +104,53 @@ void main() {
     expect(unknown, ['Carte inconnue']);
     expect(cards.values.fold(0, (a, b) => a + b), 3);
     expect(cards['belle'], 2);
+  });
+
+  group('Progression', () {
+    test('drawHand tire n cartes sans dépasser les exemplaires', () {
+      final hand = drawHand({'a': 4, 'b': 2, 'c': 1}, 7, Random(1));
+      expect(hand, hasLength(7));
+      expect(hand.where((c) => c == 'a'), hasLength(4));
+      expect(hand.where((c) => c == 'b'), hasLength(2));
+      expect(hand.where((c) => c == 'c'), hasLength(1));
+      expect(drawHand({'a': 2}, 7, Random(1)), hasLength(2));
+    });
+
+    test('DrillResult borne la note', () {
+      final r = DrillResult.fromJson({'score': 14, 'keep': ['A'], 'toss': null});
+      expect(r.score, 10);
+      expect(r.keep, ['A']);
+      expect(r.toss, isEmpty);
+    });
+
+    test('Scenario borne la meilleure option', () {
+      final s = Scenario.fromJson({
+        'title': 'T',
+        'options': ['x', 'y'],
+        'best': 5,
+      });
+      expect(s.best, 1);
+      expect(s.hand, isEmpty);
+    });
+
+    test('Lesson ignore les questions sans option', () {
+      final l = Lesson.fromJson({
+        'title': 'L',
+        'sections': [
+          {'title': 'S', 'items': ['i1', 'i2']},
+        ],
+        'quiz': [
+          {'question': 'Q1', 'options': ['a', 'b'], 'answer': 1, 'explanation': 'E'},
+          {'question': 'Q2', 'options': []},
+        ],
+      });
+      expect(l.sections.single.items, ['i1', 'i2']);
+      expect(l.quiz, hasLength(1));
+      expect(l.quiz.single.answer, 1);
+    });
+
+    test('lessonTopics ajoute les decks du méta', () {
+      expect(lessonTopics(null), hasLength(6));
+    });
   });
 }

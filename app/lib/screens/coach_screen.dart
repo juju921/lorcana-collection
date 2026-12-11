@@ -7,9 +7,12 @@ import '../models/coach.dart';
 import '../models/deck.dart';
 import '../models/lorcana_card.dart';
 import '../theme.dart';
-import '../widgets/filter_panel.dart';
+import '../widgets/coach_widgets.dart';
 import 'deck_screen.dart';
 import 'home_shell.dart';
+import 'lessons_screen.dart';
+import 'live_game_screen.dart';
+import 'training_screen.dart';
 
 const _inkdecksTournaments = 'https://inkdecks.com/lorcana-tournaments';
 const _inkdecksWinrates = 'https://inkdecks.com/meta/winrate';
@@ -189,12 +192,14 @@ class _CoachScreenState extends State<CoachScreen> {
                 children: [
                   _MetaHeader(meta: meta, error: scope.coach.metaError, loading: scope.coach.loading),
                   const SizedBox(height: 12),
+                  _progressCard(context),
+                  const SizedBox(height: 12),
                   _askCard(context, meta),
                   for (final t in _turns) ...[
                     const SizedBox(height: 12),
                     t.fromUser
                         ? _UserBubble(t.text)
-                        : _AnswerCard(answer: t.answer!, deckId: _deckId, cards: _cards),
+                        : CoachAnswerCard(answer: t.answer!, deckId: _deckId, cards: _cards),
                   ],
                   if (_busy) ...[
                     const SizedBox(height: 16),
@@ -286,6 +291,71 @@ class _CoachScreenState extends State<CoachScreen> {
     );
   }
 
+  /// Progresser sur un deck : partie en direct, entraînement, leçons.
+  Widget _progressCard(BuildContext context) {
+    final scope = AppScope.of(context);
+    final theme = Theme.of(context);
+    final decks = scope.decks.decks;
+    final deckId = _deckId != null && scope.decks.byId(_deckId!) != null ? _deckId : null;
+    final opponent = _opponent == _general ? null : _opponent;
+
+    void open(Widget screen) {
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
+    }
+
+    Widget action(IconData icon, String title, String subtitle, Widget Function(String id) screen) => ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: CircleAvatar(
+            backgroundColor: theme.colorScheme.primaryContainer,
+            child: Icon(icon, color: theme.colorScheme.onPrimaryContainer),
+          ),
+          title: Text(title),
+          subtitle: Text(subtitle),
+          trailing: const Icon(Icons.chevron_right),
+          enabled: deckId != null,
+          onTap: deckId == null ? null : () => open(screen(deckId)),
+        );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            const Icon(Icons.school_outlined, color: AppTheme.gold),
+            const SizedBox(width: 8),
+            Expanded(child: Text('Progresser sur mon deck', style: theme.textTheme.titleMedium)),
+          ]),
+          const SizedBox(height: 12),
+          if (decks.isEmpty)
+            const Text('Crée un deck dans l\'onglet Decks pour que le coach t\'apprenne à le jouer.')
+          else ...[
+            DropdownButtonFormField<String?>(
+              key: ValueKey('progress-$deckId'),
+              initialValue: deckId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Deck à travailler', border: OutlineInputBorder()),
+              items: [
+                for (final d in decks)
+                  DropdownMenuItem(value: d.id, child: Text('${d.name} · ${d.size} cartes', overflow: TextOverflow.ellipsis)),
+              ],
+              onChanged: (v) => setState(() => _deckId = v),
+            ),
+            const SizedBox(height: 4),
+            action(Icons.sports_esports_outlined, 'Partie en direct',
+                'Note ta main et le plateau, le coach te dit quoi jouer à chaque tour et pourquoi.',
+                (id) => LiveGameScreen(deckId: id, opponent: opponent)),
+            action(Icons.fitness_center, 'Entraînement',
+                'Mulligans sur des mains au hasard et situations de jeu, avec une note.',
+                (id) => TrainingScreen(deckId: id, opponent: opponent)),
+            action(Icons.menu_book_outlined, 'Leçons',
+                'Un parcours pas à pas pour maîtriser ton deck, avec un quiz à chaque leçon.',
+                (id) => LessonsScreen(deckId: id)),
+          ],
+        ]),
+      ),
+    );
+  }
+
   Widget _askCard(BuildContext context, CoachMeta? meta) {
     final scope = AppScope.of(context);
     final theme = Theme.of(context);
@@ -327,6 +397,7 @@ class _CoachScreenState extends State<CoachScreen> {
           }),
           const SizedBox(height: 12),
           DropdownButtonFormField<String?>(
+            key: ValueKey('ask-$_deckId'),
             initialValue: _deckId,
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Mon deck', border: OutlineInputBorder()),
@@ -519,27 +590,6 @@ class _MetaHeader extends StatelessWidget {
   }
 }
 
-class _InkDots extends StatelessWidget {
-  const _InkDots(this.inks);
-  final List<String> inks;
-
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        for (final ink in inks)
-          Padding(
-            padding: const EdgeInsets.only(right: 3),
-            child: CircleAvatar(radius: 7, backgroundColor: inkColors[ink] ?? Colors.grey),
-          ),
-        if (inks.isEmpty) const Icon(Icons.layers_outlined, size: 18),
-      ]);
-}
-
-/// Pourcentage à la française, sans coupure de ligne avant « % ».
-String _pct(num? v) => v == null ? '–' : '${v.toStringAsFixed(1).replaceAll('.', ',')}\u00a0%';
-
-/// Espaces insécables : « 31 top 8 » ou « 9 victoires » ne se coupent pas.
-String _keep(String s) => s.replaceAll(' ', '\u00a0');
-
 class _ArchetypeTile extends StatelessWidget {
   const _ArchetypeTile({required this.archetype, required this.onTap, this.tier, this.tierTotal = 0});
 
@@ -567,23 +617,23 @@ class _ArchetypeTile extends StatelessWidget {
           child: Text(a.tier, style: TextStyle(color: tierColor, fontWeight: FontWeight.w800)),
         ),
         title: Row(children: [
-          _InkDots(a.inks),
+          InkDots(a.inks),
           const SizedBox(width: 6),
           Expanded(child: Text(a.name, overflow: TextOverflow.ellipsis)),
         ]),
         subtitle: Text(switch (tier) {
           null => [
-              _keep('méta ${_pct(a.share)}'),
-              _keep('winrate ${_pct(a.winrate)}'),
-              if (a.weightedWinrate != null) _keep('pondéré ${_pct(a.weightedWinrate)}'),
-              _keep('${a.top8} top 8'),
-              if (a.tournamentWins > 0) _keep('${a.tournamentWins} victoire${a.tournamentWins > 1 ? 's' : ''}'),
+              keepTogether('méta ${pct(a.share)}'),
+              keepTogether('winrate ${pct(a.winrate)}'),
+              if (a.weightedWinrate != null) keepTogether('pondéré ${pct(a.weightedWinrate)}'),
+              keepTogether('${a.top8} top 8'),
+              if (a.tournamentWins > 0) keepTogether('${a.tournamentWins} victoire${a.tournamentWins > 1 ? 's' : ''}'),
             ].join(' · '),
           final t => [
-              _keep('${a.byTier[t]!.decks} decks'),
-              if (tierTotal > 0) _keep('${_pct(a.byTier[t]!.decks / tierTotal * 100)} de ces tournois'),
-              _keep('winrate ${_pct(a.byTier[t]!.winrate)}'),
-              _keep('${a.byTier[t]!.top8} top 8'),
+              keepTogether('${a.byTier[t]!.decks} decks'),
+              if (tierTotal > 0) keepTogether('${pct(a.byTier[t]!.decks / tierTotal * 100)} de ces tournois'),
+              keepTogether('winrate ${pct(a.byTier[t]!.winrate)}'),
+              keepTogether('${a.byTier[t]!.top8} top 8'),
             ].join(' · '),
         }),
         trailing: const Icon(Icons.chevron_right),
@@ -637,17 +687,17 @@ class _ArchetypeSheet extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
           Row(children: [
-            _InkDots(a.inks),
+            InkDots(a.inks),
             const SizedBox(width: 8),
             Expanded(child: Text(a.name, style: theme.textTheme.titleLarge)),
           ]),
           const SizedBox(height: 8),
           Text([
-            _keep('${a.decks} decks'),
-            _keep('méta ${_pct(a.share)}'),
-            _keep('winrate ${_pct(a.winrate)}'),
-            if (a.wins + a.losses > 0) _keep('bilan ${a.wins}\u2011${a.losses}'),
-            _keep('${a.top8} top 8'),
+            keepTogether('${a.decks} decks'),
+            keepTogether('méta ${pct(a.share)}'),
+            keepTogether('winrate ${pct(a.winrate)}'),
+            if (a.wins + a.losses > 0) keepTogether('bilan ${a.wins}\u2011${a.losses}'),
+            keepTogether('${a.top8} top 8'),
           ].join(' · ')),
           if (a.byTier.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -660,9 +710,9 @@ class _ArchetypeSheet extends StatelessWidget {
                     SizedBox(width: 110, child: Text(t.label)),
                     Expanded(
                       child: Text([
-                        _keep('${st.decks} decks'),
-                        _keep('winrate ${_pct(st.winrate)}'),
-                        _keep('${st.top8} top 8'),
+                        keepTogether('${st.decks} decks'),
+                        keepTogether('winrate ${pct(st.winrate)}'),
+                        keepTogether('${st.top8} top 8'),
                       ].join(' · ')),
                     ),
                   ]),
@@ -671,7 +721,7 @@ class _ArchetypeSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  'Winrate pondéré ${_pct(a.weightedWinrate)} (${_keep('majeurs ×3')}, ${_keep('qualificatifs ×2')}, ${_keep('locaux ×1')})',
+                  'Winrate pondéré ${pct(a.weightedWinrate)} (${keepTogether('majeurs ×3')}, ${keepTogether('qualificatifs ×2')}, ${keepTogether('locaux ×1')})',
                   style: theme.textTheme.bodySmall,
                 ),
               ),
@@ -697,7 +747,7 @@ class _ArchetypeSheet extends StatelessWidget {
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 title: Text('contre $name'),
-                trailing: Text('${_pct(r.winrate)} (${r.games} matchs)',
+                trailing: Text('${pct(r.winrate)} (${r.games} matchs)',
                     style: TextStyle(
                       color: (r.winrate ?? 50) >= 55
                           ? Colors.lightGreen
@@ -717,7 +767,7 @@ class _ArchetypeSheet extends StatelessWidget {
                 child: Row(children: [
                   SizedBox(width: 44, child: Text('×${'${c.qty}'.replaceAll('.', ',')}')),
                   Expanded(child: Text(c.name)),
-                  if (c.playRate != null) Text(_pct(c.playRate), style: theme.textTheme.bodySmall),
+                  if (c.playRate != null) Text(pct(c.playRate), style: theme.textTheme.bodySmall),
                 ]),
               ),
           ],
@@ -780,131 +830,3 @@ class _UserBubble extends StatelessWidget {
       );
 }
 
-class _AnswerCard extends StatelessWidget {
-  const _AnswerCard({required this.answer, required this.deckId, required this.cards});
-
-  final CoachAnswer answer;
-  final String? deckId;
-  final Future<List<LorcanaCard>>? cards;
-
-  Future<void> _apply(BuildContext context) async {
-    final scope = AppScope.of(context);
-    final deck = deckId == null ? null : scope.decks.byId(deckId!);
-    if (deck == null) return;
-    final all = await cards ?? const <LorcanaCard>[];
-    var unknown = <String>[];
-    scope.decks.update(deck, (d) => unknown = applyDeckChanges(d.cards, answer.deckChanges, all));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(unknown.isEmpty
-          ? 'Changements appliqués à « ${deck.name} ».'
-          : 'Appliqué, sauf : ${unknown.join(', ')}'),
-      action: SnackBarAction(
-        label: 'Voir le deck',
-        onPressed: () => Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => DeckScreen(deckId: deck.id))),
-      ),
-    ));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final a = answer;
-    final verdictColor = switch (a.verdict) {
-      'favorable' => Colors.lightGreen,
-      'defavorable' => Colors.redAccent,
-      _ => Colors.amber,
-    };
-    Widget chips(List<String> items, Color color) => Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final i in items)
-            Chip(
-              label: Text(i),
-              visualDensity: VisualDensity.compact,
-              side: BorderSide(color: color.withValues(alpha: 0.6)),
-            ),
-        ]);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Icon(Icons.auto_awesome, color: AppTheme.gold, size: 20),
-            const SizedBox(width: 8),
-            Expanded(child: Text(a.title, style: theme.textTheme.titleMedium)),
-          ]),
-          if (a.verdictLabel != null) ...[
-            const SizedBox(height: 8),
-            Chip(
-              label: Text(a.verdictLabel!),
-              backgroundColor: verdictColor.withValues(alpha: 0.18),
-              side: BorderSide.none,
-            ),
-          ],
-          const SizedBox(height: 8),
-          Text(a.summary),
-          if (a.hasMulligan) ...[
-            const SizedBox(height: 16),
-            Text('Mulligan', style: theme.textTheme.titleSmall),
-            if (a.keep.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text('À garder', style: theme.textTheme.labelMedium),
-              const SizedBox(height: 4),
-              chips(a.keep, Colors.lightGreen),
-            ],
-            if (a.toss.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text('À renvoyer', style: theme.textTheme.labelMedium),
-              const SizedBox(height: 4),
-              chips(a.toss, Colors.redAccent),
-            ],
-            if (a.mulliganNotes.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(a.mulliganNotes),
-            ],
-          ],
-          for (final s in a.sections) ...[
-            const SizedBox(height: 16),
-            Text(s.title, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            for (final item in s.items)
-              Padding(
-                padding: const EdgeInsets.only(top: 3),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('•  '),
-                  Expanded(child: Text(item)),
-                ]),
-              ),
-          ],
-          if (a.deckChanges.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text('Changements conseillés', style: theme.textTheme.titleSmall),
-            for (final c in a.deckChanges)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(c.add ? Icons.add_circle_outline : Icons.remove_circle_outline,
-                    color: c.add ? Colors.lightGreen : Colors.redAccent),
-                title: Text('${c.qty} × ${c.card}'),
-                subtitle: c.reason.isEmpty ? null : Text(c.reason),
-              ),
-            if (deckId != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: () => _apply(context),
-                  icon: const Icon(Icons.playlist_add_check),
-                  label: const Text('Appliquer à mon deck'),
-                ),
-              ),
-          ],
-          if (a.basis.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(a.basis, style: theme.textTheme.bodySmall),
-          ],
-        ]),
-      ),
-    );
-  }
-}
