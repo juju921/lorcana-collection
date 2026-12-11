@@ -66,4 +66,33 @@ void main() {
     expect(cards, {'rec': 2, 'new': 4});
     expect(unknown, ['3x Inconnue']);
   });
+
+  test('import duels.ink : en-têtes, variantes de quantité, tirets, noms FR', () {
+    const snow = LorcanaCard(
+      id: 'snow', name: 'Elsa', version: 'Snow Queen', setCode: '1', setName: 'S1',
+      collectorNumber: '42', rarity: 'Rare', nameFr: 'Elsa', versionFr: 'Reine des neiges',
+    );
+    const genie = LorcanaCard(
+      id: 'genie', name: 'Genie', version: "Wonderful Trickster", setCode: '3',
+      setName: 'S3', collectorNumber: '1', rarity: 'Rare',
+    );
+    final cards = [snow, genie];
+    final (found, unknown) = parseDeckList("""
+Characters (8)
+4 Elsa - Snow Queen
+2x Genie – Wonderful Trickster
+Genie - Wonderful Trickster x2
+// Actions
+1 Elsa - Reine des neiges
+Total: 60
+3 Carte Inconnue
+""", cards);
+    expect(found, {'snow': 5, 'genie': 4});
+    expect(unknown, ['3 Carte Inconnue']);
+  });
+
+  test('export duels.ink : une ligne par nom, impressions regroupées', () {
+    final deck = Deck(id: '1', name: 'T', cards: {'old': 1, 'new': 3, 'rec': 2});
+    expect(exportDeck(deck, byId), '2 Belle\n4 Elsa');
+  });
 }
