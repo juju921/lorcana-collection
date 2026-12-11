@@ -118,6 +118,17 @@ quoi jouer dans le méta, comment jouer un matchup et quoi garder au mulligan.
   interroge Claude Opus 5.5. La clé API Claude reste dans les secrets Supabase,
   jamais dans le site ni dans l'APK. Il faut être connecté, avec un quota par
   jour et par compte (20 par défaut).
+- **Progresser sur mon deck** :
+  - *Partie en direct* : le joueur note sa main, son plateau, celui de
+    l'adversaire, la lore et l'encre ; à chaque tour le coach dit quoi jouer,
+    pourquoi, et à quoi faire attention au tour adverse.
+  - *Entraînement* : mulligans sur des mains de 7 tirées au hasard dans le deck
+    (note sur 10 et main idéale), et situations de jeu à choix multiple.
+  - *Leçons* : un parcours pas à pas (plan du deck, cartes clés, encre,
+    mulligan, début et fin de partie, puis un par deck du méta), chaque leçon
+    avec un quiz. Les leçons générées et la progression restent sur l'appareil.
+  Chaque conseil, main notée, situation ou leçon compte comme une question du
+  quota (`COACH_DAILY_LIMIT`).
 - **Mulligan** : aucune plateforme publique ne publie les mains de départ ; ces
   conseils sont déduits des listes gagnantes et du matchup, et l'app le dit.
 - **InkDecks** interdit la lecture automatique de son site : l'app propose des

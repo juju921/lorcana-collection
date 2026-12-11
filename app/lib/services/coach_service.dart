@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/coach.dart';
 import '../models/deck.dart';
 import '../models/lorcana_card.dart';
+import 'coach_progress.dart';
 import 'price_service.dart';
 
 /// Coach IA : lit le méta du jour (public) et pose les questions à la
@@ -15,6 +16,10 @@ class CoachService extends ChangeNotifier {
   CoachService({http.Client? client}) : _http = client ?? http.Client();
 
   final http.Client _http;
+  final progress = CoachProgress();
+
+  /// Questions restantes aujourd'hui (connu après le premier appel).
+  int? remaining;
   CoachMeta? meta;
   String? metaError;
   bool loading = false;
@@ -52,37 +57,39 @@ class CoachService extends ChangeNotifier {
               'cost': c.cost,
               'type': c.types.join('/'),
               'inkable': c.inkwell,
+              'strength': c.strength,
+              'willpower': c.willpower,
+              'lore': c.lore,
+              'text': c.text,
             },
       ];
 
-  /// Pose une question. Lève une [CoachException] avec un message lisible.
-  Future<({CoachAnswer answer, int? remaining})> ask({
+  /// Appel brut à la fonction « coach ». Renvoie la réponse JSON du coach.
+  /// Lève une [CoachException] avec un message lisible.
+  Future<Map<String, dynamic>> call({
     required SupabaseClient client,
-    required CoachMode mode,
+    required String mode,
     Deck? deck,
     Map<String, LorcanaCard> byId = const {},
     String? opponent,
-    String? question,
-    String? pasted,
+    Map<String, Object?> extra = const {},
     List<({bool fromUser, String text})> history = const [],
   }) async {
     try {
       final res = await client.functions.invoke('coach', body: {
-        'mode': mode.name,
+        'mode': mode,
         'format': deck?.format.name ?? 'core',
         if (deck != null) 'deck': {'name': deck.name, 'cards': deckPayload(deck, byId)},
-        'opponent': ?opponent,
-        if (question != null && question.trim().isNotEmpty) 'question': question.trim(),
-        if (pasted != null && pasted.trim().isNotEmpty) 'pasted': pasted.trim(),
+        if (opponent != null && opponent.isNotEmpty) 'opponent': opponent,
+        ...extra,
         'history': [
           for (final m in history) {'role': m.fromUser ? 'user' : 'assistant', 'content': m.text},
         ],
       });
       final data = res.data as Map<String, dynamic>;
-      return (
-        answer: CoachAnswer.fromJson((data['answer'] as Map).cast<String, dynamic>()),
-        remaining: (data['remaining'] as num?)?.toInt(),
-      );
+      remaining = (data['remaining'] as num?)?.toInt() ?? remaining;
+      notifyListeners();
+      return (data['answer'] as Map).cast<String, dynamic>();
     } on FunctionException catch (e) {
       final details = e.details;
       final msg = details is Map ? details['error'] : null;
@@ -95,6 +102,32 @@ class CoachService extends ChangeNotifier {
       if (e is CoachException) rethrow;
       throw CoachException('Le coach ne répond pas : $e');
     }
+  }
+
+  /// Pose une question (matchup, quoi jouer, question libre).
+  Future<({CoachAnswer answer, int? remaining})> ask({
+    required SupabaseClient client,
+    required CoachMode mode,
+    Deck? deck,
+    Map<String, LorcanaCard> byId = const {},
+    String? opponent,
+    String? question,
+    String? pasted,
+    List<({bool fromUser, String text})> history = const [],
+  }) async {
+    final answer = await call(
+      client: client,
+      mode: mode.name,
+      deck: deck,
+      byId: byId,
+      opponent: opponent,
+      extra: {
+        if (question != null && question.trim().isNotEmpty) 'question': question.trim(),
+        if (pasted != null && pasted.trim().isNotEmpty) 'pasted': pasted.trim(),
+      },
+      history: history,
+    );
+    return (answer: CoachAnswer.fromJson(answer), remaining: remaining);
   }
 }
 
