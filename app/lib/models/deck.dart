@@ -173,45 +173,93 @@ class DeckCheck {
   }
 }
 
+/// Simulateur en ligne de Lorcana, avec import et export de decks en texte.
+const duelsInkUrl = 'https://duels.ink/';
+
 /// Liste texte au format courant : « 4 Elsa - Snow Queen ».
+///
+/// C'est aussi le format qu'attend l'import de deck de duels.ink (noms
+/// anglais, une carte par ligne, quantité en tête).
 String exportDeck(Deck deck, Map<String, LorcanaCard> byId) {
-  final lines = <String>[];
+  final byName = <String, int>{};
   for (final e in deck.cards.entries) {
     final card = byId[e.key];
-    if (card != null) lines.add('${e.value} ${card.fullName}');
+    // Deux impressions d'une même carte ne font qu'une ligne.
+    if (card != null) byName[card.fullName] = (byName[card.fullName] ?? 0) + e.value;
   }
-  lines.sort((a, b) => a.substring(a.indexOf(' ')).compareTo(b.substring(b.indexOf(' '))));
-  return lines.join('\n');
+  final names = byName.keys.toList()..sort();
+  return [for (final n in names) '${byName[n]} $n'].join('\n');
 }
 
+String _normName(String s) => s
+    .toLowerCase()
+    .replaceAll(RegExp(r'[’‘`´]'), "'")
+    .replaceAll(RegExp(r'[“”]'), '"')
+    // Tirets longs et tirets collés : « Elsa–Snow Queen » = « Elsa - Snow Queen ».
+    .replaceAll(RegExp(r'\s*[-–—]\s+|\s+[-–—]\s*'), ' - ')
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
+
+/// En-têtes de section qu'on trouve dans les exports (duels.ink, Dreamborn,
+/// Inkdecks…) : « Characters (20) », « // Actions », « # Deck », « Total: 60 ».
+final _sectionLine = RegExp(
+    r'^(//|#|---|deck\s*:|total\b|characters?\b|actions?\b|songs?\b|items?\b|'
+    r'locations?\b|personnages?\b|objets?\b|chansons?\b|lieux?\b)',
+    caseSensitive: false);
+
 /// Lit une liste texte. Renvoie les cartes trouvées et les lignes inconnues.
+///
+/// Accepte « 4 Nom - Version », « 4x Nom », « Nom x4 », les noms français,
+/// les tirets longs et les en-têtes de section des exports duels.ink.
 (Map<String, int>, List<String>) parseDeckList(
     String text, List<LorcanaCard> allCards) {
-  String norm(String s) =>
-      s.toLowerCase().replaceAll(RegExp(r'[’‘`]'), "'").replaceAll(RegExp(r'\s+'), ' ').trim();
   // Pour un même nom, on préfère l'impression la plus récente.
   final byName = <String, LorcanaCard>{};
-  for (final c in allCards) {
-    final k = norm(c.fullName);
+  void index(String? name, LorcanaCard c) {
+    if (name == null || name.isEmpty) return;
+    final k = _normName(name);
     final prev = byName[k];
     if (prev == null ||
         (c.setReleasedAt ?? DateTime(0)).isAfter(prev.setReleasedAt ?? DateTime(0))) {
       byName[k] = c;
     }
   }
+  for (final c in allCards) {
+    index(c.fullName, c);
+  }
+  // Les noms français ne remplacent jamais un nom anglais identique.
+  for (final c in allCards) {
+    final fr = c.fullNameFr;
+    if (fr != null && !byName.containsKey(_normName(fr))) index(fr, c);
+  }
+
+  LorcanaCard? find(String name) {
+    final card = byName[_normName(name)];
+    if (card != null) return card;
+    // « Elsa - Snow Queen (1-42) » ou « Elsa - Snow Queen [TFC] » : on enlève le suffixe.
+    final trimmed = name.replaceAll(RegExp(r'\s*[(\[][^)\]]*[)\]]\s*$'), '');
+    return trimmed == name ? null : byName[_normName(trimmed)];
+  }
+
   final result = <String, int>{};
   final unknown = <String>[];
   for (final raw in text.split('\n')) {
-    final line = raw.trim();
+    final line = raw.replaceAll('\t', ' ').trim();
     if (line.isEmpty) continue;
-    final m = RegExp(r'^(\d+)\s*x?\s+(.+)$').firstMatch(line);
-    final qty = m == null ? 1 : int.parse(m.group(1)!);
-    final name = m == null ? line : m.group(2)!;
-    final card = byName[norm(name)];
-    if (card == null) {
-      unknown.add(line);
-    } else {
+    final lead = RegExp(r'^(\d+)\s*[x×]?\s+(.+)$', caseSensitive: false).firstMatch(line);
+    final tail = RegExp(r'^(.+?)\s+[x×]\s*(\d+)$', caseSensitive: false).firstMatch(line);
+    final (qty, name) = lead != null
+        ? (int.parse(lead.group(1)!), lead.group(2)!)
+        : tail != null
+            ? (int.parse(tail.group(2)!), tail.group(1)!)
+            : (1, line);
+    final card = find(name);
+    if (card != null) {
       result[card.id] = (result[card.id] ?? 0) + qty;
+    } else if (lead == null && tail == null && _sectionLine.hasMatch(line)) {
+      continue; // en-tête de section, pas une carte
+    } else {
+      unknown.add(line);
     }
   }
   return (result, unknown);

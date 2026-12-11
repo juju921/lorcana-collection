@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_scope.dart';
 import '../format.dart';
@@ -21,7 +22,7 @@ class DeckScreen extends StatefulWidget {
   State<DeckScreen> createState() => _DeckScreenState();
 }
 
-enum _Menu { edit, export, import, delete }
+enum _Menu { edit, export, import, toDuels, fromDuels, delete }
 
 class _DeckScreenState extends State<DeckScreen> {
   Future<List<LorcanaCard>>? _cards;
@@ -50,8 +51,13 @@ class _DeckScreenState extends State<DeckScreen> {
       case _Menu.export:
         await Clipboard.setData(ClipboardData(text: exportDeck(deck, byId)));
         _snack('Liste copiée dans le presse-papiers.');
-      case _Menu.import:
-        final text = await _askImport();
+      case _Menu.toDuels:
+        await Clipboard.setData(ClipboardData(text: exportDeck(deck, byId)));
+        _snack('Liste copiée. Sur duels.ink, ouvre le Deck Builder, '
+            'choisis « Import » et colle la liste.');
+        await launchUrl(Uri.parse(duelsInkUrl), mode: LaunchMode.externalApplication);
+      case _Menu.import || _Menu.fromDuels:
+        final text = await _askImport(fromDuels: action == _Menu.fromDuels);
         if (text == null || text.trim().isEmpty) return;
         final (cards, unknown) = parseDeckList(text, all);
         store.update(deck, (d) {
@@ -81,17 +87,30 @@ class _DeckScreenState extends State<DeckScreen> {
     }
   }
 
-  Future<String?> _askImport() {
+  Future<String?> _askImport({bool fromDuels = false}) {
     final controller = TextEditingController();
     return showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Importer une liste'),
+        title: Text(fromDuels ? 'Importer depuis duels.ink' : 'Importer une liste'),
         content: SizedBox(
           width: 480,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Colle une liste au format « 4 Elsa - Snow Queen », une carte par ligne. '
-                'Elle remplace le contenu actuel du deck.'),
+            Text(fromDuels
+                ? 'Sur duels.ink, ouvre ton deck dans le Deck Builder et copie sa liste '
+                    '(Export), puis colle-la ici. Elle remplace le contenu actuel du deck.'
+                : 'Colle une liste au format « 4 Elsa - Snow Queen », une carte par ligne. '
+                    'Elle remplace le contenu actuel du deck.'),
+            if (fromDuels)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('Ouvrir duels.ink'),
+                  onPressed: () => launchUrl(Uri.parse(duelsInkUrl),
+                      mode: LaunchMode.externalApplication),
+                ),
+              ),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
@@ -141,6 +160,10 @@ class _DeckScreenState extends State<DeckScreen> {
                         PopupMenuItem(value: _Menu.edit, child: Text('Renommer ou changer de format')),
                         PopupMenuItem(value: _Menu.export, child: Text('Copier la liste')),
                         PopupMenuItem(value: _Menu.import, child: Text('Importer une liste')),
+                        PopupMenuDivider(),
+                        PopupMenuItem(value: _Menu.toDuels, child: Text('Exporter vers duels.ink')),
+                        PopupMenuItem(value: _Menu.fromDuels, child: Text('Importer depuis duels.ink')),
+                        PopupMenuDivider(),
                         PopupMenuItem(value: _Menu.delete, child: Text('Supprimer le deck')),
                       ],
                     ),
