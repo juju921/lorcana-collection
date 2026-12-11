@@ -33,12 +33,28 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          # Garde les dépendances Gradle d'un build à l'autre : moins de
+          # téléchargements sur Maven Central, qui limite parfois (erreur 429).
+          cache: gradle
+          cache-dependency-path: |
+            app/android/*.gradle*
+            app/android/gradle/wrapper/gradle-wrapper.properties
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
       - run: flutter pub get
       # Version release : c'est elle qui passe par R8, comme l'APK publié.
-      - run: flutter build apk --release
+      # Maven Central limite parfois les téléchargements (erreur 429) :
+      # on réessaie quelques fois, comme pour l'APK publié.
+      - name: Construire l'APK
+        run: |
+          for i in 1 2 3 4; do
+            flutter build apk --release 2>&1 | tee build.log && exit 0
+            # On ne réessaie que si l'erreur vient du réseau.
+            grep -q "429\|Could not GET\|Connection reset" build.log || exit 1
+            echo "Nouvel essai dans $((i * 60)) s"; sleep $((i * 60))
+          done
+          exit 1
 
   prices:
     runs-on: ubuntu-latest
