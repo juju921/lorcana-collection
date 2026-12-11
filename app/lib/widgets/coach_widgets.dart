@@ -183,7 +183,7 @@ class CoachError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final signIn = text == coachSignInMessage;
+    final signIn = text == coachSignInMessage || text.contains('Connecte-toi');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -200,6 +200,34 @@ class CoachError extends StatelessWidget {
           OutlinedButton(onPressed: onRetry, child: const Text('Réessayer')),
         ],
       ]),
+    );
+  }
+}
+
+/// Sous le bouton du coach, pour un invité : essais gratuits et connexion.
+class GuestHint extends StatelessWidget {
+  const GuestHint({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    if (scope.account.signedIn) return const SizedBox.shrink();
+    final remaining = scope.coach.guest ? scope.coach.remaining : null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            remaining == null
+                ? 'Sans compte : 5\u00a0essais gratuits par jour.'
+                : '$remaining\u00a0essai${remaining > 1 ? 's' : ''} gratuit${remaining > 1 ? 's' : ''} restant${remaining > 1 ? 's' : ''} aujourd\'hui.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          TextButton(onPressed: () => openAccount(context), child: const Text('Se connecter')),
+        ],
+      ),
     );
   }
 }

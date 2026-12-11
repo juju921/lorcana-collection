@@ -98,7 +98,7 @@ class _Page extends StatelessWidget {
 
 String? _signInError(BuildContext context) {
   final account = AppScope.of(context).account;
-  return account.client == null || !account.signedIn ? coachSignInMessage : null;
+  return account.client == null ? coachSignInMessage : null;
 }
 
 // ---------------------------------------------------------------- Mulligan
@@ -249,6 +249,7 @@ class _MulliganDrillState extends State<_MulliganDrill> with AutomaticKeepAliveC
               : const Icon(Icons.check),
           label: Text(_toss.isEmpty ? 'Je garde tout' : 'Je renvoie ${_toss.length} carte${_toss.length > 1 ? 's' : ''}'),
         ),
+      if (result == null) const GuestHint(),
       if (_error != null) CoachError(_error!),
       if (result != null) ...[
         _ScoreBanner(score: result.score, title: result.title),
@@ -375,7 +376,7 @@ class _ScenarioDrillState extends State<_ScenarioDrill> with AutomaticKeepAliveC
       const SizedBox(height: 12),
       widget.opponentPicker,
       const SizedBox(height: 12),
-      if (scenario == null) nextButton,
+      if (scenario == null) ...[nextButton, const GuestHint()],
       if (_error != null) CoachError(_error!),
       if (scenario != null) ...[
         Text(scenario.title, style: theme.textTheme.titleMedium),

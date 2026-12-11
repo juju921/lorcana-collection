@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,6 +12,17 @@ class CoachProgress {
   Future<SharedPreferences> get _p async => _prefs ??= await SharedPreferences.getInstance();
 
   String _k(String deckId, String what) => 'coach_${what}_$deckId';
+
+  /// Identifiant aléatoire de l'appareil, pour le quota du mode invité.
+  Future<String> guestId() async {
+    final prefs = await _p;
+    final existing = prefs.getString('coach_guest_id');
+    if (existing != null) return existing;
+    final random = Random.secure();
+    final id = List.generate(32, (_) => random.nextInt(16).toRadixString(16)).join();
+    await prefs.setString('coach_guest_id', id);
+    return id;
+  }
 
   Future<List<int>> drillScores(String deckId) async =>
       (await _p).getStringList(_k(deckId, 'drills'))?.map(int.parse).toList() ?? [];

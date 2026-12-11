@@ -9,8 +9,16 @@
 //   ANTHROPIC_API_KEY     clé API Claude (obligatoire)
 //   COACH_DAILY_LIMIT     questions par utilisateur et par jour (20 par défaut)
 //   COACH_MODEL           modèle Claude (claude-opus-5-5 par défaut)
+//   COACH_GUEST_LIMIT     actions par invité (sans compte) et par jour (5 par défaut, 0 pour couper)
+//   COACH_GUEST_GLOBAL_LIMIT  actions par jour pour tous les invités réunis (100 par défaut)
 //
-// Déploiement : supabase functions deploy coach
+// Mode invité : sans compte, l'app envoie un identifiant d'appareil aléatoire.
+// La fonction compte les actions par appareil et par adresse IP, plus un
+// plafond global, pour que la clé Claude ne puisse pas être vidée.
+//
+// Déploiement : supabase functions deploy coach --no-verify-jwt
+// (la fonction vérifie elle-même la connexion ; sans cette option, les invités
+// sont refusés avant d'arriver ici).
 import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -18,6 +26,9 @@ const MODEL = Deno.env.get("COACH_MODEL") ?? "claude-opus-5-5";
 const DAILY_LIMIT = Number(Deno.env.get("COACH_DAILY_LIMIT") ?? "20");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const GUEST_LIMIT = Number(Deno.env.get("COACH_GUEST_LIMIT") ?? "5");
+const GUEST_GLOBAL_LIMIT = Number(Deno.env.get("COACH_GUEST_GLOBAL_LIMIT") ?? "100");
 const META_URL = `${SUPABASE_URL}/storage/v1/object/public/prices/coach/meta.json`;
 
 const cors = {
@@ -77,7 +88,20 @@ type CoachRequest = {
   lesson?: { index: number; topic: string; done?: string[] };
   /** Situations de jeu déjà vues (pour varier). */
   seen?: string[];
+  /** Mode invité : identifiant aléatoire de l'appareil. */
+  guestId?: string;
 };
+
+async function sha256(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`coach:${text}`));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Adresse IP du client, telle que transmise par la passerelle Supabase. */
+function clientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || request.headers.get("x-real-ip") || request.headers.get("cf-connecting-ip") || "inconnue";
+}
 
 /** Réponse structurée, affichée telle quelle par l'app. */
 const answerSchema = {
@@ -376,13 +400,16 @@ Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (request.method !== "POST") return json({ error: "Méthode non autorisée" }, 405);
 
-  // Seuls les joueurs connectés peuvent poser des questions (quota par compte).
+  // Joueur connecté : quota par compte. Sinon, mode invité (voir plus bas).
   const auth = request.headers.get("Authorization") ?? "";
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     global: { headers: { Authorization: auth } },
   });
-  const { data: userData } = await supabase.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
-  if (!userData?.user) return json({ error: "Connecte-toi pour utiliser le coach." }, 401);
+  const token = auth.replace(/^Bearer\s+/i, "");
+  const { data: userData } = token.split(".").length === 3
+    ? await supabase.auth.getUser(token)
+    : { data: null };
+  const user = userData?.user ?? null;
 
   let body: CoachRequest;
   try {
@@ -411,12 +438,44 @@ Deno.serve(async (request) => {
     return json({ error: "Requête trop longue." }, 400);
   }
 
-  const { data: remaining, error: quotaError } = await supabase.rpc("coach_take_quota", {
-    p_limit: DAILY_LIMIT,
-  });
-  if (quotaError) return json({ error: `Quota indisponible : ${quotaError.message}` }, 500);
-  if (remaining < 0) {
-    return json({ error: `Tu as utilisé tes ${DAILY_LIMIT} questions du jour. Reviens demain !` }, 429);
+  let remaining: number;
+  let guest = false;
+  if (user) {
+    const { data, error } = await supabase.rpc("coach_take_quota", { p_limit: DAILY_LIMIT });
+    if (error) return json({ error: `Quota indisponible : ${error.message}` }, 500);
+    if (data < 0) {
+      return json({ error: `Tu as utilisé tes ${DAILY_LIMIT} questions du jour. Reviens demain !` }, 429);
+    }
+    remaining = data;
+  } else {
+    guest = true;
+    const guestId = String(body.guestId ?? "");
+    if (GUEST_LIMIT <= 0 || !SUPABASE_SERVICE_ROLE_KEY) {
+      return json({ error: "Connecte-toi pour utiliser le coach.", signIn: true }, 401);
+    }
+    if (!/^[A-Za-z0-9-]{16,64}$/.test(guestId)) {
+      return json({ error: "Identifiant invité manquant : mets l'app à jour.", signIn: true }, 401);
+    }
+    const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const { data, error } = await admin.rpc("coach_take_guest_quota", {
+      p_keys: [`device:${await sha256(guestId)}`, `ip:${await sha256(clientIp(request))}`],
+      p_limit: GUEST_LIMIT,
+      p_global: GUEST_GLOBAL_LIMIT,
+    });
+    if (error) return json({ error: `Quota indisponible : ${error.message}` }, 500);
+    if (data === -2) {
+      return json({
+        error: "Le coach a beaucoup servi aux invités aujourd'hui. Connecte-toi pour continuer, ou reviens demain.",
+        signIn: true,
+      }, 429);
+    }
+    if (data < 0) {
+      return json({
+        error: `Tu as utilisé tes ${GUEST_LIMIT} essais gratuits du jour. Connecte-toi pour en avoir ${DAILY_LIMIT}.`,
+        signIn: true,
+      }, 429);
+    }
+    remaining = data;
   }
 
   let meta: Record<string, unknown> = {};
@@ -472,6 +531,7 @@ Deno.serve(async (request) => {
     return json({
       answer,
       remaining,
+      guest,
       metaUpdatedAt: meta.updatedAt ?? null,
       model: response.model,
     });

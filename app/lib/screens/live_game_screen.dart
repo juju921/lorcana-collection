@@ -8,7 +8,6 @@ import '../models/deck.dart';
 import '../models/lorcana_card.dart';
 import '../theme.dart';
 import '../widgets/coach_widgets.dart';
-import 'home_shell.dart';
 
 /// Une carte en jeu : la mienne (id de carte) ou celle de l'adversaire.
 class _InPlay {
@@ -207,7 +206,7 @@ class _LiveGameScreenState extends State<LiveGameScreen> {
   Future<void> _askCoach(Deck deck) async {
     final scope = AppScope.of(context);
     final client = scope.account.client;
-    if (client == null || !scope.account.signedIn) return;
+    if (client == null) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -401,18 +400,9 @@ class _LiveGameScreenState extends State<LiveGameScreen> {
                       ),
                     ],
                     const SizedBox(height: 16),
-                    if (_error != null) ...[
-                      Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-                      const SizedBox(height: 8),
-                    ],
-                    if (!scope.account.signedIn)
-                      OutlinedButton.icon(
-                        onPressed: () => openAccount(context),
-                        icon: const Icon(Icons.login),
-                        label: const Text('Connecte-toi pour utiliser le coach'),
-                      )
-                    else
-                      Row(children: [
+                    if (_error != null) CoachError(_error!),
+                    const GuestHint(),
+                    Row(children: [
                         Expanded(
                           child: FilledButton.icon(
                             onPressed: _busy || (_turn == 0 && _hand.isEmpty) ? null : () => _askCoach(deck),

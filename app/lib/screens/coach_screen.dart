@@ -9,7 +9,6 @@ import '../models/lorcana_card.dart';
 import '../theme.dart';
 import '../widgets/coach_widgets.dart';
 import 'deck_screen.dart';
-import 'home_shell.dart';
 import 'lessons_screen.dart';
 import 'live_game_screen.dart';
 import 'training_screen.dart';
@@ -87,7 +86,7 @@ class _CoachScreenState extends State<CoachScreen> {
   Future<void> _ask({String? followUp}) async {
     final scope = AppScope.of(context);
     final client = scope.account.client;
-    if (client == null || !scope.account.signedIn) return;
+    if (client == null) return;
     final all = await _cards ?? const <LorcanaCard>[];
     final byId = {for (final c in all) c.id: c};
     final deck = _deckId == null ? null : scope.decks.byId(_deckId!);
@@ -506,23 +505,14 @@ class _CoachScreenState extends State<CoachScreen> {
               ),
             ],
           ),
-          if (_error != null) ...[
-            const SizedBox(height: 8),
-            Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-          ],
+          if (_error != null) CoachError(_error!),
           const SizedBox(height: 12),
-          if (!scope.account.signedIn)
-            OutlinedButton.icon(
-              onPressed: () => openAccount(context),
-              icon: const Icon(Icons.login),
-              label: const Text('Connecte-toi pour utiliser le coach'),
-            )
-          else
-            FilledButton.icon(
-              onPressed: _busy ? null : () => _ask(),
-              icon: const Icon(Icons.auto_awesome),
-              label: const Text('Demander au coach'),
-            ),
+          FilledButton.icon(
+            onPressed: _busy ? null : () => _ask(),
+            icon: const Icon(Icons.auto_awesome),
+            label: const Text('Demander au coach'),
+          ),
+          const GuestHint(),
           const SizedBox(height: 8),
           Text(
             'Conseils générés par une IA (Claude) à partir des tournois récents. '

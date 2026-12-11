@@ -141,7 +141,7 @@ class _LessonViewState extends State<LessonView> {
       }
       final account = scope.account;
       final deck = scope.decks.byId(widget.deckId);
-      if (account.client == null || !account.signedIn) {
+      if (account.client == null) {
         throw CoachException(coachSignInMessage);
       }
       if (deck == null) throw CoachException('Deck introuvable.');

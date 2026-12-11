@@ -20,6 +20,9 @@ class CoachService extends ChangeNotifier {
 
   /// Questions restantes aujourd'hui (connu après le premier appel).
   int? remaining;
+
+  /// La dernière réponse a été donnée en mode invité (sans compte).
+  bool guest = false;
   CoachMeta? meta;
   String? metaError;
   bool loading = false;
@@ -82,12 +85,14 @@ class CoachService extends ChangeNotifier {
         if (deck != null) 'deck': {'name': deck.name, 'cards': deckPayload(deck, byId)},
         if (opponent != null && opponent.isNotEmpty) 'opponent': opponent,
         ...extra,
+        if (client.auth.currentSession == null) 'guestId': await progress.guestId(),
         'history': [
           for (final m in history) {'role': m.fromUser ? 'user' : 'assistant', 'content': m.text},
         ],
       });
       final data = res.data as Map<String, dynamic>;
       remaining = (data['remaining'] as num?)?.toInt() ?? remaining;
+      guest = data['guest'] == true;
       notifyListeners();
       return (data['answer'] as Map).cast<String, dynamic>();
     } on FunctionException catch (e) {
