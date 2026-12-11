@@ -27,6 +27,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
+          cache-dependency-path: |
+            app/android/*.gradle*
+            app/android/gradle/wrapper/gradle-wrapper.properties
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -35,11 +39,11 @@ jobs:
       # on réessaie quelques fois avant d'abandonner.
       - name: Construire l'APK
         run: |
-          for i in 1 2 3; do
+          for i in 1 2 3 4; do
             flutter build apk --release 2>&1 | tee build.log && exit 0
             # On ne réessaie que si l'erreur vient du réseau.
             grep -q "429\|Could not GET\|Connection reset" build.log || exit 1
-            echo "Nouvel essai dans 60 s"; sleep 60
+            echo "Nouvel essai dans $((i * 60)) s"; sleep $((i * 60))
           done
           exit 1
       - name: Publier dans la release android-latest
