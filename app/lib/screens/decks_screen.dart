@@ -6,6 +6,7 @@ import '../models/lorcana_card.dart';
 import '../widgets/filter_panel.dart';
 import 'coach_screen.dart';
 import 'deck_builder_screen.dart';
+import 'offline_coach_screen.dart';
 
 class DecksScreen extends StatefulWidget {
   const DecksScreen({super.key});
@@ -39,6 +40,15 @@ class _DecksScreenState extends State<DecksScreen> {
       appBar: AppBar(
         title: const Text('Mes decks'),
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FilledButton.icon(
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const OfflineCoachScreen())),
+              icon: const Icon(Icons.school_outlined),
+              label: const Text('Coach'),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilledButton.tonalIcon(

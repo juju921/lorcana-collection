@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../app_scope.dart';
 import '../format.dart';
 import '../models/deck.dart';
+import '../models/deck_doctor.dart';
 import '../models/lorcana_card.dart';
+import '../screens/offline_coach_screen.dart';
 import 'filter_panel.dart';
 
 /// Résumé et contenu d'un deck, mis à jour en direct pendant la construction.
@@ -22,6 +24,14 @@ class DeckPanel extends StatelessWidget {
   final FormatRules rules;
   final VoidCallback onOpenDetails;
   final ScrollController? scrollController;
+
+  /// Le conseil du coach le plus utile, hors règles déjà affichées au-dessus.
+  String? _coachHint(DeckCheck check) {
+    if (deck.cards.isEmpty) return null;
+    final report = analyzeDeck(deck, byId, null);
+    final advice = report.advice.where((a) => a.level != AdviceLevel.blocking).firstOrNull;
+    return advice == null ? null : '${advice.title}${advice.level == AdviceLevel.strength ? ' ✓' : ''}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +101,25 @@ class DeckPanel extends StatelessWidget {
               ),
             ),
           ]),
+          if (_coachHint(check) case final hint?)
+            InkWell(
+              borderRadius: BorderRadius.circular(6),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => OfflineCoachScreen(deckId: deck.id, tab: OfflineCoachTab.deck),
+              )),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(children: [
+                  const Icon(Icons.school_outlined, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text('Coach : $hint',
+                        style: theme.textTheme.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  ),
+                  const Icon(Icons.chevron_right, size: 16),
+                ]),
+              ),
+            ),
         ]),
       ),
       const Divider(height: 1),

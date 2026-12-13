@@ -77,6 +77,35 @@ class LorcanaCard {
     return v == null || v.isEmpty ? nameFr : '$nameFr - $v';
   }
 
+  /// Version compacte au format Lorcast, pour la copie hors ligne.
+  Map<String, dynamic> toCacheJson() => {
+        'id': id,
+        'name': name,
+        'version': ?version,
+        'set': {'code': setCode, 'name': setName},
+        'collector_number': collectorNumber,
+        'rarity': rarity,
+        'ink': ?ink,
+        'cost': ?cost,
+        'inkwell': inkwell,
+        if (types.isNotEmpty) 'type': types,
+        'text': ?text,
+        'strength': ?strength,
+        'willpower': ?willpower,
+        'lore': ?lore,
+        'name_fr': ?nameFr,
+        'version_fr': ?versionFr,
+        'text_fr': ?textFr,
+        if (imageSmall != null || imageNormal != null)
+          'image_uris': {
+            'digital': {'small': ?imageSmall, 'normal': ?imageNormal, 'large': ?imageLarge},
+          },
+        if (inks.isNotEmpty) 'inks': inks,
+        if (classifications.isNotEmpty) 'classifications': classifications,
+        if (setReleasedAt != null) 'set_released_at': setReleasedAt!.toIso8601String(),
+        if (legalities.isNotEmpty) 'legalities': legalities,
+      };
+
   factory LorcanaCard.fromJson(Map<String, dynamic> json) {
     final set = (json['set'] as Map?)?.cast<String, dynamic>() ?? const {};
     final digital =
