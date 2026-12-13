@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/coach.dart';
@@ -27,6 +28,19 @@ class CoachService extends ChangeNotifier {
   String? metaError;
   bool loading = false;
 
+  /// Le méta affiché est la dernière copie gardée sur l'appareil.
+  bool metaOffline = false;
+  static const _offlineMetaKey = 'offline_meta_v1';
+
+  Future<CoachMeta?> _offlineMeta() async {
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(_offlineMetaKey);
+      return raw == null ? null : CoachMeta.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
   static String get metaUrl => '${PriceService.baseUrl}/coach/meta.json';
 
   Future<void> loadMeta({bool force = false}) async {
@@ -40,10 +54,23 @@ class CoachService extends ChangeNotifier {
             ? "le méta n'a pas encore été calculé."
             : 'erreur HTTP ${res.statusCode}.');
       }
-      meta = CoachMeta.fromJson(jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>);
+      final body = utf8.decode(res.bodyBytes);
+      meta = CoachMeta.fromJson(jsonDecode(body) as Map<String, dynamic>);
       metaError = null;
+      metaOffline = false;
+      try {
+        await (await SharedPreferences.getInstance()).setString(_offlineMetaKey, body);
+      } catch (_) {}
     } catch (e) {
-      metaError = 'Méta indisponible : $e';
+      // Hors ligne : on reprend le dernier méta téléchargé.
+      final cached = await _offlineMeta();
+      if (cached != null) {
+        meta = cached;
+        metaOffline = true;
+        metaError = null;
+      } else {
+        metaError = 'Méta indisponible : $e';
+      }
     }
     loading = false;
     notifyListeners();

@@ -15,6 +15,24 @@ Une seule base de code Flutter pour **iOS, Android, web, macOS, Windows et Linux
 | `supabase/functions/coach/` | Fonction Supabase qui interroge Claude pour le coach IA |
 | `.github/workflows/` | CI (analyse, tests, build web) et mise à jour quotidienne des prix |
 
+## Coach hors ligne
+
+Onglet **Decks > Coach** (et bouton « Apprendre » de l'accueil) : tout est calculé
+sur l'appareil, sans connexion ni IA distante.
+
+- **Règles** : 9 leçons avec quiz (`app/lib/data/rules_lessons.dart`).
+- **Construire** : règles de construction, méthode, repères chiffrés, profils d'encre.
+- **Mon deck** : note, forces, faiblesses, objectifs, cartes à chercher au mulligan,
+  probabilités et tirage de mains de départ (`app/lib/models/deck_doctor.dart`).
+- **Matchups** : forces, faiblesses, plan de jeu, menaces adverses et mulligan contre
+  un archétype du méta ou un duo d'encres (`app/lib/models/matchup_coach.dart`).
+  Les taux de tournoi ne sont affichés qu'à partir de 20 matchs, avec un intervalle
+  de confiance à 95 % ; un matchup n'est dit favorable ou difficile que si l'intervalle
+  exclut 50 %. Chaque bloc indique sur quoi il repose.
+
+Les cartes et le dernier méta téléchargés sont gardés sur l'appareil pour marcher
+hors ligne ensuite.
+
 ## Sources de données
 
 - **Cartes** : API publique [Lorcast](https://lorcast.com) (sans clé). Les cartes sont mises en cache en mémoire.

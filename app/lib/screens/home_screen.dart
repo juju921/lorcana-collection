@@ -11,6 +11,7 @@ import '../widgets/set_grid.dart';
 import 'card_detail_screen.dart';
 import 'coach_screen.dart';
 import 'lore_counter_screen.dart';
+import 'offline_coach_screen.dart';
 import 'scan_screen.dart';
 
 /// Onglets vers lesquels l'accueil peut renvoyer.
@@ -231,8 +232,15 @@ class _HeroActions extends StatelessWidget {
       label: const Text('Coach IA'),
       style: OutlinedButton.styleFrom(padding: pad),
     );
+    final learn = OutlinedButton.icon(
+      onPressed: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const OfflineCoachScreen())),
+      icon: const Icon(Icons.school_outlined, color: AppTheme.gold),
+      label: const Text('Apprendre'),
+      style: OutlinedButton.styleFrom(padding: pad),
+    );
     if (wide) {
-      return Wrap(spacing: 12, runSpacing: 12, children: [catalog, scan, deck, coach]);
+      return Wrap(spacing: 12, runSpacing: 12, children: [catalog, scan, deck, coach, learn]);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -247,7 +255,13 @@ class _HeroActions extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        coach,
+        Row(
+          children: [
+            Expanded(child: coach),
+            const SizedBox(width: 10),
+            Expanded(child: learn),
+          ],
+        ),
       ],
     );
   }

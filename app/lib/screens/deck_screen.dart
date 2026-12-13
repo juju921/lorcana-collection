@@ -12,6 +12,7 @@ import 'card_detail_screen.dart';
 import 'coach_screen.dart';
 import 'deck_builder_screen.dart';
 import 'decks_screen.dart';
+import 'offline_coach_screen.dart';
 
 class DeckScreen extends StatefulWidget {
   const DeckScreen({super.key, required this.deckId});
@@ -146,6 +147,13 @@ class _DeckScreenState extends State<DeckScreen> {
               appBar: AppBar(
                 title: Text(deck.name),
                 actions: [
+                  IconButton(
+                    tooltip: 'Coach : analyse du deck, matchups et mulligan (hors ligne)',
+                    icon: const Icon(Icons.school_outlined),
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => OfflineCoachScreen(deckId: deck.id, tab: OfflineCoachTab.deck),
+                    )),
+                  ),
                   IconButton(
                     tooltip: 'Coach IA : matchups et mulligan',
                     icon: const Icon(Icons.psychology_alt),
