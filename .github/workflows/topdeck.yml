@@ -1,0 +1,46 @@
+name: Collecte TopDeck.gg (Meta Engine)
+
+on:
+  schedule:
+    - cron: "15 6 * * *" # chaque jour à 7 h 15 (heure de Paris en hiver)
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Fenêtre en jours"
+        default: "30"
+      format:
+        description: "Format TopDeck"
+        default: "Core Constructed"
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - name: Collecter les tournois via l'API TopDeck
+        id: collect
+        working-directory: coach
+        env:
+          TOPDECK_API_KEY: ${{ secrets.TOPDECK_API_KEY }}
+          TOPDECK_PLAYER_SALT: ${{ secrets.TOPDECK_PLAYER_SALT }}
+          TOPDECK_DAYS: ${{ inputs.days || '30' }}
+          TOPDECK_FORMAT: ${{ inputs.format || 'Core Constructed' }}
+        run: |
+          if [ -z "$TOPDECK_API_KEY" ] || [ -z "$TOPDECK_PLAYER_SALT" ]; then
+            echo "::warning::Secrets TOPDECK_API_KEY / TOPDECK_PLAYER_SALT absents : collecte non lancée."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          dart pub get
+          dart run bin/collect_topdeck.dart ../out
+      - name: Garder le lot d'import (90 jours)
+        if: steps.collect.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: topdeck-import-${{ github.run_id }}
+          path: out/meta-engine/sources/topdeck/
+          retention-days: 90

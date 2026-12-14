@@ -41,6 +41,12 @@ hors ligne ensuite.
   L'API temps réel de Cardmarket n'accepte plus de nouvelles demandes, et le scraping est interdit :
   chaque fiche carte a donc un bouton « Voir les offres en direct » qui ouvre Cardmarket.
 - Cardmarket et Lorcast n'ont pas d'identifiant commun : `prices/lib/matcher.dart` associe les cartes par nom puis par set.
+- **Tournois (Meta Engine)** : [API officielle de TopDeck.gg](https://topdeck.gg/docs/tournaments-v2),
+  avec une clé gratuite (secret `TOPDECK_API_KEY`). Le scraping du site est interdit par leurs
+  [conditions développeur](https://topdeck.gg/developer-terms) ; on passe donc uniquement par l'API, sous ses limites de débit.
+  Les noms de joueurs ne sont pas récupérés et les identifiants sont remplacés par un pseudonyme salé (secret `TOPDECK_PLAYER_SALT`).
+  Toute page qui affiche ces données doit porter la mention « Données de tournois : TopDeck.gg » avec un lien vers https://topdeck.gg.
+  Collecte : `coach/bin/collect_topdeck.dart`, lancée chaque jour par `.github/workflows/topdeck.yml`.
 
 ## Version web
 
