@@ -483,3 +483,30 @@ function encre_bloc_chapitres() {
 	<?php
 	return ob_get_clean();
 }
+
+/* ---------- Cartes citées dans un article ---------- */
+
+/** [encre-montrer cartes="13-106, 6-93" legende="…"] : chapitre, tiret, numéro de la carte. */
+add_shortcode( 'encre-montrer', function ( $attributs ) {
+	global $wpdb;
+	$a    = shortcode_atts( array( 'cartes' => '', 'legende' => '' ), $attributs );
+	$html = '';
+	foreach ( array_slice( preg_split( '/[\s,]+/', $a['cartes'], -1, PREG_SPLIT_NO_EMPTY ), 0, 12 ) as $ref ) {
+		$bouts = explode( '-', $ref, 2 );
+		$brut  = 2 === count( $bouts ) ? $wpdb->get_var( $wpdb->prepare( 'SELECT donnees FROM ' . encre_cartes_table() . ' WHERE set_code = %s AND numero = %s', $bouts[0], $bouts[1] ) ) : null;
+		if ( ! $brut ) {
+			continue;
+		}
+		$c     = json_decode( $brut, true );
+		$html .= '<li><a class="encre-vignette" href="' . esc_url( encre_carte_url( $c['slug'] ) ) . '" style="' . esc_attr( encre_fond_carte( $c['encres'] ) ) . '"><span class="encre-face" aria-hidden="true"><span class="encre-cout">' . esc_html( (string) $c['cout'] ) . '</span>';
+		if ( encre_images_actives() && $c['image']['normal'] ) {
+			$html .= '<img src="' . esc_url( $c['image']['normal'] ) . '" alt="" loading="lazy" onerror="this.remove()">';
+		}
+		$html .= '</span><span class="encre-nom">' . esc_html( $c['nom'] ) . ( $c['version'] ? ' <i>' . esc_html( $c['version'] ) . '</i>' : '' ) . '</span></a></li>';
+	}
+	if ( ! $html ) {
+		return '';
+	}
+	wp_enqueue_style( 'encre' );
+	return '<figure class="encre-citees"><ul>' . $html . '</ul>' . ( $a['legende'] ? '<figcaption>' . esc_html( $a['legende'] ) . '</figcaption>' : '' ) . '</figure>';
+} );

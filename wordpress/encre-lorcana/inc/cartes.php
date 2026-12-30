@@ -266,6 +266,17 @@ function encre_ecarter_textes_douteux( $cartes ) {
 	return $cartes;
 }
 
+/**
+ * Interdictions officielles que la source des cartes n'indique pas encore.
+ * Mon livre d'aventure : Core, 3 novembre 2026. Flaversham : Infinity, 26 mars 2026.
+ */
+function encre_interdictions() {
+	return array(
+		'My Adventure Book'           => 'core',
+		'Hiram Flaversham - Toymaker' => 'infinity',
+	);
+}
+
 /** Ne garde que les champs utiles d'une carte. */
 function encre_carte_normaliser( $c, $prix ) {
 	$texte = function ( $v ) {
@@ -293,12 +304,17 @@ function encre_carte_normaliser( $c, $prix ) {
 	$nombre = function ( $cle ) use ( $c ) {
 		return isset( $c[ $cle ] ) && is_numeric( $c[ $cle ] ) ? (int) $c[ $cle ] : null;
 	};
+	$interdits = encre_interdictions();
+	$nom_en    = trim( $texte( $c['name'] ) . ( ! empty( $c['version'] ) ? ' - ' . $texte( $c['version'] ) : '' ) );
+	if ( isset( $interdits[ $nom_en ] ) ) {
+		$c['legalities'] = array( $interdits[ $nom_en ] => 'banned' ) + ( isset( $c['legalities'] ) ? (array) $c['legalities'] : array() );
+	}
 	return array(
 		'slug'     => substr( sanitize_title( $set . '-' . $numero . '-' . $nom . ' ' . $version ), 0, 170 ),
 		'id'       => $id,
 		'nom'      => $nom,
 		'version'  => $version,
-		'nom_en'   => trim( $texte( $c['name'] ) . ( ! empty( $c['version'] ) ? ' - ' . $texte( $c['version'] ) : '' ) ),
+		'nom_en'   => $nom_en,
 		'traduite' => ! empty( $c['name_fr'] ),
 		'texte'    => $texte( ! empty( $c['text_fr'] ) ? $c['text_fr'] : ( isset( $c['text'] ) ? $c['text'] : '' ) ),
 		'encres'   => array_values( array_intersect( array_map( $texte, ! empty( $c['inks'] ) ? (array) $c['inks'] : ( ! empty( $c['ink'] ) ? array( $c['ink'] ) : array() ) ), array_keys( encre_encres() ) ) ),

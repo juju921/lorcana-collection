@@ -91,7 +91,7 @@ encre_action_admin( 'images', function () {
 
 encre_action_admin( 'installer', function () {
 	$r = encre_installer();
-	return array( 'success', 'C’est prêt : ' . $r['tournois'] . ' tournois et ' . $r['articles'] . ' articles ajoutés, ' . $r['images'] . ' illustrations mises en place, ' . number_format( $r['cartes'], 0, ',', ' ' ) . ' cartes au catalogue.' );
+	return array( 'success', 'C’est prêt : ' . $r['tournois'] . ' tournois et ' . $r['articles'] . ' articles ajoutés, ' . $r['images'] . ' illustrations mises en place, ' . $r['completes'] . ' articles complétés avec des cartes, ' . number_format( $r['cartes'], 0, ',', ' ' ) . ' cartes au catalogue.' );
 } );
 
 /** Contenu déjà créé par l'installation, même mis à la corbeille. */
@@ -126,6 +126,17 @@ function encre_paragraphes( $lignes ) {
 	return $html;
 }
 
+/** Texte d'un article de départ ; les cartes citées viennent après le paragraphe « apres ». */
+function encre_contenu_article( $a ) {
+	if ( empty( $a['cartes'] ) ) {
+		return encre_paragraphes( $a['texte'] );
+	}
+	$code = '[encre-montrer cartes="' . implode( ', ', $a['cartes'] ) . '" legende="' . $a['legende'] . '"]';
+	return encre_paragraphes( array_slice( $a['texte'], 0, $a['apres'] ) )
+		. "<!-- wp:shortcode -->\n" . $code . "\n<!-- /wp:shortcode -->\n\n"
+		. encre_paragraphes( array_slice( $a['texte'], $a['apres'] ) );
+}
+
 /**
  * Met en avant l'illustration fournie pour un article de départ. Une seule fois :
  * une image choisie ou retirée ensuite dans l'admin n'est jamais remplacée.
@@ -155,7 +166,7 @@ function encre_installer() {
 	if ( function_exists( 'set_time_limit' ) ) {
 		@set_time_limit( 300 );
 	}
-	$fait = array( 'tournois' => 0, 'articles' => 0, 'images' => 0, 'cartes' => 0 );
+	$fait = array( 'tournois' => 0, 'articles' => 0, 'images' => 0, 'completes' => 0, 'cartes' => 0 );
 
 	// Pages. Une page du même nom déjà présente est réutilisée.
 	$pages = get_option( 'encre_pages', array() );
@@ -217,6 +228,11 @@ function encre_installer() {
 	foreach ( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/articles.json' ), true ) as $a ) {
 		$deja = encre_deja_la( 'article-' . $a['cle'] );
 		if ( $deja ) {
+			// Les cartes citées arrivent dans un article déjà installé seulement si son texte est resté intact.
+			if ( ! empty( $a['cartes'] ) && trim( get_post( $deja )->post_content ) === trim( encre_paragraphes( $a['texte'] ) ) ) {
+				wp_update_post( wp_slash( array( 'ID' => $deja, 'post_content' => encre_contenu_article( $a ) ) ) );
+				$fait['completes']++;
+			}
 			$fait['images'] += 'trash' !== get_post_status( $deja ) && encre_illustrer( $deja, $a['cle'], $a['image'] ) ? 1 : 0;
 			continue;
 		}
@@ -228,7 +244,7 @@ function encre_installer() {
 			'post_title'    => $a['titre'],
 			'post_name'     => $a['cle'],
 			'post_excerpt'  => $a['chapo'],
-			'post_content'  => encre_paragraphes( $a['texte'] ),
+			'post_content'  => encre_contenu_article( $a ),
 			'post_date'     => $date,
 			'post_category' => is_wp_error( $rubrique ) ? array() : array( (int) $rubrique['term_id'] ),
 		) );

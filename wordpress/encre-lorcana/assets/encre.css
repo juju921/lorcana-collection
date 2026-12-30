@@ -225,3 +225,15 @@
 .encre-vedettes .encre-grille { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 @media (max-width: 900px) { .encre-vedettes .encre-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .encre-vedettes .encre-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Cartes citées dans un article ; les couleurs suivent le fond de la page */
+.encre-citees { margin: 2rem 0; }
+.encre-citees * { box-sizing: border-box; }
+.encre-citees ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 180px)); gap: 1.25rem; }
+.encre-citees li { margin: 0; }
+.encre-citees .encre-nom { display: block; padding-top: .5rem; font-weight: 700; line-height: 1.25; }
+.encre-citees .encre-nom i { display: block; font-weight: 400; }
+.encre-citees a.encre-vignette { color: inherit; }
+.encre-citees a:hover .encre-nom { text-decoration: underline; text-underline-offset: 3px; }
+.encre-citees figcaption { margin-top: .9rem; font-size: .95rem; opacity: .85; }
+@media (max-width: 480px) { .encre-citees ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

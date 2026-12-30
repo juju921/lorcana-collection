@@ -26,4 +26,6 @@ Le bouton peut être relancé : il ajoute ce qui manque sans toucher aux contenu
 - **Illustrations** : dessins originaux, sans image Disney. `outils/illustrations.py` écrit les SVG, `outils/illustrations.js` les convertit en WebP. « Installer le site » les met en avant sur les six articles de départ. Un article sans image reçoit `encre-et-or/assets/defaut.webp`.
 - **Logo** : `outils/logos.py` dessine les trois propositions ; `encre-et-or/assets/logo.svg` est le signe affiché dans l'en-tête et l'onglet.
 
+**Montrer des cartes dans un article** : bloc « Code court » avec `[encre-montrer cartes="13-106, 6-93" legende="…"]`, chapitre puis numéro de la carte. Les interdictions absentes de la source sont dans `encre_interdictions()`.
+
 Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cartes]`, `[encre-accueil-tournois]`, `[encre-cartes-vedettes]`, `[encre-chapitres]`.
