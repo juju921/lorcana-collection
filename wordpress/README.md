@@ -1,0 +1,26 @@
+# Site WordPress
+
+Deux morceaux à installer ensemble :
+
+- `encre-lorcana/` : l'extension. Tournois (carte du monde, liste, fiches), catalogue des cartes avec prix, installation du contenu de départ.
+- `encre-et-or/` : le thème, nuit et or.
+
+Il faut WordPress 6.6 ou plus et PHP 7.4 ou plus.
+
+## Installer
+
+1. `outils/paquets.sh` fabrique `paquets/encre-et-or.zip` et `paquets/encre-lorcana.zip`.
+2. **Apparence > Thèmes > Ajouter > Téléverser un thème** : `encre-et-or.zip`, puis activer.
+3. **Extensions > Ajouter > Téléverser une extension** : `encre-lorcana.zip`, puis activer.
+4. Dans le menu **Encre Lorcana**, cliquer sur **Installer le site**.
+
+Le bouton peut être relancé : il ajoute ce qui manque sans toucher aux contenus modifiés.
+
+## Données
+
+- **Cartes et prix** : une fois par jour, l'extension lit `cards.json` et `latest.json`, les fichiers publics préparés par `prices/`. Une copie est fournie dans `encre-lorcana/data/` pour la première installation si le réseau ne répond pas.
+- **Textes français** : `prices/lib/french.dart` les associe aux cartes par numéro, et certaines séries de numéros sont décalées. L'extension compare les textes français et anglais et garde l'anglais quand ils ne correspondent pas (`encre_ecarter_textes_douteux()`).
+- **Tournois** : `outils/tournois.py` fabrique `data/tournois.json`. Sources : [Lorcana Player](https://lorcanaplayer.com/disney-lorcana-challenge-26-27-tracker/) et le [site officiel](https://www.disneylorcana.com/en-US/play/lorcana-challenge). Ensuite, les tournois se gèrent dans l'admin.
+- **Fond de carte** : Natural Earth (domaine public), préparé par `outils/monde.js`. Aucun service de carte n'est appelé sur le site public.
+
+Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cartes]`, `[encre-accueil-tournois]`, `[encre-chapitres]`.

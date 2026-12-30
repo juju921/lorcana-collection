@@ -1,0 +1,45 @@
+/*
+Theme Name: Encre et Or
+Description: Thème nuit et or pour un site de fan sur Lorcana : nouveautés, tournois et cartes. Fonctionne avec l'extension Encre Lorcana. Non officiel.
+Version: 1.0.0
+Requires at least: 6.6
+Tested up to: 7.2
+Requires PHP: 7.4
+License: GPL-2.0-or-later
+Text Domain: encre-et-or
+*/
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { overflow-x: clip; }
+.wp-site-blocks > * { margin-block: 0; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--wp--preset--color--parchemin); outline-offset: 3px; }
+
+/* En-tête : filet des six encres */
+.eo-tete { border-top: 6px solid; border-image: linear-gradient(90deg, #f4b223 0 16.66%, #a65db5 0 33.33%, #36ac5a 0 50%, #e23b55 0 66.66%, #2a9bdc 0 83.33%, #9aa4b1 0) 1; }
+.eo-tete .wp-block-site-title a { text-decoration: none; }
+.eo-tete nav a { display: inline-block; padding: .6rem 0; color: inherit; text-decoration: none; font-weight: 700; }
+.eo-tete nav a:hover, .eo-tete nav a[aria-current] { color: var(--wp--preset--color--or); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.eo-tete nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin: 0; padding: 0; }
+
+/* Nouveautés */
+.eo-articles .wp-block-post > * { margin-block: 0 .45rem; }
+.eo-articles .taxonomy-category a { text-decoration: none; font-weight: 700; }
+.eo-articles .wp-block-post-title a { text-decoration: none; color: inherit; }
+.eo-articles .wp-block-post-title a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.eo-articles .wp-block-post-excerpt { margin-top: .5rem; }
+.eo-articles .wp-block-post-excerpt__excerpt { margin: 0; }
+.eo-une .wp-block-post-template { gap: 0 3rem; }
+.eo-une li.wp-block-post { border-top: 1px solid #1c204640; padding: 1.1rem 0; }
+@media (min-width: 860px) {
+  .eo-une .wp-block-post-template { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: auto auto 1fr; }
+  .eo-une li.wp-block-post:first-child { grid-row: 1 / span 3; border-top: 0; padding-top: .3rem; }
+  .eo-une li.wp-block-post:first-child .wp-block-post-title { font-size: 2.5rem; line-height: 1.12; }
+  .eo-une li.wp-block-post:first-child .wp-block-post-excerpt { font-size: 1.25rem; }
+  .eo-une li.wp-block-post:nth-child(2) { border-top: 0; padding-top: .3rem; }
+}
+.eo-liste li.wp-block-post { border-top: 1px solid var(--wp--preset--color--voile); padding: 1.6rem 0; }
+
+/* Page de lecture : parchemin */
+.eo-page a { color: #7a4b00; }
+.eo-page .wp-block-list { padding-left: 1.3em; }
+.eo-page li { margin: .35em 0; }

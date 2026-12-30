@@ -1,0 +1,445 @@
+<?php
+/** Blocs et codes courts affichés sur le site. */
+
+defined( 'ABSPATH' ) || exit;
+
+function encre_blocs() {
+	return array(
+		'tournois'        => array( 'Tournois : carte et liste', 'encre_bloc_tournois' ),
+		'fiche-tournoi'   => array( 'Infos du tournoi affiché', 'encre_bloc_fiche_tournoi' ),
+		'cartes'          => array( 'Catalogue des cartes', 'encre_bloc_cartes' ),
+		'accueil-tournois' => array( 'Accueil : carte et prochains tournois', 'encre_bloc_accueil' ),
+		'chapitres'       => array( 'Recherche de cartes et chapitres', 'encre_bloc_chapitres' ),
+	);
+}
+
+add_action( 'init', function () {
+	wp_register_style( 'encre-leaflet', ENCRE_URL . 'assets/leaflet/leaflet.css', array(), '1.9.4' );
+	wp_register_style( 'encre-grappes', ENCRE_URL . 'assets/leaflet/MarkerCluster.css', array( 'encre-leaflet' ), '1.5.3' );
+	wp_register_style( 'encre', ENCRE_URL . 'assets/encre.css', array(), ENCRE_VERSION );
+	wp_register_script( 'encre-leaflet', ENCRE_URL . 'assets/leaflet/leaflet.js', array(), '1.9.4', true );
+	wp_register_script( 'encre-grappes', ENCRE_URL . 'assets/leaflet/leaflet.markercluster.js', array( 'encre-leaflet' ), '1.5.3', true );
+	wp_register_script( 'encre-tournois', ENCRE_URL . 'assets/tournois.js', array( 'encre-grappes' ), ENCRE_VERSION, true );
+	wp_register_script( 'encre-cartes', ENCRE_URL . 'assets/cartes.js', array(), ENCRE_VERSION, true );
+	wp_register_script( 'encre-editeur', ENCRE_URL . 'assets/editeur.js', array( 'wp-blocks', 'wp-element', 'wp-server-side-render', 'wp-block-editor' ), ENCRE_VERSION, true );
+	wp_add_inline_script( 'encre-editeur', 'window.encreBlocs=' . wp_json_encode( array_map( function ( $b ) {
+		return $b[0];
+	}, encre_blocs() ) ) . ';', 'before' );
+
+	foreach ( encre_blocs() as $nom => $bloc ) {
+		register_block_type( 'encre/' . $nom, array(
+			'api_version'     => 3,
+			'title'           => $bloc[0],
+			'category'        => 'widgets',
+			'editor_script'   => 'encre-editeur',
+			'style'           => 'encre',
+			'supports'        => array( 'align' => array( 'wide', 'full' ), 'html' => false ),
+			'render_callback' => function ( $attributs ) use ( $bloc ) {
+				$html = call_user_func( $bloc[1] );
+				$classe = isset( $attributs['align'] ) ? ' class="align' . esc_attr( $attributs['align'] ) . '"' : '';
+				return $html ? '<div' . $classe . '>' . $html . '</div>' : '';
+			},
+		) );
+		add_shortcode( 'encre-' . $nom, function () use ( $bloc ) {
+			wp_enqueue_style( 'encre' );
+			return call_user_func( $bloc[1] );
+		} );
+	}
+} );
+
+function encre_hexagone( $couleur, $classe = '' ) {
+	return '<svg class="encre-hex ' . esc_attr( $classe ) . '" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1 19 6v10l-9 5-9-5V6z" fill="' . esc_attr( $couleur ) . '"/></svg>';
+}
+
+/* ---------- Tournois ---------- */
+
+/** « Eurexpo Lyon, France » : la ville n'est pas répétée si le lieu la contient. */
+function encre_lieu( $t ) {
+	$ville = '' !== $t['ville'] && false !== mb_stripos( $t['lieu'], $t['ville'] ) ? '' : $t['ville'];
+	return implode( ', ', array_unique( array_filter( array( $t['lieu'], $ville, $t['pays'] ) ) ) );
+}
+
+function encre_carte_du_monde( $tournois, $classe ) {
+	wp_enqueue_style( 'encre-grappes' );
+	wp_enqueue_script( 'encre-tournois' );
+	$types  = encre_types_tournoi();
+	$points = array();
+	foreach ( $tournois as $t ) {
+		if ( '' === $t['lat'] || '' === $t['lng'] ) {
+			continue;
+		}
+		$points[] = array(
+			'id'    => $t['id'],
+			'titre' => html_entity_decode( $t['titre'], ENT_QUOTES, 'UTF-8' ),
+			'url'   => $t['url'],
+			'type'  => $t['type'],
+			'genre' => $types[ $t['type'] ]['un'],
+			'fin'   => $t['fin'],
+			'dates' => encre_dates( $t['debut'], $t['fin'] ),
+			'ou'    => encre_lieu( $t ),
+			'bilan' => $t['vainqueur'] ? 'Vainqueur : ' . $t['vainqueur'] : '',
+			'lat'   => (float) $t['lat'],
+			'lng'   => (float) $t['lng'],
+		);
+	}
+	return '<div class="encre-carte ' . esc_attr( $classe ) . '" role="region" aria-label="Carte des tournois" data-monde="' . esc_url( ENCRE_URL . 'data/monde.json' ) . '">'
+		. '<script type="application/json">' . wp_json_encode( $points, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ) . '</script></div>';
+}
+
+function encre_bloc_tournois() {
+	$tournois = encre_tournois();
+	if ( ! $tournois ) {
+		return '<p class="encre-vide">Aucun tournoi pour l’instant. Les premiers arrivent bientôt.</p>';
+	}
+	$types     = encre_types_tournoi();
+	$presents  = array_unique( wp_list_pluck( $tournois, 'type' ) );
+	$pays      = array_unique( array_filter( wp_list_pluck( $tournois, 'pays' ) ) );
+	usort( $pays, function ( $a, $b ) {
+		return strcmp( remove_accents( $a ), remove_accents( $b ) );
+	} );
+
+	ob_start();
+	?>
+	<div class="encre-tournois">
+		<form class="encre-filtres" aria-label="Filtrer les tournois">
+			<fieldset class="encre-onglets">
+				<legend class="encre-sr">Période</legend>
+				<label><input type="radio" name="quand" value="venir" checked><span>À venir</span></label>
+				<label><input type="radio" name="quand" value="passe"><span>Résultats</span></label>
+				<label><input type="radio" name="quand" value="tout"><span>Tous</span></label>
+			</fieldset>
+			<fieldset class="encre-puces">
+				<legend class="encre-sr">Type de tournoi</legend>
+				<?php foreach ( $types as $cle => $noms ) : ?>
+					<?php if ( in_array( $cle, $presents, true ) ) : ?>
+						<label class="encre-t-<?php echo esc_attr( $cle ); ?>"><input type="checkbox" name="type" value="<?php echo esc_attr( $cle ); ?>" checked><span><?php echo encre_hexagone( 'currentColor' ) . esc_html( $noms['plusieurs'] ); ?></span></label>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</fieldset>
+			<label class="encre-selecteur"><span class="encre-sr">Pays</span>
+				<select name="pays" id="encre-pays"><option value="">Tous les pays</option>
+				<?php foreach ( $pays as $p ) : ?>
+					<option><?php echo esc_html( $p ); ?></option>
+				<?php endforeach; ?>
+				</select>
+			</label>
+			<label class="encre-recherche"><span class="encre-sr">Chercher un tournoi</span><input type="search" name="q" id="encre-q" placeholder="Ville, tournoi, vainqueur"></label>
+		</form>
+		<?php echo encre_carte_du_monde( $tournois, 'encre-carte--page' ); // Déjà échappé. ?>
+		<p class="encre-compte" role="status"></p>
+		<ol class="encre-liste">
+			<?php foreach ( $tournois as $t ) : ?>
+				<?php echo encre_ligne_tournoi( $t ); // Déjà échappé. ?>
+			<?php endforeach; ?>
+		</ol>
+		<p class="encre-vide" hidden>Aucun tournoi ne correspond à ces filtres. <button type="button" class="encre-lien">Tout afficher</button></p>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+function encre_ligne_tournoi( $t ) {
+	$types = encre_types_tournoi();
+	list( , $m, $j ) = explode( '-', $t['debut'] );
+	$cherche = strtolower( remove_accents( implode( ' ', array( html_entity_decode( $t['titre'], ENT_QUOTES, 'UTF-8' ), $t['ville'], $t['pays'], $t['lieu'], $t['vainqueur'] ) ) ) );
+	$ou      = encre_lieu( $t );
+	$faits   = array();
+	if ( $t['vainqueur'] ) {
+		$faits[] = array( 'Vainqueur', $t['vainqueur'] );
+	}
+	if ( $t['joueurs'] ) {
+		$faits[] = array( 'Joueurs', $t['joueurs'] );
+	} elseif ( ! $t['passe'] && $t['capacite'] ) {
+		$faits[] = array( 'Places', $t['capacite'] );
+	}
+	ob_start();
+	?>
+	<li class="encre-ligne encre-t-<?php echo esc_attr( $t['type'] ); ?>" data-id="<?php echo (int) $t['id']; ?>" data-type="<?php echo esc_attr( $t['type'] ); ?>" data-debut="<?php echo esc_attr( $t['debut'] ); ?>" data-fin="<?php echo esc_attr( $t['fin'] ); ?>" data-pays="<?php echo esc_attr( $t['pays'] ); ?>" data-q="<?php echo esc_attr( $cherche ); ?>">
+		<p class="encre-jour" aria-hidden="true"><b><?php echo (int) $j; ?></b><span><?php echo esc_html( encre_mois( $m, true ) . ' ' . substr( $t['debut'], 0, 4 ) ); ?></span></p>
+		<div class="encre-quoi">
+			<h3><a href="<?php echo esc_url( $t['url'] ); ?>"><?php echo esc_html( html_entity_decode( $t['titre'], ENT_QUOTES, 'UTF-8' ) ); ?></a></h3>
+			<p><?php echo encre_hexagone( 'currentColor' ); ?><?php echo esc_html( $types[ $t['type'] ]['un'] . ', ' . encre_dates( $t['debut'], $t['fin'] ) ); ?></p>
+			<p class="encre-ou"><?php echo esc_html( $ou ); ?></p>
+		</div>
+		<dl>
+			<?php foreach ( $faits as $f ) : ?>
+				<div><dt><?php echo esc_html( $f[0] ); ?></dt><dd><?php echo esc_html( $f[1] ); ?></dd></div>
+			<?php endforeach; ?>
+		</dl>
+		<?php if ( '' !== $t['lat'] && '' !== $t['lng'] ) : ?>
+			<button type="button" class="encre-voir" aria-label="<?php echo esc_attr( 'Voir sur la carte : ' . $t['ville'] ); ?>">Voir sur la carte</button>
+		<?php endif; ?>
+	</li>
+	<?php
+	return ob_get_clean();
+}
+
+function encre_bloc_fiche_tournoi() {
+	$post = get_post();
+	if ( ! $post || 'tournoi' !== $post->post_type ) {
+		return '';
+	}
+	$t     = encre_tournoi( $post );
+	$types = encre_types_tournoi();
+	$faits = array_filter( array(
+		'Dates'            => encre_dates( $t['debut'], $t['fin'] ),
+		'Lieu'             => encre_lieu( $t ),
+		'Format'           => $t['format'],
+		'Vainqueur'        => $t['vainqueur'],
+		'Deck vainqueur'   => $t['deck'],
+		'Joueurs'          => $t['joueurs'],
+		'Nombre de places' => $t['passe'] ? '' : $t['capacite'],
+	) );
+	ob_start();
+	?>
+	<div class="encre-fiche encre-t-<?php echo esc_attr( $t['type'] ); ?>">
+		<div class="encre-fiche-infos">
+			<p class="encre-genre"><?php echo encre_hexagone( 'currentColor' ) . esc_html( $types[ $t['type'] ]['un'] . ( $t['passe'] ? ' terminé' : '' ) ); ?></p>
+			<h1><?php echo esc_html( html_entity_decode( $t['titre'], ENT_QUOTES, 'UTF-8' ) ); ?></h1>
+			<dl>
+				<?php foreach ( $faits as $nom => $valeur ) : ?>
+					<div><dt><?php echo esc_html( $nom ); ?></dt><dd><?php echo esc_html( $valeur ); ?></dd></div>
+				<?php endforeach; ?>
+			</dl>
+			<p class="encre-actions">
+				<?php if ( $t['lien'] && ! $t['passe'] ) : ?>
+					<a class="encre-bouton" href="<?php echo esc_url( $t['lien'] ); ?>" rel="noopener">Inscription et billets</a>
+				<?php endif; ?>
+				<?php if ( '' !== $t['lat'] && '' !== $t['lng'] ) : ?>
+					<a class="encre-bouton encre-bouton--vide" href="<?php echo esc_url( 'https://www.openstreetmap.org/?mlat=' . $t['lat'] . '&mlon=' . $t['lng'] . '#map=13/' . $t['lat'] . '/' . $t['lng'] ); ?>" rel="noopener">Ouvrir le plan</a>
+				<?php endif; ?>
+			</p>
+			<?php if ( $t['source'] ) : ?>
+				<p class="encre-source">Source : <a href="<?php echo esc_url( $t['source'] ); ?>" rel="noopener"><?php echo esc_html( preg_replace( '/^www\./', '', (string) wp_parse_url( $t['source'], PHP_URL_HOST ) ) ); ?></a>. Vérifie toujours les dates auprès de l’organisateur avant de réserver.</p>
+			<?php endif; ?>
+		</div>
+		<?php echo '' !== $t['lat'] && '' !== $t['lng'] ? encre_carte_du_monde( array( $t ), 'encre-carte--fiche' ) : ''; // Déjà échappé. ?>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+function encre_bloc_accueil() {
+	$venir = array_values( array_filter( encre_tournois(), function ( $t ) {
+		return ! $t['passe'];
+	} ) );
+	// Grands rendez-vous d'abord : Challenges et championnats, plus le prochain en France.
+	$grands = array_values( array_filter( $venir, function ( $t ) {
+		return in_array( $t['type'], array( 'challenge', 'championnat' ), true );
+	} ) );
+	$choix  = array_slice( $grands ? $grands : $venir, 0, 3 );
+	$france = array_values( array_filter( $grands, function ( $t ) {
+		return 'France' === $t['pays'];
+	} ) );
+	if ( $france && ! in_array( $france[0], $choix, true ) ) {
+		$choix = array_merge( array_slice( $choix, 0, 2 ), array( $france[0] ) );
+	}
+	ob_start();
+	?>
+	<section class="encre-accueil">
+		<div class="encre-accueil-texte">
+			<h1>Les tournois, les cartes et l’actu Lorcana, en français</h1>
+			<?php if ( $choix ) : ?>
+				<h2>Prochains grands rendez-vous</h2>
+				<ul>
+					<?php foreach ( $choix as $t ) : ?>
+						<li class="encre-t-<?php echo esc_attr( $t['type'] ); ?>"><a href="<?php echo esc_url( $t['url'] ); ?>"><b><?php echo esc_html( $t['ville'] ); ?></b><span><?php echo esc_html( encre_dates( $t['debut'], $t['fin'] ) ); ?></span></a></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+			<p class="encre-actions"><a class="encre-bouton" href="<?php echo esc_url( encre_page_url( 'tournois' ) ); ?>">Voir tous les tournois</a></p>
+		</div>
+		<?php echo encre_carte_du_monde( $venir, 'encre-carte--accueil' ); // Déjà échappé. ?>
+	</section>
+	<?php
+	return ob_get_clean();
+}
+
+/* ---------- Cartes ---------- */
+
+function encre_images_actives() {
+	return (bool) get_option( 'encre_images', 1 );
+}
+
+/** Dégradé aux couleurs d'encre de la carte, sert de fond sans image. */
+function encre_fond_carte( $encres ) {
+	$c = encre_encres();
+	$a = isset( $encres[0] ) ? $c[ $encres[0] ][1] : '#6b7096';
+	$b = isset( $encres[1] ) ? $c[ $encres[1] ][1] : $a;
+	return '--a:' . $a . ';--b:' . $b;
+}
+
+/** Vignette ; assets/cartes.js produit la même en JavaScript. */
+function encre_vignette( $c ) {
+	$raretes = encre_raretes();
+	$prix    = null !== $c['prix'] ? $c['prix'] : $c['foil'];
+	$html    = '<li><a class="encre-vignette" href="' . esc_url( encre_carte_url( $c['slug'] ) ) . '" style="' . esc_attr( encre_fond_carte( $c['encres'] ) ) . '">';
+	$html   .= '<span class="encre-face"><span class="encre-cout">' . esc_html( (string) $c['cout'] ) . '</span><b>' . esc_html( $c['nom'] ) . '</b><i>' . esc_html( $c['version'] ) . '</i>';
+	if ( encre_images_actives() && $c['image']['small'] ) {
+		$html .= '<img src="' . esc_url( $c['image']['small'] ) . '" alt="" loading="lazy" onerror="this.remove()">';
+	}
+	$html .= '</span><span class="encre-sous"><span>' . esc_html( isset( $raretes[ $c['rarete'] ] ) ? $raretes[ $c['rarete'] ] : $c['rarete'] ) . '</span><b>' . esc_html( encre_prix( $prix ) ) . '</b></span></a></li>';
+	return $html;
+}
+
+function encre_bloc_cartes() {
+	$fiche = encre_carte_demandee();
+	if ( $fiche ) {
+		return encre_fiche_carte( $fiche );
+	}
+	$etat = encre_cartes_etat();
+	if ( ! $etat['nombre'] ) {
+		return '<p class="encre-vide">Le catalogue n’est pas encore chargé. Il se charge depuis le menu Encre Lorcana de l’administration.</p>';
+	}
+	wp_enqueue_script( 'encre-cartes' );
+	$par_page = 60;
+	$pages    = (int) ceil( $etat['nombre'] / $par_page );
+	$page     = isset( $_GET['feuille'] ) ? min( $pages, max( 1, absint( $_GET['feuille'] ) ) ) : 1;
+	$dossier  = wp_upload_dir();
+	$reglages = array(
+		'index'   => set_url_scheme( $dossier['baseurl'] ) . '/encre-lorcana/cartes.json?v=' . $etat['index'],
+		'fiche'   => encre_carte_url( '__carte__' ),
+		'images'  => encre_images_actives() ? 'https://cards.lorcast.io/card/digital/small/' : '',
+		'encres'  => encre_encres(),
+		'raretes' => encre_raretes(),
+		'lot'     => $par_page,
+	);
+	$options = function ( $liste ) {
+		foreach ( $liste as $cle => $nom ) {
+			echo '<option value="' . esc_attr( $cle ) . '">' . esc_html( $nom ) . '</option>';
+		}
+	};
+	ob_start();
+	?>
+	<h1 class="encre-titre">Toutes les cartes</h1>
+	<div class="encre-catalogue" data-reglages="<?php echo esc_attr( wp_json_encode( $reglages ) ); ?>">
+		<form class="encre-filtres encre-filtres--cartes" aria-label="Filtrer les cartes">
+			<label class="encre-recherche"><span class="encre-sr">Chercher une carte</span><input type="search" name="q" id="encre-carte-q" placeholder="Nom de carte, en français ou en anglais"></label>
+			<fieldset class="encre-puces">
+				<legend class="encre-sr">Couleur d’encre</legend>
+				<?php foreach ( encre_encres() as $cle => $e ) : ?>
+					<label style="--c:<?php echo esc_attr( $e[1] ); ?>"><input type="checkbox" name="encre" value="<?php echo esc_attr( $cle ); ?>"><span><?php echo encre_hexagone( 'currentColor' ) . esc_html( $e[0] ); ?></span></label>
+				<?php endforeach; ?>
+			</fieldset>
+			<label class="encre-selecteur"><span class="encre-sr">Chapitre</span><select name="set" id="encre-set"><option value="">Tous les chapitres</option><?php $options( wp_list_pluck( encre_cartes_sets(), 'nom' ) ); ?></select></label>
+			<label class="encre-selecteur"><span class="encre-sr">Type</span><select name="type" id="encre-type"><option value="">Tous les types</option><?php $options( encre_types_carte() ); ?></select></label>
+			<label class="encre-selecteur"><span class="encre-sr">Rareté</span><select name="rarete" id="encre-rarete"><option value="">Toutes les raretés</option><?php $options( encre_raretes() ); ?></select></label>
+			<label class="encre-selecteur"><span class="encre-sr">Coût</span><select name="cout" id="encre-cout"><option value="">Tous les coûts</option><?php $options( array_combine( array_map( 'strval', range( 0, 9 ) ), array_map( function ( $n ) { return 'Coût ' . $n . ( 9 === $n ? ' et plus' : '' ); }, range( 0, 9 ) ) ) ); ?></select></label>
+			<label class="encre-selecteur"><span class="encre-sr">Trier</span><select name="tri" id="encre-tri"><option value="">Plus récentes</option><option value="prix">Prix décroissant</option><option value="prix-croissant">Prix croissant</option><option value="nom">Nom</option></select></label>
+			<label class="encre-case"><input type="checkbox" name="core" id="encre-core"> Jouables en Core</label>
+		</form>
+		<p class="encre-compte" role="status"><?php echo esc_html( number_format( $etat['nombre'], 0, ',', ' ' ) ); ?> cartes</p>
+		<ul class="encre-grille"><?php echo implode( '', array_map( 'encre_vignette', encre_cartes_page( $page, $par_page ) ) ); // Déjà échappé. ?></ul>
+		<p class="encre-vide" hidden>Aucune carte ne correspond à ces filtres. <button type="button" class="encre-lien">Tout afficher</button></p>
+		<nav class="encre-suite" aria-label="Pages du catalogue">
+			<?php if ( $page > 1 ) : ?>
+				<a class="encre-bouton encre-bouton--vide" href="<?php echo esc_url( add_query_arg( 'feuille', $page - 1, encre_page_url( 'cartes' ) ) ); ?>">Page précédente</a>
+			<?php endif; ?>
+			<?php if ( $page < $pages ) : ?>
+				<a class="encre-bouton encre-bouton--vide" href="<?php echo esc_url( add_query_arg( 'feuille', $page + 1, encre_page_url( 'cartes' ) ) ); ?>">Page suivante</a>
+			<?php endif; ?>
+		</nav>
+		<?php echo encre_credit_cartes(); // Déjà échappé. ?>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+function encre_credit_cartes() {
+	$etat = encre_cartes_etat();
+	$date = $etat['date_prix'] ? ' du ' . encre_dates( $etat['date_prix'], $etat['date_prix'] ) : '';
+	return '<p class="encre-source">Prix tendance Cardmarket' . esc_html( $date ) . ', carte normale ou, à défaut, brillante. Données des cartes : <a href="https://lorcast.com" rel="noopener">Lorcast</a> et <a href="https://lorcanajson.org" rel="noopener">LorcanaJSON</a>.</p>';
+}
+
+function encre_fiche_carte( $c ) {
+	$types   = encre_types_carte();
+	$raretes = encre_raretes();
+	$encres  = encre_encres();
+	$etats   = array( 'legal' => 'Jouable', 'not_legal' => 'Non jouable', 'banned' => 'Bannie' );
+	$faits   = array(
+		'Type'     => isset( $types[ $c['type'] ] ) ? $types[ $c['type'] ] : $c['type'],
+		'Encre'    => implode( ' et ', array_map( function ( $e ) use ( $encres ) {
+			return $encres[ $e ][0];
+		}, $c['encres'] ) ),
+		'Coût'     => null === $c['cout'] ? '' : $c['cout'] . ( $c['encrable'] ? ', encrable' : ', non encrable' ),
+		'Force'    => 'Character' === $c['type'] ? $c['force'] : '',
+		'Volonté'  => $c['volonte'],
+		'Lore'     => in_array( $c['type'], array( 'Character', 'Location' ), true ) ? $c['lore'] : '',
+		'Rareté'   => isset( $raretes[ $c['rarete'] ] ) ? $raretes[ $c['rarete'] ] : $c['rarete'],
+		'Chapitre' => encre_nom_set( $c['set'], $c['set_nom'] ) . ', n° ' . $c['numero'],
+		'Core'     => isset( $etats[ $c['core'] ] ) ? $etats[ $c['core'] ] : '',
+		'Infinity' => isset( $etats[ $c['infinity'] ] ) ? $etats[ $c['infinity'] ] : '',
+	);
+	$prix = array_filter( array(
+		'Tendance'          => $c['prix'],
+		'Prix le plus bas'  => $c['prix_bas'],
+		'Moyenne 30 jours'  => $c['prix_30'],
+		'Tendance brillante' => $c['foil'],
+	), 'is_numeric' );
+	ob_start();
+	?>
+	<article class="encre-fiche-carte" style="<?php echo esc_attr( encre_fond_carte( $c['encres'] ) ); ?>">
+		<p class="encre-retour"><a href="<?php echo esc_url( encre_page_url( 'cartes' ) ); ?>">Toutes les cartes</a></p>
+		<div class="encre-face encre-face--grande"><span class="encre-cout"><?php echo esc_html( (string) $c['cout'] ); ?></span><b><?php echo esc_html( $c['nom'] ); ?></b><i><?php echo esc_html( $c['version'] ); ?></i>
+			<?php if ( encre_images_actives() && $c['image']['normal'] ) : ?>
+				<img src="<?php echo esc_url( $c['image']['normal'] ); ?>" alt="<?php echo esc_attr( 'Carte ' . $c['nom'] . ' ' . $c['version'] ); ?>" onerror="this.remove()">
+			<?php endif; ?>
+		</div>
+		<div class="encre-fiche-carte-infos">
+			<h1><?php echo esc_html( $c['nom'] ); ?><?php if ( $c['version'] ) : ?> <small><?php echo esc_html( $c['version'] ); ?></small><?php endif; ?></h1>
+			<?php if ( $c['traduite'] ) : ?>
+				<p class="encre-ou"><?php echo esc_html( $c['nom_en'] ); ?></p>
+			<?php endif; ?>
+			<?php if ( $c['texte'] ) : ?>
+				<div class="encre-effet"><?php echo wp_kses( wpautop( esc_html( $c['texte'] ) ), array( 'p' => array(), 'br' => array() ) ); ?></div>
+				<?php if ( ! $c['traduite'] ) : ?>
+					<p class="encre-source">Texte français pas encore disponible.</p>
+				<?php endif; ?>
+			<?php endif; ?>
+			<?php if ( $prix ) : ?>
+				<dl class="encre-prix">
+					<?php foreach ( $prix as $nom => $valeur ) : ?>
+						<div><dt><?php echo esc_html( $nom ); ?></dt><dd><?php echo esc_html( encre_prix( $valeur ) ); ?></dd></div>
+					<?php endforeach; ?>
+				</dl>
+			<?php endif; ?>
+			<?php if ( $c['cm'] ) : ?>
+				<p class="encre-actions"><a class="encre-bouton" href="<?php echo esc_url( 'https://www.cardmarket.com/fr/Lorcana/Products?idProduct=' . $c['cm'] ); ?>" rel="noopener">Voir les offres sur Cardmarket</a></p>
+			<?php endif; ?>
+			<dl class="encre-details">
+				<?php foreach ( $faits as $nom => $valeur ) : ?>
+					<?php if ( null !== $valeur && '' !== $valeur ) : ?>
+						<div><dt><?php echo esc_html( $nom ); ?></dt><dd><?php echo esc_html( (string) $valeur ); ?></dd></div>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</dl>
+			<?php echo encre_credit_cartes(); // Déjà échappé. ?>
+		</div>
+	</article>
+	<?php
+	return ob_get_clean();
+}
+
+function encre_bloc_chapitres() {
+	$sets = array_intersect_key( encre_cartes_sets(), encre_chapitres() );
+	if ( ! $sets ) {
+		return '';
+	}
+	$url = encre_page_url( 'cartes' );
+	ob_start();
+	?>
+	<div class="encre-chapitres">
+		<form action="<?php echo esc_url( $url ); ?>" method="get" class="encre-recherche-accueil">
+			<label for="encre-accueil-q">Chercher une carte</label>
+			<input type="search" id="encre-accueil-q" name="q" placeholder="Elsa, Stitch, Maléfique…">
+			<button class="encre-bouton">Chercher</button>
+		</form>
+		<ul>
+			<?php foreach ( $sets as $code => $s ) : ?>
+				<li><a href="<?php echo esc_url( add_query_arg( 'set', $code, $url ) ); ?>"><span class="encre-num"><?php echo esc_html( $code ); ?></span><b><?php echo esc_html( $s['nom'] ); ?></b><span><?php echo (int) $s['nombre']; ?> cartes</span></a></li>
+			<?php endforeach; ?>
+		</ul>
+	</div>
+	<?php
+	return ob_get_clean();
+}

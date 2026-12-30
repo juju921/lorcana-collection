@@ -1,0 +1,22 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+<!-- wp:group {"tagName":"main","className":"eo-articles eo-liste","layout":{"type":"constrained"},"style":{"spacing":{"padding":{"top":"3rem","bottom":"4rem","left":"20px","right":"20px"}}}} -->
+<main class="wp-block-group eo-articles eo-liste" style="padding-top:3rem;padding-right:20px;padding-bottom:4rem;padding-left:20px"><!-- wp:heading {"level":1} -->
+<h1 class="wp-block-heading">Nouveautés</h1>
+<!-- /wp:heading -->
+
+<!-- wp:query {"query":{"inherit":true}} -->
+<div class="wp-block-query"><!-- wp:post-template --><!-- wp:post-terms {"term":"category","fontSize":"petit"} /--><!-- wp:post-title {"isLink":true,"level":3} /--><!-- wp:post-excerpt {"excerptLength":60} /--><!-- wp:post-date {"fontSize":"petit"} /--><!-- /wp:post-template -->
+
+<!-- wp:query-pagination -->
+<!-- wp:query-pagination-previous {"label":"Plus récents"} /-->
+<!-- wp:query-pagination-next {"label":"Plus anciens"} /-->
+<!-- /wp:query-pagination -->
+
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p>Rien à afficher ici pour l’instant.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results --></div>
+<!-- /wp:query --></main>
+<!-- /wp:group -->
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

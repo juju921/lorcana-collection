@@ -1,0 +1,227 @@
+<?php
+/** Page d'administration : installation du site de départ, cartes, réglages. */
+
+defined( 'ABSPATH' ) || exit;
+
+add_action( 'admin_menu', function () {
+	add_menu_page( 'Encre Lorcana', 'Encre Lorcana', 'manage_options', 'encre-lorcana', 'encre_page_admin', 'dashicons-star-filled', 20 );
+} );
+
+add_action( 'admin_init', function () {
+	if ( get_transient( 'encre_bienvenue' ) && current_user_can( 'manage_options' ) && ! wp_doing_ajax() && ! isset( $_GET['activate-multi'] ) ) {
+		delete_transient( 'encre_bienvenue' );
+		wp_safe_redirect( admin_url( 'admin.php?page=encre-lorcana' ) );
+		exit;
+	}
+} );
+
+function encre_page_admin() {
+	$etat    = encre_cartes_etat();
+	$faite   = (bool) get_option( 'encre_pages' );
+	$message = get_transient( 'encre_message' );
+	delete_transient( 'encre_message' );
+	?>
+	<div class="wrap">
+		<h1>Encre Lorcana</h1>
+		<?php if ( $message ) : ?>
+			<div class="notice notice-<?php echo esc_attr( $message[0] ); ?>"><p><?php echo esc_html( $message[1] ); ?></p></div>
+		<?php endif; ?>
+
+		<h2><?php echo $faite ? 'Contenu de départ' : 'Installer le site'; ?></h2>
+		<p>Ce bouton crée les pages Accueil, Tournois, Cartes et Nouveautés, un brouillon de mentions légales, les tournois 2026 et 2027 et les premiers articles. Il règle aussi la page d’accueil et les adresses du site.</p>
+		<?php if ( $faite ) : ?>
+			<p>Déjà fait. Tu peux le relancer : il ajoute seulement ce qui manque et ne modifie pas ce que tu as changé.</p>
+		<?php endif; ?>
+		<?php encre_bouton_admin( 'installer', $faite ? 'Ajouter ce qui manque' : 'Installer le site', ! $faite ); ?>
+
+		<h2>Cartes et prix</h2>
+		<p>
+			<?php if ( $etat['nombre'] ) : ?>
+				<?php echo esc_html( number_format( $etat['nombre'], 0, ',', ' ' ) . ' cartes, dont ' . number_format( $etat['traduites'], 0, ',', ' ' ) . ' en français. Prix du ' . encre_dates( $etat['date_prix'], $etat['date_prix'] ) . '. Dernière vérification le ' . wp_date( 'd/m/Y à H:i', $etat['verifie_le'] ) . '.' ); ?>
+			<?php else : ?>
+				Les cartes ne sont pas encore chargées.
+			<?php endif; ?>
+			Le site les met à jour tout seul une fois par jour.
+		</p>
+		<?php if ( $etat['erreur'] ) : ?>
+			<div class="notice notice-warning inline"><p>La dernière mise à jour a échoué : <?php echo esc_html( $etat['erreur'] ); ?></p></div>
+		<?php endif; ?>
+		<?php encre_bouton_admin( 'cartes', 'Mettre à jour maintenant', false ); ?>
+
+		<h2>Images des cartes</h2>
+		<p>Les images appartiennent à Disney et Ravensburger. Si tu les coupes, le site affiche des vignettes aux couleurs des encres.</p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="encre_images">
+			<?php wp_nonce_field( 'encre_images' ); ?>
+			<p><label><input type="checkbox" name="images" value="1" <?php checked( encre_images_actives() ); ?>> Afficher les images des cartes</label></p>
+			<?php submit_button( 'Enregistrer', 'secondary', 'submit', false ); ?>
+		</form>
+	</div>
+	<?php
+}
+
+function encre_bouton_admin( $action, $texte, $principal ) {
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="encre_' . esc_attr( $action ) . '">';
+	wp_nonce_field( 'encre_' . $action );
+	submit_button( $texte, $principal ? 'primary' : 'secondary', 'submit', false );
+	echo '</form>';
+}
+
+function encre_action_admin( $action, $faire ) {
+	add_action( 'admin_post_encre_' . $action, function () use ( $action, $faire ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Accès refusé.', 403 );
+		}
+		check_admin_referer( 'encre_' . $action );
+		set_transient( 'encre_message', call_user_func( $faire ), 60 );
+		wp_safe_redirect( admin_url( 'admin.php?page=encre-lorcana' ) );
+		exit;
+	} );
+}
+
+encre_action_admin( 'cartes', function () {
+	$r = encre_cartes_mettre_a_jour();
+	return is_wp_error( $r ) ? array( 'error', 'Mise à jour impossible : ' . $r->get_error_message() ) : array( 'success', number_format( $r['nombre'], 0, ',', ' ' ) . ' cartes à jour.' );
+} );
+
+encre_action_admin( 'images', function () {
+	update_option( 'encre_images', isset( $_POST['images'] ) ? 1 : 0 );
+	return array( 'success', 'Réglage enregistré.' );
+} );
+
+encre_action_admin( 'installer', function () {
+	$r = encre_installer();
+	return array( 'success', 'C’est prêt : ' . $r['tournois'] . ' tournois et ' . $r['articles'] . ' articles ajoutés, ' . number_format( $r['cartes'], 0, ',', ' ' ) . ' cartes au catalogue.' );
+} );
+
+/** Contenu déjà créé par l'installation, même mis à la corbeille. */
+function encre_deja_la( $cle ) {
+	$ids = get_posts( array(
+		'post_type'   => array( 'tournoi', 'post', 'page' ),
+		'post_status' => array( 'publish', 'draft', 'pending', 'private', 'future', 'trash' ),
+		'meta_key'    => '_encre_cle',
+		'meta_value'  => $cle,
+		'numberposts' => 1,
+		'fields'      => 'ids',
+	) );
+	return $ids ? $ids[0] : 0;
+}
+
+function encre_creer( $cle, $donnees ) {
+	$id = wp_insert_post( wp_slash( $donnees + array( 'post_status' => 'publish', 'meta_input' => array( '_encre_cle' => $cle ), 'comment_status' => 'closed', 'ping_status' => 'closed' ) ), true );
+	return is_wp_error( $id ) ? 0 : $id;
+}
+
+function encre_paragraphes( $lignes ) {
+	$html = '';
+	foreach ( (array) $lignes as $l ) {
+		if ( is_array( $l ) ) {
+			$html .= "<!-- wp:list -->\n<ul class=\"wp-block-list\">" . implode( '', array_map( function ( $x ) {
+				return '<!-- wp:list-item --><li>' . esc_html( $x ) . '</li><!-- /wp:list-item -->';
+			}, $l ) ) . "</ul>\n<!-- /wp:list -->\n\n";
+		} elseif ( '' !== $l ) {
+			$html .= "<!-- wp:paragraph -->\n<p>" . wp_kses( $l, array( 'a' => array( 'href' => array() ) ) ) . "</p>\n<!-- /wp:paragraph -->\n\n";
+		}
+	}
+	return $html;
+}
+
+function encre_installer() {
+	if ( function_exists( 'set_time_limit' ) ) {
+		@set_time_limit( 300 );
+	}
+	$fait = array( 'tournois' => 0, 'articles' => 0, 'cartes' => 0 );
+
+	// Pages. Une page du même nom déjà présente est réutilisée.
+	$pages = get_option( 'encre_pages', array() );
+	$modeles = array(
+		'accueil'    => array( 'Accueil', '', 'publish' ),
+		'tournois'   => array( 'Tournois', '<!-- wp:encre/tournois {"align":"full"} /-->', 'publish' ),
+		'cartes'     => array( 'Cartes', '<!-- wp:encre/cartes {"align":"wide"} /-->', 'publish' ),
+		'nouveautes' => array( 'Nouveautés', '', 'publish' ),
+		'mentions-legales' => array( 'Mentions légales', encre_paragraphes( array(
+			'Brouillon à compléter avant la mise en ligne.',
+			'Éditeur du site : [nom ou pseudonyme, adresse e-mail de contact].',
+			'Hébergeur : [nom, adresse, téléphone].',
+			'Ce site est un site de fan, non officiel. Il n’est ni publié, ni approuvé, ni sponsorisé par Disney ou Ravensburger. Disney Lorcana, ses cartes et ses images appartiennent à leurs propriétaires. L’accès au site est gratuit.',
+			'Prix : Cardmarket, indicatifs. Données des cartes : Lorcast et LorcanaJSON. Fond de carte : Natural Earth.',
+		) ), 'draft' ),
+	);
+	foreach ( $modeles as $cle => $m ) {
+		if ( ! empty( $pages[ $cle ] ) && get_post( $pages[ $cle ] ) && 'trash' !== get_post_status( $pages[ $cle ] ) ) {
+			continue;
+		}
+		$existe = get_page_by_path( $cle );
+		if ( $existe ) {
+			$pages[ $cle ] = $existe->ID;
+			$bloc          = 'encre/' . $cle;
+			if ( $m[1] && in_array( $cle, array( 'tournois', 'cartes' ), true ) && ! has_block( $bloc, $existe ) ) {
+				wp_update_post( wp_slash( array( 'ID' => $existe->ID, 'post_content' => $existe->post_content . "\n\n" . $m[1] ) ) );
+			}
+			continue;
+		}
+		$pages[ $cle ] = encre_creer( 'page-' . $cle, array( 'post_type' => 'page', 'post_title' => $m[0], 'post_name' => $cle, 'post_content' => $m[1], 'post_status' => $m[2] ) );
+	}
+	update_option( 'encre_pages', $pages );
+
+	if ( 'page' !== get_option( 'show_on_front' ) && $pages['accueil'] && $pages['nouveautes'] ) {
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $pages['accueil'] );
+		update_option( 'page_for_posts', $pages['nouveautes'] );
+	}
+
+	// L'article et la page d'exemple de WordPress, seulement s'ils n'ont jamais été modifiés.
+	foreach ( array( 1, 2 ) as $id ) {
+		$p = get_post( $id );
+		if ( $p && $p->post_date === $p->post_modified && in_array( $p->post_name, array( 'hello-world', 'bonjour-tout-le-monde', 'sample-page', 'page-d-exemple' ), true ) ) {
+			wp_trash_post( $id );
+		}
+	}
+
+	foreach ( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/tournois.json' ), true ) as $t ) {
+		if ( encre_deja_la( 'tournoi-' . $t['cle'] ) ) {
+			continue;
+		}
+		$id = encre_creer( 'tournoi-' . $t['cle'], array( 'post_type' => 'tournoi', 'post_title' => $t['titre'], 'post_name' => $t['cle'], 'post_content' => encre_paragraphes( $t['texte'] ) ) );
+		if ( $id ) {
+			encre_enregistrer_tournoi( $id, $t );
+			$fait['tournois']++;
+		}
+	}
+
+	foreach ( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/articles.json' ), true ) as $a ) {
+		if ( encre_deja_la( 'article-' . $a['cle'] ) ) {
+			continue;
+		}
+		$rubrique = term_exists( $a['rubrique'], 'category' );
+		$rubrique = $rubrique ? $rubrique : wp_insert_term( $a['rubrique'], 'category' );
+		$date     = $a['date'] . ' 09:00:00';
+		$id       = encre_creer( 'article-' . $a['cle'], array(
+			'post_type'     => 'post',
+			'post_title'    => $a['titre'],
+			'post_name'     => $a['cle'],
+			'post_excerpt'  => $a['chapo'],
+			'post_content'  => encre_paragraphes( $a['texte'] ),
+			'post_date'     => $date,
+			'post_category' => is_wp_error( $rubrique ) ? array() : array( (int) $rubrique['term_id'] ),
+		) );
+		$fait['articles'] += $id ? 1 : 0;
+	}
+
+	encre_cartes_creer_table();
+	$etat = encre_cartes_mettre_a_jour();
+	if ( is_wp_error( $etat ) && ! encre_cartes_etat()['nombre'] ) {
+		$etat = encre_cartes_mettre_a_jour( false );
+	}
+	$fait['cartes'] = (int) encre_cartes_etat()['nombre'];
+
+	if ( ! get_option( 'permalink_structure' ) || false !== strpos( get_option( 'permalink_structure' ), '%year%' ) ) {
+		global $wp_rewrite;
+		$wp_rewrite->set_permalink_structure( '/%postname%/' );
+	}
+	// Au premier passage, les adresses étaient peut-être encore inactives.
+	encre_tournois_declarer();
+	encre_cartes_regles();
+	flush_rewrite_rules();
+	return $fait;
+}

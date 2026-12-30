@@ -1,0 +1,44 @@
+<?php
+/**
+ * Plugin Name:       Encre Lorcana
+ * Description:       Tournois Lorcana (carte du monde, liste, fiches) et catalogue des cartes avec prix en euros. Extension de fan, non officielle.
+ * Version:           1.0.0
+ * Requires at least: 6.6
+ * Requires PHP:      7.4
+ * License:           GPL-2.0-or-later
+ * Text Domain:       encre-lorcana
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'ENCRE_VERSION', '1.0.0' );
+define( 'ENCRE_FICHIER', __FILE__ );
+define( 'ENCRE_DOSSIER', plugin_dir_path( __FILE__ ) );
+define( 'ENCRE_URL', plugin_dir_url( __FILE__ ) );
+
+require ENCRE_DOSSIER . 'inc/tournois.php';
+require ENCRE_DOSSIER . 'inc/cartes.php';
+require ENCRE_DOSSIER . 'inc/blocs.php';
+require ENCRE_DOSSIER . 'inc/installation.php';
+
+register_activation_hook( __FILE__, function () {
+	encre_cartes_creer_table();
+	encre_tournois_declarer();
+	encre_cartes_regles();
+	flush_rewrite_rules();
+	if ( ! wp_next_scheduled( 'encre_maj_cartes' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'encre_maj_cartes' );
+	}
+	set_transient( 'encre_bienvenue', 1, HOUR_IN_SECONDS );
+} );
+
+register_deactivation_hook( __FILE__, function () {
+	wp_clear_scheduled_hook( 'encre_maj_cartes' );
+	flush_rewrite_rules();
+} );
+
+/** Lien vers le menu de l'extension depuis la liste des extensions. */
+add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), function ( $liens ) {
+	array_unshift( $liens, '<a href="' . esc_url( admin_url( 'admin.php?page=encre-lorcana' ) ) . '">Réglages</a>' );
+	return $liens;
+} );

@@ -1,0 +1,187 @@
+/* Couleurs du thème si présent, sinon les mêmes par défaut. */
+:root {
+  --e-nuit: var(--wp--preset--color--nuit, #12142a);
+  --e-encre: var(--wp--preset--color--encre, #1c2046);
+  --e-voile: var(--wp--preset--color--voile, #343a72);
+  --e-or: var(--wp--preset--color--or, #e2b04a);
+  --e-clair: var(--wp--preset--color--parchemin, #f5ecd8);
+  --e-brume: var(--wp--preset--color--brume, #c3c6df);
+  --e-titre: var(--wp--preset--font-family--titre, Georgia, serif);
+}
+.encre-tournois, .encre-catalogue, .encre-fiche, .encre-fiche-carte, .encre-accueil, .encre-chapitres { color: var(--e-clair); }
+.encre-tournois *, .encre-catalogue *, .encre-fiche *, .encre-fiche-carte *, .encre-accueil *, .encre-chapitres * { box-sizing: border-box; }
+.encre-t-challenge { --t: #e2b04a; }
+.encre-t-championnat { --t: #ff8096; }
+.encre-t-qualificatif { --t: #5fbdf0; }
+.encre-t-boutique { --t: #5bd18b; }
+.encre-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.encre-hex { width: .95em; height: 1.05em; flex: none; vertical-align: -.12em; margin-right: .4em; }
+.encre-vide { padding: 2rem 0; }
+.encre-source { font-size: .9rem; color: var(--e-brume); }
+.encre-source a { color: inherit; }
+.encre-lien { background: none; border: 0; padding: 0; font: inherit; color: var(--e-or); text-decoration: underline; cursor: pointer; }
+.encre-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+.encre-bouton { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem 1.25rem; border: 2px solid var(--e-or); border-radius: 6px; background: var(--e-or); color: #1b1508 !important; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.encre-bouton:hover { background: #f1c668; border-color: #f1c668; }
+.encre-bouton--vide { background: none; color: var(--e-clair) !important; }
+.encre-bouton--vide:hover { background: var(--e-voile); border-color: var(--e-or); }
+.encre-bouton[hidden] { display: none; }
+
+/* Filtres */
+.encre-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 0 0 1.25rem; }
+.encre-filtres[hidden] { display: none; }
+.encre-filtres fieldset { display: flex; flex-wrap: wrap; border: 0; margin: 0; padding: 0; min-width: 0; }
+.encre-filtres input[type=search], .encre-filtres select, .encre-recherche-accueil input { min-height: 44px; padding: .4rem .8rem; font: inherit; font-size: 1rem; color: var(--e-clair); background: var(--e-encre); border: 1px solid #5a619e; border-radius: 6px; }
+.encre-filtres input[type=search]::placeholder, .encre-recherche-accueil input::placeholder { color: var(--e-brume); opacity: 1; }
+.encre-recherche { flex: 1 1 14rem; }
+.encre-recherche input { width: 100%; }
+.encre-selecteur select { max-width: 100%; }
+.encre-onglets { background: var(--e-encre); border-radius: 6px; }
+.encre-onglets input, .encre-puces input { position: absolute; opacity: 0; }
+.encre-onglets label, .encre-puces label { position: relative; cursor: pointer; }
+.encre-onglets span { display: flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 6px; font-weight: 700; }
+.encre-onglets input:checked + span { background: var(--e-or); color: #1b1508; }
+.encre-puces { gap: .4rem; }
+.encre-puces label { color: var(--t); }
+.encre-puces span { display: flex; align-items: center; min-height: 44px; padding: 0 .8rem; border: 1px solid #4a5090; border-radius: 22px; }
+.encre-filtres:not(.encre-filtres--cartes) .encre-puces input:not(:checked) + span .encre-hex path { fill: none; stroke: currentColor; stroke-width: 2; }
+.encre-puces input:checked + span { background: var(--e-voile); border-color: currentColor; }
+.encre-puces span { color: var(--e-clair); }
+.encre-puces .encre-hex { color: var(--t); }
+.encre-filtres--cartes .encre-puces .encre-hex { color: inherit; }
+.encre-filtres--cartes .encre-puces .encre-hex path { fill: var(--c); }
+.encre-filtres--cartes .encre-recherche { flex-basis: 100%; }
+.encre-case { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.encre-case input { width: 20px; height: 20px; accent-color: var(--e-or); }
+.encre-filtres :focus-visible, .encre-puces input:focus-visible + span, .encre-onglets input:focus-visible + span, .encre-bouton:focus-visible, .encre-voir:focus-visible, .encre-vignette:focus-visible { outline: 3px solid var(--e-clair); outline-offset: 2px; }
+.encre-compte { font-weight: 700; margin: 1rem 0; min-height: 1.6em; }
+
+/* Carte du monde */
+.encre-carte { position: relative; z-index: 0; background: #0d0f21; font-family: inherit !important; }
+.encre-carte--page { height: min(62vh, 560px); min-height: 360px; }
+.encre-terre { fill: #343a72; fill-opacity: 1; stroke: #0d0f21; stroke-width: 1; }
+.encre-point, .encre-grappe { filter: drop-shadow(0 2px 3px #0009); }
+.encre-point svg, .encre-grappe svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.encre-point path { fill: var(--t); stroke: #0d0f21; stroke-width: 1.5; }
+.encre-point.encre-passe path { fill: #0d0f21; stroke: var(--t); stroke-width: 2.5; }
+.encre-point:hover, .encre-point:focus-visible { transform-origin: center; }
+.encre-point:hover path, .encre-point:focus-visible path { fill: #fff; }
+.encre-grappe path { fill: var(--e-clair); stroke: #0d0f21; stroke-width: 1.2; }
+.encre-grappe b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; color: #12142a; }
+.encre-carte .leaflet-control-attribution { background: #0d0f21cc; color: var(--e-brume); font-size: 12px; }
+.encre-carte .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; background: var(--e-encre); color: var(--e-clair); border-color: #4a5090; }
+.encre-carte .leaflet-bar a:hover { background: var(--e-voile); }
+.encre-carte .leaflet-popup-content-wrapper, .encre-carte .leaflet-popup-tip { background: var(--e-clair); color: #1c2046; border-radius: 6px; }
+.encre-bulle { display: grid; gap: 2px; font-size: 15px; line-height: 1.35; }
+.encre-bulle b { font-family: var(--e-titre); font-weight: 400; font-size: 20px; line-height: 1.15; }
+.encre-bulle a { color: #7a4b00 !important; font-weight: 700; margin-top: 6px; }
+
+@media (max-width: 600px) { .encre-carte--page { height: 340px; min-height: 0; } }
+
+/* Liste des tournois */
+.encre-liste { list-style: none; margin: 0; padding: 0; }
+.encre-ligne { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 20rem) auto; gap: 0 1.5rem; align-items: center; padding: 1.1rem 0; border-top: 1px solid var(--e-voile); }
+.encre-ligne[hidden] { display: none; }
+.encre-ligne p, .encre-ligne h3, .encre-ligne dl { margin: 0; }
+.encre-jour { text-align: center; line-height: 1.15; }
+.encre-jour b { display: block; font: 400 2.4rem/1 var(--e-titre); color: var(--t); }
+.encre-jour span { font-size: .9rem; color: var(--e-brume); white-space: nowrap; }
+.encre-quoi h3 { font: 400 1.45rem/1.2 var(--e-titre); }
+.encre-quoi h3 a { color: inherit; text-decoration: none; }
+.encre-quoi h3 a:hover { color: var(--t); text-decoration: underline; text-underline-offset: 4px; }
+.encre-quoi .encre-hex { color: var(--t); }
+.encre-ou { color: var(--e-brume); }
+.encre-ligne dl { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; }
+.encre-ligne dt, .encre-fiche dt, .encre-fiche-carte dt { font-size: .9rem; color: var(--e-brume); }
+.encre-ligne dd { margin: 0; font-weight: 700; }
+.encre-voir { min-height: 44px; padding: 0 .9rem; background: none; border: 1px solid #5a619e; border-radius: 6px; color: var(--e-clair); font: inherit; cursor: pointer; white-space: nowrap; }
+.encre-voir:hover { background: var(--e-voile); }
+@media (max-width: 860px) {
+  .encre-ligne { grid-template-columns: 4.5rem minmax(0, 1fr); gap: .6rem 1rem; align-items: start; }
+  .encre-ligne dl, .encre-voir { grid-column: 2; justify-self: start; }
+  .encre-ligne dl:empty { display: none; }
+}
+
+/* Page tournois : tout dans la largeur du contenu, sauf la carte */
+.encre-tournois > :not(.encre-carte) { max-width: 1240px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+.encre-tournois > .encre-vide:not([hidden]) { display: block; }
+
+/* Fiche d'un tournoi */
+.encre-fiche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: stretch; }
+.encre-genre { color: var(--t); font-weight: 700; margin: 0; }
+.encre-fiche h1 { margin: .3rem 0 1.5rem; }
+.encre-fiche dl, .encre-details { margin: 0; display: grid; gap: .9rem; }
+.encre-fiche dl > div, .encre-details > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; }
+.encre-fiche dd, .encre-details dd { margin: 0; font-weight: 700; }
+.encre-carte--fiche { min-height: 340px; border-radius: 6px; overflow: hidden; }
+@media (max-width: 780px) {
+  .encre-fiche { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .encre-fiche dl > div, .encre-details > div { grid-template-columns: 7rem minmax(0, 1fr); }
+}
+
+/* Accueil */
+.encre-accueil { position: relative; min-height: min(78vh, 680px); display: grid; align-items: center; background: #0d0f21; overflow: hidden; }
+.encre-accueil-texte { position: relative; z-index: 2; width: min(1240px, 100%); margin: 0 auto; padding: 3rem 20px; pointer-events: none; }
+.encre-accueil-texte > * { max-width: 27rem; pointer-events: auto; }
+.encre-accueil h1 { margin: 0 0 1.75rem; font-size: clamp(2.1rem, 3.6vw, 3.1rem); }
+.encre-accueil h2 { font-family: inherit; font-weight: 700; font-size: 1.05rem; color: var(--e-brume); margin: 0 0 .3rem; }
+.encre-accueil ul { list-style: none; margin: 0; padding: 0; }
+.encre-accueil li a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .65rem 0; border-top: 1px solid #4a5090; color: inherit; text-decoration: none; }
+.encre-accueil li b { font: 400 1.5rem/1.2 var(--e-titre); color: var(--t); }
+.encre-accueil li a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.encre-carte--accueil { position: absolute; inset: 0; }
+@media (max-width: 900px) {
+  .encre-accueil { display: block; min-height: 0; }
+  .encre-accueil-texte { padding: 2rem 20px 1.5rem; }
+  .encre-accueil-texte > * { max-width: none; }
+  .encre-carte--accueil { position: relative; height: 320px; }
+}
+@media (min-width: 901px) {
+  .encre-accueil::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, #0d0f21 22%, #0d0f2100 50%); }
+}
+
+/* Vignettes de cartes */
+.encre-titre { margin: 0 0 1.5rem; }
+.encre-grille { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1.4rem 1rem; }
+.encre-vignette { display: block; color: inherit; text-decoration: none; border-radius: 10px; }
+.encre-face { position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 5 / 7; padding: 12px; overflow: hidden; border-radius: 10px; border: 1px solid #ffffff2e; background: linear-gradient(160deg, color-mix(in srgb, var(--a) 34%, #12142a), color-mix(in srgb, var(--b) 12%, #12142a) 75%); container-type: inline-size; }
+.encre-face b { font: 400 1.15rem/1.15 var(--e-titre); color: #fff; overflow-wrap: break-word; }
+.encre-face i { font-size: .95rem; line-height: 1.25; color: #e6e7f3; }
+.encre-cout { position: absolute; top: 12%; left: 50%; translate: -50%; display: grid; place-items: center; width: 50%; aspect-ratio: 9 / 10; font: 400 24cqw/1 var(--e-titre); color: #12142a; background: linear-gradient(115deg, var(--a) 50%, var(--b) 50.3%); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.encre-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.encre-vignette:hover .encre-face { border-color: var(--e-or); }
+.encre-sous { display: flex; justify-content: space-between; gap: .5rem; padding: .45rem 2px 0; font-size: .95rem; }
+.encre-sous span { color: var(--e-brume); }
+.encre-sous b { white-space: nowrap; }
+.encre-suite { display: flex; justify-content: center; gap: 1rem; margin: 2.5rem 0; }
+@media (max-width: 480px) { .encre-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } .encre-filtres--cartes .encre-selecteur { flex: 1 1 40%; } .encre-filtres--cartes .encre-selecteur select { width: 100%; } }
+
+/* Fiche d'une carte */
+.encre-fiche-carte { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.5rem 3rem; align-items: start; }
+.encre-retour { grid-column: 1 / -1; margin: 0; }
+.encre-retour a { color: var(--e-or); }
+.encre-face--grande { padding: 22px; border-radius: 16px; }
+.encre-face--grande b { font-size: 2rem; }
+.encre-face--grande i { font-size: 1.2rem; }
+.encre-fiche-carte h1 { margin: 0; }
+.encre-fiche-carte h1 small { display: block; font-size: .6em; color: var(--e-brume); }
+.encre-fiche-carte .encre-ou { margin: .3rem 0 0; }
+.encre-effet { margin: 1.5rem 0; padding: 1.1rem 1.4rem; background: var(--e-clair); color: #1c2046; border-radius: 6px; }
+.encre-effet p { margin: 0 0 .7em; }
+.encre-effet p:last-child { margin: 0; }
+.encre-prix { display: flex; flex-wrap: wrap; gap: 1rem 2.25rem; margin: 1.5rem 0; }
+.encre-prix dd { margin: 0; font: 400 1.7rem/1.2 var(--e-titre); }
+.encre-details { padding-top: 1.5rem; border-top: 1px solid var(--e-voile); }
+@media (max-width: 780px) { .encre-fiche-carte { grid-template-columns: minmax(0, 1fr); } .encre-face--grande { width: min(300px, 100%); } }
+
+/* Chapitres */
+.encre-recherche-accueil { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1.75rem; }
+.encre-recherche-accueil label { flex-basis: 100%; }
+.encre-recherche-accueil input { flex: 1 1 12rem; max-width: 32rem; }
+.encre-chapitres ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 2rem; }
+.encre-chapitres li a { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 .9rem; align-items: center; padding: .8rem 0; border-top: 1px solid #4a5090; color: inherit; text-decoration: none; }
+.encre-num { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 48px; font: 400 1.25rem/1 var(--e-titre); color: #1c2046; background: var(--e-or); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.encre-chapitres li b { font: 400 1.2rem/1.2 var(--e-titre); }
+.encre-chapitres li a:hover b { color: var(--e-or); }
+.encre-chapitres li span:last-child { color: var(--e-brume); font-size: .95rem; }
+@media (max-width: 480px) { .encre-chapitres ul { grid-template-columns: minmax(0, 1fr); } }
