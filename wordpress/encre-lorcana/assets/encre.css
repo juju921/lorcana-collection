@@ -44,16 +44,13 @@
 .encre-puces { gap: .4rem; }
 .encre-puces label { color: var(--t); }
 .encre-puces span { display: flex; align-items: center; min-height: 44px; padding: 0 .8rem; border: 1px solid #4a5090; border-radius: 22px; }
-.encre-filtres:not(.encre-filtres--cartes) .encre-puces input:not(:checked) + span .encre-hex path { fill: none; stroke: currentColor; stroke-width: 2; }
+.encre-filtres .encre-puces input:not(:checked) + span .encre-hex path { fill: none; stroke: currentColor; stroke-width: 2; }
 .encre-puces input:checked + span { background: var(--e-voile); border-color: currentColor; }
 .encre-puces span { color: var(--e-clair); }
 .encre-puces .encre-hex { color: var(--t); }
-.encre-filtres--cartes .encre-puces .encre-hex { color: inherit; }
-.encre-filtres--cartes .encre-puces .encre-hex path { fill: var(--c); }
-.encre-filtres--cartes .encre-recherche { flex-basis: 100%; }
 .encre-case { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
 .encre-case input { width: 20px; height: 20px; accent-color: var(--e-or); }
-.encre-filtres :focus-visible, .encre-puces input:focus-visible + span, .encre-onglets input:focus-visible + span, .encre-bouton:focus-visible, .encre-voir:focus-visible, .encre-vignette:focus-visible { outline: 3px solid var(--e-clair); outline-offset: 2px; }
+.encre-filtres :focus-visible, .encre-puces input:focus-visible + span, .encre-actif:focus-visible, .encre-panneau :focus-visible, .encre-onglets input:focus-visible + span, .encre-bouton:focus-visible, .encre-voir:focus-visible, .encre-vignette:focus-visible { outline: 3px solid var(--e-clair); outline-offset: 2px; }
 .encre-compte { font-weight: 700; margin: 1rem 0; min-height: 1.6em; }
 
 /* Carte du monde */
@@ -123,8 +120,8 @@
 .encre-accueil { position: relative; min-height: min(78vh, 680px); display: grid; align-items: center; background: #0d0f21; overflow: hidden; }
 .encre-accueil-texte { position: relative; z-index: 2; width: min(1240px, 100%); margin: 0 auto; padding: 3rem 20px; pointer-events: none; }
 .encre-accueil-texte > * { max-width: 27rem; pointer-events: auto; }
-.encre-accueil h1 { margin: 0 0 1.75rem; font-size: clamp(2.1rem, 3.6vw, 3.1rem); }
-.encre-accueil h2 { font-family: inherit; font-weight: 700; font-size: 1.05rem; color: var(--e-brume); margin: 0 0 .3rem; }
+.encre-accueil h2 { margin: 0 0 1.75rem; font-size: clamp(2.1rem, 3.6vw, 3.1rem); }
+.encre-accueil h3 { font-family: inherit; font-weight: 700; font-size: 1.05rem; color: var(--e-brume); margin: 0 0 .3rem; }
 .encre-accueil ul { list-style: none; margin: 0; padding: 0; }
 .encre-accueil li a { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .65rem 0; border-top: 1px solid #4a5090; color: inherit; text-decoration: none; }
 .encre-accueil li b { font: 400 1.5rem/1.2 var(--e-titre); color: var(--t); }
@@ -154,7 +151,7 @@
 .encre-sous span { color: var(--e-brume); }
 .encre-sous b { white-space: nowrap; }
 .encre-suite { display: flex; justify-content: center; gap: 1rem; margin: 2.5rem 0; }
-@media (max-width: 480px) { .encre-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } .encre-filtres--cartes .encre-selecteur { flex: 1 1 40%; } .encre-filtres--cartes .encre-selecteur select { width: 100%; } }
+@media (max-width: 480px) { .encre-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Fiche d'une carte */
 .encre-fiche-carte { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.5rem 3rem; align-items: start; }
@@ -185,3 +182,36 @@
 .encre-chapitres li a:hover b { color: var(--e-or); }
 .encre-chapitres li span:last-child { color: var(--e-brume); font-size: .95rem; }
 @media (max-width: 480px) { .encre-chapitres ul { grid-template-columns: minmax(0, 1fr); } }
+
+/* Catalogue : panneau de filtres à gauche, repliable sur petit écran */
+.encre-catalogue { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 1rem 2.5rem; align-items: start; }
+.encre-barre { grid-column: 1 / -1; margin: 0; }
+.encre-panneau[hidden], .encre-barre[hidden], .encre-actifs[hidden] { display: none; }
+.encre-panneau[hidden] ~ .encre-resultats { grid-column: 1 / -1; }
+.encre-panneau fieldset { border: 0; margin: 0 0 1.4rem; padding: 0; min-width: 0; }
+.encre-panneau .encre-puces { display: flex; flex-wrap: wrap; }
+.encre-panneau legend { padding: 0; margin-bottom: .5rem; font-weight: 700; color: var(--e-brume); }
+.encre-panneau .encre-puces span { min-height: 40px; min-width: 40px; justify-content: center; }
+.encre-panneau .encre-puces .encre-hex path { fill: var(--c); }
+.encre-panneau .encre-puces input:checked + span { background: var(--e-or); border-color: var(--e-or); color: #1b1508; }
+.encre-panneau .encre-puces input:checked + span .encre-hex path { stroke: #1b1508; stroke-width: 2; }
+.encre-sets .encre-case { min-height: 38px; cursor: pointer; }
+.encre-sets .encre-case input { flex: none; }
+.encre-sets .encre-case span { flex: 1; line-height: 1.25; }
+.encre-sets small { color: var(--e-brume); font-size: .9rem; }
+.encre-ouvrir, .encre-fermer { display: none; }
+.encre-resultats .encre-compte { margin-top: 0; }
+.encre-actifs { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.encre-actif { min-height: 36px; padding: 0 .8rem; border: 1px solid #5a619e; border-radius: 18px; background: var(--e-voile); color: var(--e-clair); font: inherit; font-size: .95rem; cursor: pointer; }
+.encre-actif::after { content: "×"; margin-left: .5rem; font-size: 1.15em; }
+.encre-actif:hover { border-color: var(--e-or); }
+.encre-actifs .encre-lien { min-height: 36px; margin-left: .3rem; }
+.encre-face--foil::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(115deg, #ff5f8f00 20%, #ff9f5f55 35%, #f7f06a55 45%, #6affc455 55%, #6ab8ff55 65%, #c46aff00 80%); }
+@media (max-width: 900px) {
+  .encre-catalogue { grid-template-columns: minmax(0, 1fr); }
+  .encre-ouvrir { display: inline-flex; }
+  .encre-panneau { display: none; padding: 1.2rem; background: var(--e-encre); border-radius: 6px; }
+  .encre-panneau.encre-ouvert { display: block; }
+  .encre-fermer { display: inline-flex; position: sticky; bottom: 12px; width: 100%; justify-content: center; }
+}
+@media (max-width: 480px) { .encre-barre .encre-recherche { flex-basis: 100%; } .encre-barre .encre-selecteur { flex: 1 1 100%; } .encre-barre select { width: 100%; } }

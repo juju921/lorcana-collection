@@ -38,3 +38,11 @@ add_action( 'init', function () {
 		return $id && 'publish' === get_post_status( $id ) ? '<p><a href="' . esc_url( get_permalink( $id ) ) . '">Mentions légales</a></p>' : '';
 	} );
 } );
+
+/** Bouton vers toutes les nouveautés, sous les articles de l'accueil. */
+add_action( 'init', function () {
+	add_shortcode( 'encre-et-or-toutes-nouveautes', function () {
+		$id = (int) get_option( 'page_for_posts' );
+		return $id ? '<p class="alignwide eo-toutes"><a href="' . esc_url( get_permalink( $id ) ) . '">Toutes les nouveautés</a></p>' : '';
+	} );
+} );

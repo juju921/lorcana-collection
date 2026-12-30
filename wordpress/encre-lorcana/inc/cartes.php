@@ -304,6 +304,7 @@ function encre_carte_normaliser( $c, $prix ) {
 		'encres'   => array_values( array_intersect( array_map( $texte, ! empty( $c['inks'] ) ? (array) $c['inks'] : ( ! empty( $c['ink'] ) ? array( $c['ink'] ) : array() ) ), array_keys( encre_encres() ) ) ),
 		'cout'     => $nombre( 'cost' ),
 		'encrable' => ! empty( $c['inkwell'] ),
+		'classes'  => implode( ' ', array_map( $texte, isset( $c['classifications'] ) ? (array) $c['classifications'] : array() ) ),
 		'type'     => $type,
 		'force'    => $nombre( 'strength' ),
 		'volonte'  => $nombre( 'willpower' ),
@@ -335,19 +336,26 @@ function encre_cartes_ecrire_index( $lignes ) {
 	usort( $lignes, 'encre_cartes_ordre' );
 	$sets = array();
 	$out  = array();
+	$textes = array(); // Même ordre que les cartes ; chargé après elles, pour la recherche.
 	foreach ( $lignes as $l ) {
+		$textes[]          = trim( $l['texte'] . ' ' . $l['classes'] );
 		$sets[ $l['set'] ] = encre_nom_set( $l['set'], $l['set_nom'] );
 		$out[]             = array(
 			$l['slug'], $l['nom'], $l['version'], $l['encres'], $l['cout'], $l['type'], $l['rarete'], $l['set'], $l['numero'],
 			null !== $l['prix'] ? $l['prix'] : $l['foil'], 'legal' === $l['core'] ? 1 : 0,
 			$l['traduite'] ? $l['nom_en'] : '', str_replace( 'https://cards.lorcast.io/card/digital/small/', '', $l['image']['small'] ),
+			$l['encrable'] ? 1 : 0, $l['foil'],
 		);
 	}
 	$json = wp_json_encode( array( 'sets' => $sets, 'cartes' => $out ), JSON_UNESCAPED_UNICODE );
 	if ( ! wp_mkdir_p( $chemin ) || false === file_put_contents( $chemin . '/cartes.json', $json, LOCK_EX ) ) {
 		return new WP_Error( 'encre_ecriture', 'Impossible d’écrire dans ' . $chemin );
 	}
-	return substr( md5( $json ), 0, 8 );
+	$recherche = wp_json_encode( $textes, JSON_UNESCAPED_UNICODE );
+	if ( false === file_put_contents( $chemin . '/textes.json', $recherche, LOCK_EX ) ) {
+		return new WP_Error( 'encre_ecriture', 'Impossible d’écrire dans ' . $chemin );
+	}
+	return substr( md5( $json . $recherche ), 0, 8 );
 }
 
 /** Chapitres récents d'abord, puis promos ; dans un set, numéro de collection. */

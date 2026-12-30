@@ -210,7 +210,9 @@ function encre_installer() {
 
 	encre_cartes_creer_table();
 	$etat = encre_cartes_mettre_a_jour();
-	if ( is_wp_error( $etat ) && ! encre_cartes_etat()['nombre'] ) {
+	// Sans réseau : copie fournie si le catalogue est vide ou date d'une version sans fichier de recherche.
+	$dossier = wp_upload_dir();
+	if ( is_wp_error( $etat ) && ( ! encre_cartes_etat()['nombre'] || ! file_exists( $dossier['basedir'] . '/encre-lorcana/textes.json' ) ) ) {
 		$etat = encre_cartes_mettre_a_jour( false );
 	}
 	$fait['cartes'] = (int) encre_cartes_etat()['nombre'];

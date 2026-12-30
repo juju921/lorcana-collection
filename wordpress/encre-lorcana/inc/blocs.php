@@ -238,9 +238,9 @@ function encre_bloc_accueil() {
 	?>
 	<section class="encre-accueil">
 		<div class="encre-accueil-texte">
-			<h1>Les tournois, les cartes et l’actu Lorcana, en français</h1>
+			<h2>Les prochains tournois</h2>
 			<?php if ( $choix ) : ?>
-				<h2>Prochains grands rendez-vous</h2>
+				<h3>Grands rendez-vous</h3>
 				<ul>
 					<?php foreach ( $choix as $t ) : ?>
 						<li class="encre-t-<?php echo esc_attr( $t['type'] ); ?>"><a href="<?php echo esc_url( $t['url'] ); ?>"><b><?php echo esc_html( $t['ville'] ); ?></b><span><?php echo esc_html( encre_dates( $t['debut'], $t['fin'] ) ); ?></span></a></li>
@@ -298,36 +298,54 @@ function encre_bloc_cartes() {
 	$dossier  = wp_upload_dir();
 	$reglages = array(
 		'index'   => set_url_scheme( $dossier['baseurl'] ) . '/encre-lorcana/cartes.json?v=' . $etat['index'],
+		'textes'  => set_url_scheme( $dossier['baseurl'] ) . '/encre-lorcana/textes.json?v=' . $etat['index'],
 		'fiche'   => encre_carte_url( '__carte__' ),
 		'images'  => encre_images_actives() ? 'https://cards.lorcast.io/card/digital/small/' : '',
 		'encres'  => encre_encres(),
 		'raretes' => encre_raretes(),
 		'lot'     => $par_page,
 	);
-	$options = function ( $liste ) {
-		foreach ( $liste as $cle => $nom ) {
-			echo '<option value="' . esc_attr( $cle ) . '">' . esc_html( $nom ) . '</option>';
+	// Un groupe de cases à cocher : plusieurs choix possibles, comme dans l'appli.
+	$puces = function ( $titre, $nom, $liste, $type = 'checkbox' ) {
+		echo '<fieldset class="encre-puces"><legend>' . esc_html( $titre ) . '</legend>';
+		foreach ( $liste as $cle => $texte ) {
+			$couleur = is_array( $texte ) ? $texte[1] : '';
+			$texte   = is_array( $texte ) ? $texte[0] : $texte;
+			echo '<label' . ( $couleur ? ' style="--c:' . esc_attr( $couleur ) . '"' : '' ) . '><input type="' . esc_attr( $type ) . '" name="' . esc_attr( $nom ) . '" value="' . esc_attr( $cle ) . '"><span>' . ( $couleur ? encre_hexagone( 'currentColor' ) : '' ) . esc_html( $texte ) . '</span></label>';
 		}
+		echo '</fieldset>';
 	};
+	$couts = array_map( 'strval', range( 0, 8 ) );
+	$couts[] = '9+';
 	ob_start();
 	?>
 	<h1 class="encre-titre">Toutes les cartes</h1>
-	<div class="encre-catalogue" data-reglages="<?php echo esc_attr( wp_json_encode( $reglages ) ); ?>">
-		<form class="encre-filtres encre-filtres--cartes" aria-label="Filtrer les cartes">
-			<label class="encre-recherche"><span class="encre-sr">Chercher une carte</span><input type="search" name="q" id="encre-carte-q" placeholder="Nom de carte, en français ou en anglais"></label>
-			<fieldset class="encre-puces">
-				<legend class="encre-sr">Couleur d’encre</legend>
-				<?php foreach ( encre_encres() as $cle => $e ) : ?>
-					<label style="--c:<?php echo esc_attr( $e[1] ); ?>"><input type="checkbox" name="encre" value="<?php echo esc_attr( $cle ); ?>"><span><?php echo encre_hexagone( 'currentColor' ) . esc_html( $e[0] ); ?></span></label>
+	<form class="encre-catalogue" aria-label="Catalogue des cartes" data-reglages="<?php echo esc_attr( wp_json_encode( $reglages ) ); ?>">
+		<div class="encre-filtres encre-barre">
+			<label class="encre-recherche"><span class="encre-sr">Chercher une carte</span><input type="search" name="q" id="encre-carte-q" placeholder="Nom, texte ou classification"></label>
+			<label class="encre-selecteur"><span class="encre-sr">Trier</span><select name="tri" id="encre-tri"><option value="">Chapitre et numéro</option><option value="nom">Nom</option><option value="prix">Prix décroissant</option><option value="prix-croissant">Prix croissant</option><option value="cout">Coût d’encre</option></select></label>
+			<fieldset class="encre-onglets"><legend class="encre-sr">Version de la carte</legend><label><input type="radio" name="version" value="" checked><span>Normale</span></label><label><input type="radio" name="version" value="foil"><span>Foil</span></label></fieldset>
+			<button type="button" class="encre-bouton encre-bouton--vide encre-ouvrir" aria-expanded="false" aria-controls="encre-panneau">Filtres</button>
+		</div>
+		<div class="encre-panneau" id="encre-panneau">
+			<?php
+			$puces( 'Encre', 'encre', encre_encres() );
+			$puces( 'Coût d’encre', 'cout', $couts );
+			$puces( 'Rareté', 'rarete', encre_raretes() );
+			$puces( 'Type', 'type', encre_types_carte() );
+			$puces( 'Encrier', 'encrier', array( 'oui' => 'Avec encrier', 'non' => 'Sans encrier' ) );
+			$puces( 'Format', 'core', array( 'on' => 'Jouables en Core' ) );
+			?>
+			<fieldset class="encre-sets">
+				<legend>Chapitres et promos</legend>
+				<?php foreach ( encre_cartes_sets() as $code => $set ) : ?>
+					<label class="encre-case"><input type="checkbox" name="set" value="<?php echo esc_attr( $code ); ?>"><span><?php echo esc_html( $set['nom'] ); ?></span><small><?php echo (int) $set['nombre']; ?></small></label>
 				<?php endforeach; ?>
 			</fieldset>
-			<label class="encre-selecteur"><span class="encre-sr">Chapitre</span><select name="set" id="encre-set"><option value="">Tous les chapitres</option><?php $options( wp_list_pluck( encre_cartes_sets(), 'nom' ) ); ?></select></label>
-			<label class="encre-selecteur"><span class="encre-sr">Type</span><select name="type" id="encre-type"><option value="">Tous les types</option><?php $options( encre_types_carte() ); ?></select></label>
-			<label class="encre-selecteur"><span class="encre-sr">Rareté</span><select name="rarete" id="encre-rarete"><option value="">Toutes les raretés</option><?php $options( encre_raretes() ); ?></select></label>
-			<label class="encre-selecteur"><span class="encre-sr">Coût</span><select name="cout" id="encre-cout"><option value="">Tous les coûts</option><?php $options( array_combine( array_map( 'strval', range( 0, 9 ) ), array_map( function ( $n ) { return 'Coût ' . $n . ( 9 === $n ? ' et plus' : '' ); }, range( 0, 9 ) ) ) ); ?></select></label>
-			<label class="encre-selecteur"><span class="encre-sr">Trier</span><select name="tri" id="encre-tri"><option value="">Plus récentes</option><option value="prix">Prix décroissant</option><option value="prix-croissant">Prix croissant</option><option value="nom">Nom</option></select></label>
-			<label class="encre-case"><input type="checkbox" name="core" id="encre-core"> Jouables en Core</label>
-		</form>
+			<button type="button" class="encre-bouton encre-fermer">Voir les cartes</button>
+		</div>
+		<div class="encre-resultats">
+		<div class="encre-actifs" hidden></div>
 		<p class="encre-compte" role="status"><?php echo esc_html( number_format( $etat['nombre'], 0, ',', ' ' ) ); ?> cartes</p>
 		<ul class="encre-grille"><?php echo implode( '', array_map( 'encre_vignette', encre_cartes_page( $page, $par_page ) ) ); // Déjà échappé. ?></ul>
 		<p class="encre-vide" hidden>Aucune carte ne correspond à ces filtres. <button type="button" class="encre-lien">Tout afficher</button></p>
@@ -340,7 +358,8 @@ function encre_bloc_cartes() {
 			<?php endif; ?>
 		</nav>
 		<?php echo encre_credit_cartes(); // Déjà échappé. ?>
-	</div>
+		</div>
+	</form>
 	<?php
 	return ob_get_clean();
 }

@@ -1,7 +1,7 @@
 /*
 Theme Name: Encre et Or
 Description: Thème nuit et or pour un site de fan sur Lorcana : nouveautés, tournois et cartes. Fonctionne avec l'extension Encre Lorcana. Non officiel.
-Version: 1.0.0
+Version: 1.1.0
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -30,12 +30,20 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--wp--preset--col
 .eo-articles .wp-block-post-excerpt__excerpt { margin: 0; }
 .eo-une .wp-block-post-template { gap: 0 3rem; }
 .eo-une li.wp-block-post { border-top: 1px solid #1c204640; padding: 1.1rem 0; }
+.eo-une li.wp-block-post .wp-block-post-title { font-size: 1.6rem; line-height: 1.18; }
+.eo-articles .wp-block-post-featured-image { margin-bottom: .9rem; }
+.eo-articles .wp-block-post-featured-image img { border-radius: 6px; }
+.eo-page .eo-toutes a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.25rem; border-radius: 6px; background: #1c2046; color: #f5ecd8; font-weight: 700; text-decoration: none; }
+.eo-page .eo-toutes a:hover { background: #343a72; }
+/* Le dernier article en grand, deux à côté, les suivants sur une rangée de trois. */
 @media (min-width: 860px) {
-  .eo-une .wp-block-post-template { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: auto auto 1fr; }
-  .eo-une li.wp-block-post:first-child { grid-row: 1 / span 3; border-top: 0; padding-top: .3rem; }
-  .eo-une li.wp-block-post:first-child .wp-block-post-title { font-size: 2.5rem; line-height: 1.12; }
-  .eo-une li.wp-block-post:first-child .wp-block-post-excerpt { font-size: 1.25rem; }
-  .eo-une li.wp-block-post:nth-child(2) { border-top: 0; padding-top: .3rem; }
+  .eo-une .wp-block-post-template { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .eo-une li.wp-block-post { grid-column: span 2; }
+  .eo-une li.wp-block-post:first-child { grid-column: 1 / span 4; grid-row: 1 / span 2; }
+  .eo-une li.wp-block-post:nth-child(2), .eo-une li.wp-block-post:nth-child(3) { grid-column: 5 / span 2; }
+  .eo-une li.wp-block-post:nth-child(-n+2) { border-top: 0; padding-top: .3rem; }
+  .eo-une li.wp-block-post:first-child .wp-block-post-title { font-size: clamp(2.3rem, 4vw, 3.3rem); line-height: 1.1; }
+  .eo-une li.wp-block-post:first-child .wp-block-post-excerpt { font-size: 1.3rem; max-width: 34em; }
 }
 .eo-liste li.wp-block-post { border-top: 1px solid var(--wp--preset--color--voile); padding: 1.6rem 0; }
 
