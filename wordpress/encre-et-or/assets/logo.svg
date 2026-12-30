@@ -1,2 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>Lorcanews</title><polygon points="50.00,2.00 91.57,26.00 91.57,74.00 50.00,98.00 8.43,74.00 8.43,26.00" fill="#e2b04a"/><polygon points="50.00,7.50 86.81,28.75 86.81,71.25 50.00,92.50 13.19,71.25 13.19,28.75" fill="#1c2046"/>
-<path d="M39 20h22l3 9c5 11 7 19 3 27L50 82 33 56c-4-8-2-16 3-27z" fill="#e2b04a"/><path d="M50 82V55" stroke="#1c2046" stroke-width="2.6"/><circle cx="50" cy="50" r="5.2" fill="#1c2046"/><path d="M36.5 29h27" stroke="#1c2046" stroke-width="2.6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>Lorcanews</title><path d="M0 0h64v64H0z" fill="#231c30"/><path d="M20 10h10v35h17v9H20z" fill="#fff"/><path d="M0 58h64v6H0z" fill="#d9aa45"/></svg>

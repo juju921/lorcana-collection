@@ -8,12 +8,12 @@
   let point = null;
 
   fetch(boite.dataset.monde).then(r => r.json()).then(geo => {
-    L.geoJSON(geo, { interactive: false, style: { fillColor: '#363c70', fillOpacity: 1, color: '#12142a', weight: 1 } }).addTo(carte).bringToBack();
+    L.geoJSON(geo, { interactive: false, style: { fillColor: '#fbfaf8', fillOpacity: 1, color: '#b9c3cc', weight: 1 } }).addTo(carte).bringToBack();
   });
 
   function placer(lat, lng, centrer) {
     if (point) point.setLatLng([lat, lng]);
-    else point = L.circleMarker([lat, lng], { radius: 8, color: '#12142a', weight: 2, fillColor: '#e2b04a', fillOpacity: 1 }).addTo(carte);
+    else point = L.circleMarker([lat, lng], { radius: 8, color: '#fff', weight: 2, fillColor: '#c42a44', fillOpacity: 1 }).addTo(carte);
     if (centrer) carte.setView([lat, lng], 6);
   }
   function lire(centrer) {

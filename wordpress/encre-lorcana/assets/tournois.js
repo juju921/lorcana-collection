@@ -30,7 +30,7 @@
 
     const grappes = L.markerClusterGroup({
       showCoverageOnHover: false, maxClusterRadius: 34, spiderfyDistanceMultiplier: 1.6,
-      spiderLegPolylineOptions: { color: '#e2b04a', weight: 1, opacity: .6 },
+      spiderLegPolylineOptions: { color: '#231c30', weight: 1, opacity: .5 },
       iconCreateFunction: g => L.divIcon({
         className: 'encre-grappe', iconSize: [38, 42],
         html: '<svg viewBox="0 0 20 22"><path d="M10 1 19 6v10l-9 5-9-5V6z"/></svg><b>' + g.getChildCount() + '</b>'
@@ -69,10 +69,8 @@
       if (!choisis.length) return;
       if (fiche) { carte.setView(choisis[0].getLatLng(), 5, { animate: false }); return; }
       if (accueil) {
-        // Accueil : l'Europe d'abord, décalée à droite du texte sur grand écran.
-        const large = boite.clientWidth > 900;
-        carte.setView([48, 6], large ? 4.75 : 4, { animate: false });
-        if (large) carte.panBy([-boite.clientWidth * .19, 0], { animate: false });
+        // Colonne de l'accueil : l'Europe, où se jouent la plupart des dates.
+        carte.setView([49, 8], 3.25, { animate: false });
         return;
       }
       carte.fitBounds(L.latLngBounds(choisis.map(m => m.getLatLng())), { maxZoom: 5, animate: false, padding: [36, 36] });

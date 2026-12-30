@@ -228,27 +228,26 @@ function encre_bloc_accueil() {
 	$grands = array_values( array_filter( $venir, function ( $t ) {
 		return in_array( $t['type'], array( 'challenge', 'championnat' ), true );
 	} ) );
-	$choix  = array_slice( $grands ? $grands : $venir, 0, 3 );
+	$choix  = array_slice( $grands ? $grands : $venir, 0, 6 );
 	$france = array_values( array_filter( $grands, function ( $t ) {
 		return 'France' === $t['pays'];
 	} ) );
 	if ( $france && ! in_array( $france[0], $choix, true ) ) {
-		$choix = array_merge( array_slice( $choix, 0, 2 ), array( $france[0] ) );
+		$choix = array_merge( array_slice( $choix, 0, 5 ), array( $france[0] ) );
 	}
 	ob_start();
 	?>
 	<section class="encre-accueil">
 		<div class="encre-accueil-texte">
-			<h2>Les prochains tournois</h2>
+			<h2>Prochains tournois</h2>
 			<?php if ( $choix ) : ?>
-				<h3>Grands rendez-vous</h3>
 				<ul>
 					<?php foreach ( $choix as $t ) : ?>
 						<li class="encre-t-<?php echo esc_attr( $t['type'] ); ?>"><a href="<?php echo esc_url( $t['url'] ); ?>"><b><?php echo esc_html( $t['ville'] ); ?></b><span><?php echo esc_html( encre_dates( $t['debut'], $t['fin'] ) ); ?></span></a></li>
 					<?php endforeach; ?>
 				</ul>
 			<?php endif; ?>
-			<p class="encre-actions"><a class="encre-bouton" href="<?php echo esc_url( encre_page_url( 'tournois' ) ); ?>">Voir tous les tournois</a></p>
+			<p class="encre-suite-lien"><a href="<?php echo esc_url( encre_page_url( 'tournois' ) ); ?>">Voir les <?php echo count( $venir ); ?> tournois à venir</a></p>
 		</div>
 		<?php echo encre_carte_du_monde( $venir, 'encre-carte--accueil' ); // Déjà échappé. ?>
 	</section>
@@ -457,7 +456,13 @@ function encre_bloc_vedettes() {
 	usort( $cartes, function ( $a, $b ) use ( $prix ) {
 		return $prix( $b ) <=> $prix( $a );
 	} );
-	return '<div class="encre-vedettes"><div class="encre-vedettes-tete"><h3>Les plus chères de ' . esc_html( $sets[ $code ]['nom'] ) . '</h3><a href="' . esc_url( add_query_arg( array( 'set' => $code, 'tri' => 'prix' ), encre_page_url( 'cartes' ) ) ) . '">Voir le chapitre</a></div><ul class="encre-grille">' . implode( '', array_map( 'encre_vignette', array_slice( $cartes, 0, 6 ) ) ) . '</ul></div>';
+	$html = '';
+	foreach ( array_slice( $cartes, 0, 6 ) as $c ) {
+		$html .= '<li><a href="' . esc_url( encre_carte_url( $c['slug'] ) ) . '" style="' . esc_attr( encre_fond_carte( $c['encres'] ) ) . '"><span class="encre-mini">'
+			. ( encre_images_actives() && $c['image']['small'] ? '<img src="' . esc_url( $c['image']['small'] ) . '" alt="" loading="lazy" onerror="this.remove()">' : '' )
+			. '</span><span><b>' . esc_html( $c['nom'] ) . '</b>' . esc_html( $c['version'] ) . '</span><strong>' . esc_html( encre_prix( $prix( $c ) ) ) . '</strong></a></li>';
+	}
+	return '<section class="encre-vedettes"><h2>Les plus chères de ' . esc_html( $sets[ $code ]['nom'] ) . '</h2><ol>' . $html . '</ol><p class="encre-suite-lien"><a href="' . esc_url( add_query_arg( array( 'set' => $code, 'tri' => 'prix' ), encre_page_url( 'cartes' ) ) ) . '">Voir tout le chapitre</a></p></section>';
 }
 
 function encre_bloc_chapitres() {
@@ -469,9 +474,10 @@ function encre_bloc_chapitres() {
 	ob_start();
 	?>
 	<div class="encre-chapitres">
+		<h2>Toutes les cartes, chapitre par chapitre</h2>
 		<form action="<?php echo esc_url( $url ); ?>" method="get" class="encre-recherche-accueil">
-			<label for="encre-accueil-q">Chercher une carte</label>
-			<input type="search" id="encre-accueil-q" name="q" placeholder="Elsa, Stitch, Maléfique…">
+			<label for="encre-accueil-q" class="encre-sr">Chercher une carte</label>
+			<input type="search" id="encre-accueil-q" name="q" placeholder="Nom d’une carte">
 			<button class="encre-bouton">Chercher</button>
 		</form>
 		<ul>

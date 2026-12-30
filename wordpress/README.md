@@ -3,7 +3,7 @@
 Deux morceaux à installer ensemble :
 
 - `encre-lorcana/` : l'extension. Tournois (carte du monde, liste, fiches), catalogue des cartes avec prix, installation du contenu de départ.
-- `encre-et-or/` : le thème, nuit et or.
+- `encre-et-or/` : le thème, clair, façon site d'actualité.
 
 Il faut WordPress 6.6 ou plus et PHP 7.4 ou plus.
 
@@ -23,8 +23,8 @@ Le bouton peut être relancé : il ajoute ce qui manque sans toucher aux contenu
 - **Tournois** : `outils/tournois.py` fabrique `data/tournois.json`. Sources : [Lorcana Player](https://lorcanaplayer.com/disney-lorcana-challenge-26-27-tracker/) et le [site officiel](https://www.disneylorcana.com/en-US/play/lorcana-challenge). Ensuite, les tournois se gèrent dans l'admin.
 - **Fond de carte** : Natural Earth (domaine public), préparé par `outils/monde.js`. Aucun service de carte n'est appelé sur le site public.
 
-- **Illustrations** : dessins originaux, sans image Disney. `outils/illustrations.py` écrit les SVG, `outils/illustrations.js` les convertit en WebP. « Installer le site » les met en avant sur les six articles de départ. Un article sans image reçoit `encre-et-or/assets/defaut.webp`.
-- **Logo** : `outils/logos.py` dessine les trois propositions ; `encre-et-or/assets/logo.svg` est le signe affiché dans l'en-tête et l'onglet.
+- **Images des articles** : la partie illustrée d'une carte, chargée depuis Lorcast (`encre-lorcana/inc/couvertures.php`). La carte se choisit dans l'éditeur, encadré « Image tirée d'une carte » (`13-106`, ou `13-106 20` pour descendre le cadrage). Une image mise en avant passe avant. Couper les images des cartes les retire aussi.
+- **Logo** : `outils/logos.py` dessine les trois propositions ; `encre-et-or/assets/logo.svg` est l'icône de l'onglet ; l'en-tête affiche le nom du site.
 
 **Montrer des cartes dans un article** : bloc « Code court » avec `[encre-montrer cartes="13-106, 6-93" legende="…"]`, chapitre puis numéro de la carte. Les interdictions absentes de la source sont dans `encre_interdictions()`.
 

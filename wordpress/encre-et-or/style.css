@@ -1,100 +1,85 @@
 /*
 Theme Name: Encre et Or
-Description: Thème nuit et or pour un site de fan sur Lorcana : nouveautés, tournois et cartes. Fonctionne avec l'extension Encre Lorcana. Non officiel.
-Version: 1.2.0
+Description: Thème clair pour un site d'actualité sur Lorcana : articles, tournois et cartes. Fonctionne avec l'extension Encre Lorcana. Non officiel.
+Version: 2.0.0
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 Text Domain: encre-et-or
 */
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { overflow-x: clip; }
 .wp-site-blocks > * { margin-block: 0; }
-a:focus-visible, button:focus-visible { outline: 3px solid var(--wp--preset--color--parchemin); outline-offset: 3px; }
+a { text-decoration-color: var(--wp--preset--color--or); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--wp--preset--color--saphir); outline-offset: 2px; }
 
-/* En-tête : filet des six encres */
-.eo-tete { border-top: 6px solid; border-image: linear-gradient(90deg, #f4b223 0 16.66%, #a65db5 0 33.33%, #36ac5a 0 50%, #e23b55 0 66.66%, #2a9bdc 0 83.33%, #9aa4b1 0) 1; }
+/* En-tête */
+.eo-tete { border-bottom: 4px solid var(--wp--preset--color--or); }
+.eo-tete .wp-block-site-title { font-size: 2.1rem; font-weight: 900; line-height: 1.1; }
+.eo-tete a, .eo-pied a { color: inherit; }
 .eo-tete .wp-block-site-title a { text-decoration: none; }
-.eo-tete nav a { display: inline-block; padding: .6rem 0; color: inherit; text-decoration: none; font-weight: 700; }
-.eo-tete nav a:hover, .eo-tete nav a[aria-current] { color: var(--wp--preset--color--or); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
-.eo-tete nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin: 0; padding: 0; }
+.eo-tete nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin: 0; padding: 0; }
+.eo-tete nav a { display: inline-block; padding: .55rem 0; font: 700 1.25rem/1.2 var(--wp--preset--font-family--titre); text-decoration: none; }
+.eo-tete nav a:hover, .eo-tete nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--wp--preset--color--or); text-decoration-thickness: 3px; text-underline-offset: 7px; }
+.eo-pied .wp-block-site-title { font-weight: 900; }
+.eo-pied .wp-block-site-title a { text-decoration: none; }
+.eo-pied p a { white-space: nowrap; }
 
-/* Signe du logo devant le nom du site */
-.eo-tete .wp-block-site-title a { display: inline-flex; align-items: center; gap: .55rem; }
-.eo-tete .wp-block-site-title a::before { content: ""; width: 42px; height: 42px; flex: none; background: url(assets/logo.svg) center / contain no-repeat; }
+/* Fil d'articles et colonne de droite */
+.eo-cadre { display: grid; gap: 3rem; }
+.eo-cadre > * { margin: 0; min-width: 0; }
+@media (min-width: 980px) { .eo-cadre { grid-template-columns: minmax(0, 1fr) 330px; gap: 3.25rem; } }
+.eo-fil h1, .eo-fil h2 { text-wrap: balance; }
+.eo-fil .wp-block-post-template { list-style: none; margin: 0; padding: 0; }
+.eo-fil li.wp-block-post { margin: 0; }
+.eo-fil .wp-block-post-title a { color: inherit; text-decoration: none; }
+.eo-fil .wp-block-post-title a:hover { text-decoration: underline; text-decoration-color: var(--wp--preset--color--or); }
+.eo-texte > * { margin-block: 0 .45rem; }
+.eo-fil .wp-block-post-excerpt, .eo-fil .wp-block-post-excerpt__excerpt { margin-top: 0; margin-bottom: 0; }
+.eo-texte .wp-block-post-excerpt { margin-bottom: .45rem; }
+.eo-meta { display: flex; flex-wrap: wrap; gap: 0 .8rem; font-size: .95rem; color: var(--wp--preset--color--ardoise); }
+.eo-meta > * { margin: 0; }
+.eo-meta .taxonomy-category a { font-weight: 700; color: var(--wp--preset--color--prune); }
+.eo-fil .wp-block-post-featured-image { margin: 0; aspect-ratio: 16 / 9; overflow: hidden; background: var(--wp--preset--color--gris); }
+.eo-fil .wp-block-post-featured-image > a { display: block; height: 100%; }
+.eo-fil .wp-block-post-featured-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* Dernier article : l'illustration occupe toute la largeur */
-.eo-lead .wp-block-post-template { margin: 0; padding: 0; list-style: none; }
-.eo-lead li.wp-block-post { position: relative; display: grid; align-items: end; min-height: clamp(460px, 74vh, 700px); margin: 0; isolation: isolate; overflow: hidden; }
-.eo-lead .wp-block-post-featured-image { position: absolute; inset: 0; z-index: -1; margin: 0; }
-.eo-lead .wp-block-post-featured-image img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-.eo-lead .wp-block-post-featured-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #12142a 0, #12142a00 22%), linear-gradient(90deg, #12142ae6 0, #12142a99 38%, #12142a00 66%); }
-.eo-lead-texte { box-sizing: border-box; width: min(1240px, 100%); margin: 0 auto; padding: 7rem 20px 2.6rem; }
-.eo-lead-texte > * { max-width: 44rem; margin-block: 0 .7rem; }
-.eo-lead-texte > :last-child { margin-bottom: 0; }
-.eo-lead .wp-block-post-title { font-size: clamp(2.2rem, 4.6vw, 3.9rem); line-height: 1.08; text-wrap: balance; }
-.eo-lead .wp-block-post-title a { color: inherit; text-decoration: none; }
-.eo-lead .wp-block-post-title a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.eo-lead .wp-block-post-title a::after { content: ""; position: absolute; inset: 0; }
-.eo-lead .taxonomy-category { position: relative; z-index: 1; width: fit-content; }
-.eo-lead .wp-block-post-excerpt__excerpt { margin: 0; font-size: 1.25rem; line-height: 1.45; }
+.eo-tete-de-fil .eo-texte { padding-top: 1rem; }
+.eo-tete-de-fil .wp-block-post-title { font-size: clamp(2.1rem, 4.4vw, 3.1rem); line-height: 1; margin-bottom: .6rem; }
+.eo-tete-de-fil .wp-block-post-excerpt__excerpt { font-size: 1.2rem; line-height: 1.4; }
 
-/* Rubriques : une encre chacune */
-.taxonomy-category a { display: inline-block; padding: .1rem .7rem; border-radius: 4px; background: var(--wp--preset--color--or); color: #1b1508; font-weight: 700; text-decoration: none; }
-.taxonomy-category a[href*="tournois"] { background: #ff9aac; }
-.taxonomy-category a[href*="regles"] { background: #8fd0f5; }
-.taxonomy-category a:hover { text-decoration: underline; }
-
-/* Nouveautés */
-.eo-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 2rem; margin-bottom: 1.75rem; }
-.eo-entete > * { margin: 0; }
-.eo-toutes a, .eo-toutes a:visited { display: inline-block; padding: .6rem 0; color: var(--wp--preset--color--or); font-weight: 700; }
-.eo-articles li.wp-block-post { position: relative; margin: 0; }
-@media (max-width: 760px) {
-  .eo-lead .wp-block-post-featured-image img { object-position: 68% 40%; }
-  .eo-lead .wp-block-post-featured-image::after { background: linear-gradient(0deg, #12142a 12%, #12142ad9 45%, #12142a00 78%); }
-  .eo-lead-texte { padding-top: 13rem; }
+.eo-liste li.wp-block-post { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.25rem; align-items: start; padding: 1.4rem 0; border-top: 1px solid var(--wp--preset--color--trait); }
+.eo-liste li.wp-block-post:not(:has(> .wp-block-post-featured-image)) { grid-template-columns: minmax(0, 1fr); }
+.eo-liste .wp-block-post-title { font-size: 1.55rem; line-height: 1.1; }
+.eo-accueil .eo-liste { margin-top: 1.75rem; }
+.eo-toutes { margin: 0; padding-top: 1.4rem; border-top: 1px solid var(--wp--preset--color--trait); }
+.eo-toutes a { font-weight: 700; }
+@media (max-width: 600px) {
+  .eo-liste li.wp-block-post { grid-template-columns: 116px minmax(0, 1fr); gap: .9rem; }
+  .eo-liste .wp-block-post-featured-image { aspect-ratio: 1; }
+  .eo-liste .wp-block-post-title { font-size: 1.3rem; }
+  .eo-accueil .eo-liste .wp-block-post-excerpt { display: none; }
 }
-.eo-articles .wp-block-post > * { margin-block: 0 .5rem; }
-.eo-articles .wp-block-post-title a { text-decoration: none; color: inherit; }
-.eo-articles .wp-block-post-title a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.eo-articles .wp-block-post-excerpt__excerpt { margin: 0; }
-.eo-articles .wp-block-post-date { color: var(--wp--preset--color--brume); }
-.eo-articles .wp-block-post-featured-image { overflow: hidden; border-radius: 8px; aspect-ratio: 16 / 9; }
-.eo-articles .wp-block-post-featured-image a { display: block; height: 100%; }
-.eo-articles .wp-block-post-featured-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease-out; }
-.eo-articles li.wp-block-post:hover .wp-block-post-featured-image img { transform: scale(1.03); }
-@media (prefers-reduced-motion: reduce) { .eo-articles .wp-block-post-featured-image img { transition: none; } .eo-articles li.wp-block-post:hover .wp-block-post-featured-image img { transform: none; } }
-.eo-une .wp-block-post-template { display: grid; gap: 2.5rem 1.75rem; margin: 0; }
-.eo-une .wp-block-post-featured-image { margin-bottom: .9rem !important; }
-.eo-une .wp-block-post-title { font-size: 1.5rem; line-height: 1.18; text-wrap: balance; }
-@media (min-width: 640px) {
-  .eo-une .wp-block-post-template { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .eo-une li.wp-block-post { grid-column: span 3; }
-  .eo-une li.wp-block-post:nth-child(-n+2) .wp-block-post-title { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
-}
-@media (min-width: 900px) { .eo-une li.wp-block-post:nth-child(n+3) { grid-column: span 2; } }
-@media (min-width: 640px) and (max-width: 899px) { .eo-une li.wp-block-post:nth-child(5) { grid-column: 1 / -1; } }
 
-/* Liste de toutes les nouveautés : image à gauche */
-.eo-liste li.wp-block-post { border-top: 1px solid var(--wp--preset--color--voile); padding: 1.75rem 0; }
-@media (min-width: 640px) {
-  .eo-liste li.wp-block-post { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 1.75rem; }
-  .eo-liste li.wp-block-post > * { grid-column: 2; }
-  .eo-liste li.wp-block-post > .wp-block-post-featured-image { grid-column: 1; grid-row: 1 / span 4; align-self: start; margin: 0; }
-  .eo-liste li.wp-block-post:not(:has(> .wp-block-post-featured-image)) > * { grid-column: 1 / -1; }
-}
+/* Colonne de droite */
+.eo-cote { display: grid; gap: 2.5rem; align-content: start; }
+.eo-cote > * { margin: 0; }
+.eo-rubrique { font-size: 1.5rem; margin: 0; }
+.eo-cote:has(.eo-breves) { gap: 1rem; }
+.eo-cote .eo-breves + * { margin-top: 1.5rem; }
+.eo-breves .wp-block-post-template { list-style: none; margin: 0; padding: 0; }
+.eo-breves li.wp-block-post { margin: 0; padding: .7rem 0; border-top: 1px solid var(--wp--preset--color--trait); }
+.eo-breves .wp-block-post-title { margin: 0; font: 700 1.05rem/1.25 var(--wp--preset--font-family--texte); }
+.eo-breves .wp-block-post-title a { color: inherit; text-decoration: none; }
+.eo-breves .wp-block-post-title a:hover { text-decoration: underline; text-decoration-color: var(--wp--preset--color--or); }
+.eo-breves .wp-block-post-date { margin: .15rem 0 0; font-size: .9rem; color: var(--wp--preset--color--ardoise); }
 
 /* Un article */
-.eo-article .wp-block-post-title { text-wrap: balance; }
-.eo-article .wp-block-post-excerpt__excerpt { font-size: 1.3rem; line-height: 1.45; }
-.eo-article .wp-block-post-featured-image { margin-block: 1.75rem 2.25rem; }
-.eo-article .wp-block-post-featured-image img { width: 100%; border-radius: 8px; }
-.eo-article .taxonomy-category a { color: #1b1508; }
-
-/* Page de lecture : parchemin */
-.eo-page a { color: #7a4b00; }
-.eo-page .wp-block-list { padding-left: 1.3em; }
-.eo-page li { margin: .35em 0; }
+.eo-article > * { margin-block: 0 1rem; }
+.eo-article .wp-block-post-title { font-size: clamp(2.2rem, 4.6vw, 3.25rem); line-height: 1; }
+.eo-article .wp-block-post-excerpt__excerpt { font-size: 1.3rem; line-height: 1.4; }
+.eo-article > .eo-meta { margin-top: .8rem; }
+.eo-article .wp-block-post-featured-image { margin-block: 1.4rem 1.75rem; }
+.eo-article .wp-block-post-content { max-width: 43rem; font-size: 1.15rem; line-height: 1.6; }
+.eo-article .wp-block-list, .eo-page .wp-block-list { padding-left: 1.2em; }
+.eo-article .wp-block-post-content li, .eo-page li { margin: .35em 0; }

@@ -221,7 +221,7 @@ add_action( 'admin_enqueue_scripts', function ( $page ) {
 	wp_enqueue_style( 'encre-leaflet', ENCRE_URL . 'assets/leaflet/leaflet.css', array(), '1.9.4' );
 	wp_enqueue_script( 'encre-leaflet', ENCRE_URL . 'assets/leaflet/leaflet.js', array(), '1.9.4', true );
 	wp_enqueue_script( 'encre-admin', ENCRE_URL . 'assets/admin.js', array( 'encre-leaflet' ), ENCRE_VERSION, true );
-	wp_add_inline_style( 'encre-leaflet', '.encre-champs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px}.encre-champ{margin:.4em 0}.encre-champ label{display:block;font-weight:600;margin-bottom:4px}.encre-champ input,.encre-champ select{width:100%;max-width:none}#encre-carte-admin{height:340px;background:#12142a}' );
+	wp_add_inline_style( 'encre-leaflet', '.encre-champs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px}.encre-champ{margin:.4em 0}.encre-champ label{display:block;font-weight:600;margin-bottom:4px}.encre-champ input,.encre-champ select{width:100%;max-width:none}#encre-carte-admin{height:340px;background:#dfe6ec}' );
 } );
 
 add_filter( 'manage_tournoi_posts_columns', function ( $colonnes ) {

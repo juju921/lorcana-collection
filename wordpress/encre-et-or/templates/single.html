@@ -1,10 +1,27 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
-<!-- wp:group {"tagName":"main","className":"eo-page eo-article","backgroundColor":"parchemin","textColor":"encre","layout":{"type":"constrained"},"style":{"spacing":{"padding":{"top":"3.5rem","bottom":"4.5rem","left":"20px","right":"20px"}}}} -->
-<main class="wp-block-group eo-page eo-article has-encre-color has-parchemin-background-color has-text-color has-background" style="padding-top:3.5rem;padding-right:20px;padding-bottom:4.5rem;padding-left:20px"><!-- wp:post-terms {"term":"category"} /-->
-<!-- wp:post-title {"level":1} /-->
+<!-- wp:group {"tagName":"main","layout":{"type":"constrained"},"style":{"spacing":{"padding":{"top":"2rem","bottom":"4rem","left":"20px","right":"20px"}}}} -->
+<main class="wp-block-group" style="padding-top:2rem;padding-right:20px;padding-bottom:4rem;padding-left:20px"><!-- wp:group {"className":"eo-cadre","align":"wide","layout":{"type":"default"}} -->
+<div class="wp-block-group alignwide eo-cadre"><!-- wp:group {"className":"eo-fil eo-article","layout":{"type":"default"}} -->
+<div class="wp-block-group eo-fil eo-article"><!-- wp:post-title {"level":1} /-->
 <!-- wp:post-excerpt {"excerptLength":100} /-->
-<!-- wp:post-date {"fontSize":"petit"} /-->
-<!-- wp:post-featured-image {"align":"wide","sizeSlug":"full"} /-->
-<!-- wp:post-content {"layout":{"type":"constrained"}} /--></main>
+<!-- wp:group {"className":"eo-meta","layout":{"type":"default"}} -->
+<div class="wp-block-group eo-meta"><!-- wp:post-terms {"term":"category"} /--><!-- wp:post-date /--></div>
+<!-- /wp:group -->
+<!-- wp:post-featured-image {"sizeSlug":"full"} /-->
+<!-- wp:post-content {"layout":{"type":"default"}} /--></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"tagName":"aside","className":"eo-cote","layout":{"type":"default"}} -->
+<aside class="wp-block-group eo-cote"><!-- wp:heading {"className":"eo-rubrique"} -->
+<h2 class="wp-block-heading eo-rubrique">Derniers articles</h2>
+<!-- /wp:heading -->
+
+<!-- wp:query {"query":{"perPage":5,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":false,"sticky":"exclude"},"className":"eo-breves"} -->
+<div class="wp-block-query eo-breves"><!-- wp:post-template --><!-- wp:post-title {"isLink":true,"level":3} /--><!-- wp:post-date /--><!-- /wp:post-template --></div>
+<!-- /wp:query -->
+
+<!-- wp:encre/accueil-tournois /--></aside>
+<!-- /wp:group --></div>
+<!-- /wp:group --></main>
 <!-- /wp:group -->
 <!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

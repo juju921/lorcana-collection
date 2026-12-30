@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Encre Lorcana
  * Description:       Tournois Lorcana (carte du monde, liste, fiches) et catalogue des cartes avec prix en euros. Extension de fan, non officielle.
- * Version:           1.3.0
+ * Version:           2.0.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ENCRE_VERSION', '1.3.0' );
+define( 'ENCRE_VERSION', '2.0.0' );
 define( 'ENCRE_FICHIER', __FILE__ );
 define( 'ENCRE_DOSSIER', plugin_dir_path( __FILE__ ) );
 define( 'ENCRE_URL', plugin_dir_url( __FILE__ ) );
@@ -19,6 +19,7 @@ define( 'ENCRE_URL', plugin_dir_url( __FILE__ ) );
 require ENCRE_DOSSIER . 'inc/tournois.php';
 require ENCRE_DOSSIER . 'inc/cartes.php';
 require ENCRE_DOSSIER . 'inc/blocs.php';
+require ENCRE_DOSSIER . 'inc/couvertures.php';
 require ENCRE_DOSSIER . 'inc/installation.php';
 
 register_activation_hook( __FILE__, function () {

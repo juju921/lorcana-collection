@@ -49,7 +49,7 @@ function encre_page_admin() {
 		<?php encre_bouton_admin( 'cartes', 'Mettre à jour maintenant', false ); ?>
 
 		<h2>Images des cartes</h2>
-		<p>Les images appartiennent à Disney et Ravensburger. Si tu les coupes, le site affiche des vignettes aux couleurs des encres.</p>
+		<p>Les images appartiennent à Disney et Ravensburger. Si tu les coupes, le site affiche des vignettes aux couleurs des encres et les articles n’ont plus d’image.</p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="encre_images">
 			<?php wp_nonce_field( 'encre_images' ); ?>
@@ -91,7 +91,7 @@ encre_action_admin( 'images', function () {
 
 encre_action_admin( 'installer', function () {
 	$r = encre_installer();
-	return array( 'success', 'C’est prêt : ' . $r['tournois'] . ' tournois et ' . $r['articles'] . ' articles ajoutés, ' . $r['images'] . ' illustrations mises en place, ' . $r['completes'] . ' articles complétés avec des cartes, ' . number_format( $r['cartes'], 0, ',', ' ' ) . ' cartes au catalogue.' );
+	return array( 'success', 'C’est prêt : ' . $r['tournois'] . ' tournois et ' . $r['articles'] . ' articles ajoutés, ' . $r['completes'] . ' articles complétés avec des cartes, ' . number_format( $r['cartes'], 0, ',', ' ' ) . ' cartes au catalogue.' );
 } );
 
 /** Contenu déjà créé par l'installation, même mis à la corbeille. */
@@ -137,36 +137,11 @@ function encre_contenu_article( $a ) {
 		. encre_paragraphes( array_slice( $a['texte'], $a['apres'] ) );
 }
 
-/**
- * Met en avant l'illustration fournie pour un article de départ. Une seule fois :
- * une image choisie ou retirée ensuite dans l'admin n'est jamais remplacée.
- */
-function encre_illustrer( $id, $cle, $alt ) {
-	$source = ENCRE_DOSSIER . 'data/images/' . $cle . '.webp';
-	if ( get_post_meta( $id, '_encre_image', true ) || has_post_thumbnail( $id ) || ! file_exists( $source ) ) {
-		return false;
-	}
-	require_once ABSPATH . 'wp-admin/includes/image.php';
-	$f = wp_upload_bits( $cle . '.webp', null, file_get_contents( $source ) );
-	if ( ! empty( $f['error'] ) ) {
-		return false;
-	}
-	$image = wp_insert_attachment( array( 'post_title' => $alt, 'post_mime_type' => 'image/webp', 'post_status' => 'inherit' ), $f['file'], $id, true );
-	if ( is_wp_error( $image ) ) {
-		return false;
-	}
-	wp_update_attachment_metadata( $image, wp_generate_attachment_metadata( $image, $f['file'] ) );
-	update_post_meta( $image, '_wp_attachment_image_alt', $alt );
-	set_post_thumbnail( $id, $image );
-	update_post_meta( $id, '_encre_image', $image );
-	return true;
-}
-
 function encre_installer() {
 	if ( function_exists( 'set_time_limit' ) ) {
 		@set_time_limit( 300 );
 	}
-	$fait = array( 'tournois' => 0, 'articles' => 0, 'images' => 0, 'completes' => 0, 'cartes' => 0 );
+	$fait = array( 'tournois' => 0, 'articles' => 0, 'completes' => 0, 'cartes' => 0 );
 
 	// Pages. Une page du même nom déjà présente est réutilisée.
 	$pages = get_option( 'encre_pages', array() );
@@ -233,7 +208,6 @@ function encre_installer() {
 				wp_update_post( wp_slash( array( 'ID' => $deja, 'post_content' => encre_contenu_article( $a ) ) ) );
 				$fait['completes']++;
 			}
-			$fait['images'] += 'trash' !== get_post_status( $deja ) && encre_illustrer( $deja, $a['cle'], $a['image'] ) ? 1 : 0;
 			continue;
 		}
 		$rubrique = term_exists( $a['rubrique'], 'category' );
@@ -249,7 +223,9 @@ function encre_installer() {
 			'post_category' => is_wp_error( $rubrique ) ? array() : array( (int) $rubrique['term_id'] ),
 		) );
 		$fait['articles'] += $id ? 1 : 0;
-		$fait['images']   += $id && encre_illustrer( $id, $a['cle'], $a['image'] ) ? 1 : 0;
+		if ( $id ) {
+			update_post_meta( $id, '_encre_couverture', $a['couverture'] );
+		}
 	}
 
 	// Dates à la française si le réglage d'origine n'a pas été changé.
