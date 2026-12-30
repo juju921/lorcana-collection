@@ -23,4 +23,7 @@ Le bouton peut être relancé : il ajoute ce qui manque sans toucher aux contenu
 - **Tournois** : `outils/tournois.py` fabrique `data/tournois.json`. Sources : [Lorcana Player](https://lorcanaplayer.com/disney-lorcana-challenge-26-27-tracker/) et le [site officiel](https://www.disneylorcana.com/en-US/play/lorcana-challenge). Ensuite, les tournois se gèrent dans l'admin.
 - **Fond de carte** : Natural Earth (domaine public), préparé par `outils/monde.js`. Aucun service de carte n'est appelé sur le site public.
 
-Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cartes]`, `[encre-accueil-tournois]`, `[encre-chapitres]`.
+- **Illustrations** : dessins originaux, sans image Disney. `outils/illustrations.py` écrit les SVG, `outils/illustrations.js` les convertit en WebP. « Installer le site » les met en avant sur les six articles de départ. Un article sans image reçoit `encre-et-or/assets/defaut.webp`.
+- **Logo** : `outils/logos.py` dessine les trois propositions ; `encre-et-or/assets/logo.svg` est le signe affiché dans l'en-tête et l'onglet.
+
+Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cartes]`, `[encre-accueil-tournois]`, `[encre-cartes-vedettes]`, `[encre-chapitres]`.

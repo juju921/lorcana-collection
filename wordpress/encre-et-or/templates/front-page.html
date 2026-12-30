@@ -1,25 +1,35 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 <!-- wp:group {"tagName":"main","layout":{"type":"default"},"style":{"spacing":{"blockGap":"0"}}} -->
-<main class="wp-block-group"><!-- wp:group {"className":"eo-page eo-une eo-articles","backgroundColor":"parchemin","textColor":"encre","layout":{"type":"constrained"},"style":{"spacing":{"padding":{"top":"3.5rem","bottom":"3.5rem","left":"20px","right":"20px"}}}} -->
-<div class="wp-block-group eo-page eo-une eo-articles has-encre-color has-parchemin-background-color has-text-color has-background" style="padding-top:3.5rem;padding-right:20px;padding-bottom:3.5rem;padding-left:20px"><!-- wp:heading {"level":1,"className":"alignwide"} -->
-<h1 class="wp-block-heading alignwide">Les nouveautés Lorcana</h1>
-<!-- /wp:heading -->
-
-<!-- wp:query {"query":{"perPage":6,"postType":"post","order":"desc","orderBy":"date","inherit":false,"sticky":"exclude"},"align":"wide"} -->
-<div class="wp-block-query alignwide"><!-- wp:post-template --><!-- wp:post-featured-image {"isLink":true,"aspectRatio":"16/9","sizeSlug":"large"} /--><!-- wp:post-terms {"term":"category","fontSize":"petit"} /--><!-- wp:post-title {"isLink":true,"level":2} /--><!-- wp:post-excerpt {"excerptLength":60} /--><!-- wp:post-date {"fontSize":"petit"} /--><!-- /wp:post-template --></div>
+<main class="wp-block-group"><!-- wp:query {"query":{"perPage":1,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":false,"sticky":"exclude"},"className":"eo-lead"} -->
+<div class="wp-block-query eo-lead"><!-- wp:post-template --><!-- wp:post-featured-image {"sizeSlug":"full"} /--><!-- wp:group {"className":"eo-lead-texte","layout":{"type":"default"}} -->
+<div class="wp-block-group eo-lead-texte"><!-- wp:post-terms {"term":"category"} /--><!-- wp:post-title {"isLink":true,"level":1} /--><!-- wp:post-excerpt {"excerptLength":60} /--><!-- wp:post-date /--></div>
+<!-- /wp:group --><!-- /wp:post-template --></div>
 <!-- /wp:query -->
+
+<!-- wp:group {"className":"eo-une eo-articles","layout":{"type":"constrained"},"style":{"spacing":{"padding":{"top":"3.5rem","bottom":"4.5rem","left":"20px","right":"20px"}}}} -->
+<div class="wp-block-group eo-une eo-articles" style="padding-top:3.5rem;padding-right:20px;padding-bottom:4.5rem;padding-left:20px"><!-- wp:group {"align":"wide","className":"eo-entete","layout":{"type":"default"}} -->
+<div class="wp-block-group alignwide eo-entete"><!-- wp:heading -->
+<h2 class="wp-block-heading">Les nouveautés Lorcana</h2>
+<!-- /wp:heading -->
 
 <!-- wp:shortcode -->
 [encre-et-or-toutes-nouveautes]
 <!-- /wp:shortcode --></div>
 <!-- /wp:group -->
 
+<!-- wp:query {"query":{"perPage":5,"offset":1,"postType":"post","order":"desc","orderBy":"date","inherit":false,"sticky":"exclude"},"align":"wide"} -->
+<div class="wp-block-query alignwide"><!-- wp:post-template --><!-- wp:post-featured-image {"isLink":true,"sizeSlug":"large"} /--><!-- wp:post-terms {"term":"category","fontSize":"petit"} /--><!-- wp:post-title {"isLink":true,"level":3} /--><!-- wp:post-excerpt {"excerptLength":60} /--><!-- wp:post-date {"fontSize":"petit"} /--><!-- /wp:post-template --></div>
+<!-- /wp:query --></div>
+<!-- /wp:group -->
+
 <!-- wp:encre/accueil-tournois {"align":"full"} /-->
 
 <!-- wp:group {"layout":{"type":"constrained"},"style":{"spacing":{"padding":{"top":"3.5rem","bottom":"4rem","left":"20px","right":"20px"}}}} -->
 <div class="wp-block-group" style="padding-top:3.5rem;padding-right:20px;padding-bottom:4rem;padding-left:20px"><!-- wp:heading {"className":"alignwide"} -->
-<h2 class="wp-block-heading alignwide">Toutes les cartes, chapitre par chapitre</h2>
+<h2 class="wp-block-heading alignwide">Toutes les cartes</h2>
 <!-- /wp:heading -->
+
+<!-- wp:encre/cartes-vedettes {"align":"wide"} /-->
 
 <!-- wp:encre/chapitres {"align":"wide"} /--></div>
 <!-- /wp:group --></main>

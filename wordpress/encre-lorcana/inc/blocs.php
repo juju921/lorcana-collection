@@ -9,6 +9,7 @@ function encre_blocs() {
 		'fiche-tournoi'   => array( 'Infos du tournoi affiché', 'encre_bloc_fiche_tournoi' ),
 		'cartes'          => array( 'Catalogue des cartes', 'encre_bloc_cartes' ),
 		'accueil-tournois' => array( 'Accueil : carte et prochains tournois', 'encre_bloc_accueil' ),
+		'cartes-vedettes' => array( 'Cartes les plus chères du dernier chapitre', 'encre_bloc_vedettes' ),
 		'chapitres'       => array( 'Recherche de cartes et chapitres', 'encre_bloc_chapitres' ),
 	);
 }
@@ -437,6 +438,26 @@ function encre_fiche_carte( $c ) {
 	</article>
 	<?php
 	return ob_get_clean();
+}
+
+/** Les six cartes les plus chères du chapitre le plus récent. */
+function encre_bloc_vedettes() {
+	global $wpdb;
+	$sets = array_intersect_key( encre_cartes_sets(), encre_chapitres() );
+	if ( ! $sets ) {
+		return '';
+	}
+	$code   = (string) array_key_first( $sets );
+	$cartes = array_map( function ( $l ) {
+		return json_decode( $l, true );
+	}, $wpdb->get_col( $wpdb->prepare( 'SELECT donnees FROM ' . encre_cartes_table() . ' WHERE set_code = %s', $code ) ) );
+	$prix = function ( $c ) {
+		return (float) ( null !== $c['prix'] ? $c['prix'] : $c['foil'] );
+	};
+	usort( $cartes, function ( $a, $b ) use ( $prix ) {
+		return $prix( $b ) <=> $prix( $a );
+	} );
+	return '<div class="encre-vedettes"><div class="encre-vedettes-tete"><h3>Les plus chères de ' . esc_html( $sets[ $code ]['nom'] ) . '</h3><a href="' . esc_url( add_query_arg( array( 'set' => $code, 'tri' => 'prix' ), encre_page_url( 'cartes' ) ) ) . '">Voir le chapitre</a></div><ul class="encre-grille">' . implode( '', array_map( 'encre_vignette', array_slice( $cartes, 0, 6 ) ) ) . '</ul></div>';
 }
 
 function encre_bloc_chapitres() {

@@ -1,7 +1,7 @@
 /*
 Theme Name: Encre et Or
 Description: Thème nuit et or pour un site de fan sur Lorcana : nouveautés, tournois et cartes. Fonctionne avec l'extension Encre Lorcana. Non officiel.
-Version: 1.1.0
+Version: 1.2.0
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -21,31 +21,78 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--wp--preset--col
 .eo-tete nav a:hover, .eo-tete nav a[aria-current] { color: var(--wp--preset--color--or); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .eo-tete nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin: 0; padding: 0; }
 
+/* Signe du logo devant le nom du site */
+.eo-tete .wp-block-site-title a { display: inline-flex; align-items: center; gap: .55rem; }
+.eo-tete .wp-block-site-title a::before { content: ""; width: 42px; height: 42px; flex: none; background: url(assets/logo.svg) center / contain no-repeat; }
+
+/* Dernier article : l'illustration occupe toute la largeur */
+.eo-lead .wp-block-post-template { margin: 0; padding: 0; list-style: none; }
+.eo-lead li.wp-block-post { position: relative; display: grid; align-items: end; min-height: clamp(460px, 74vh, 700px); margin: 0; isolation: isolate; overflow: hidden; }
+.eo-lead .wp-block-post-featured-image { position: absolute; inset: 0; z-index: -1; margin: 0; }
+.eo-lead .wp-block-post-featured-image img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.eo-lead .wp-block-post-featured-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #12142a 0, #12142a00 22%), linear-gradient(90deg, #12142ae6 0, #12142a99 38%, #12142a00 66%); }
+.eo-lead-texte { box-sizing: border-box; width: min(1240px, 100%); margin: 0 auto; padding: 7rem 20px 2.6rem; }
+.eo-lead-texte > * { max-width: 44rem; margin-block: 0 .7rem; }
+.eo-lead-texte > :last-child { margin-bottom: 0; }
+.eo-lead .wp-block-post-title { font-size: clamp(2.2rem, 4.6vw, 3.9rem); line-height: 1.08; text-wrap: balance; }
+.eo-lead .wp-block-post-title a { color: inherit; text-decoration: none; }
+.eo-lead .wp-block-post-title a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.eo-lead .wp-block-post-title a::after { content: ""; position: absolute; inset: 0; }
+.eo-lead .taxonomy-category { position: relative; z-index: 1; width: fit-content; }
+.eo-lead .wp-block-post-excerpt__excerpt { margin: 0; font-size: 1.25rem; line-height: 1.45; }
+
+/* Rubriques : une encre chacune */
+.taxonomy-category a { display: inline-block; padding: .1rem .7rem; border-radius: 4px; background: var(--wp--preset--color--or); color: #1b1508; font-weight: 700; text-decoration: none; }
+.taxonomy-category a[href*="tournois"] { background: #ff9aac; }
+.taxonomy-category a[href*="regles"] { background: #8fd0f5; }
+.taxonomy-category a:hover { text-decoration: underline; }
+
 /* Nouveautés */
-.eo-articles .wp-block-post > * { margin-block: 0 .45rem; }
-.eo-articles .taxonomy-category a { text-decoration: none; font-weight: 700; }
+.eo-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 2rem; margin-bottom: 1.75rem; }
+.eo-entete > * { margin: 0; }
+.eo-toutes a, .eo-toutes a:visited { display: inline-block; padding: .6rem 0; color: var(--wp--preset--color--or); font-weight: 700; }
+.eo-articles li.wp-block-post { position: relative; margin: 0; }
+@media (max-width: 760px) {
+  .eo-lead .wp-block-post-featured-image img { object-position: 68% 40%; }
+  .eo-lead .wp-block-post-featured-image::after { background: linear-gradient(0deg, #12142a 12%, #12142ad9 45%, #12142a00 78%); }
+  .eo-lead-texte { padding-top: 13rem; }
+}
+.eo-articles .wp-block-post > * { margin-block: 0 .5rem; }
 .eo-articles .wp-block-post-title a { text-decoration: none; color: inherit; }
 .eo-articles .wp-block-post-title a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.eo-articles .wp-block-post-excerpt { margin-top: .5rem; }
 .eo-articles .wp-block-post-excerpt__excerpt { margin: 0; }
-.eo-une .wp-block-post-template { gap: 0 3rem; }
-.eo-une li.wp-block-post { border-top: 1px solid #1c204640; padding: 1.1rem 0; }
-.eo-une li.wp-block-post .wp-block-post-title { font-size: 1.6rem; line-height: 1.18; }
-.eo-articles .wp-block-post-featured-image { margin-bottom: .9rem; }
-.eo-articles .wp-block-post-featured-image img { border-radius: 6px; }
-.eo-page .eo-toutes a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.25rem; border-radius: 6px; background: #1c2046; color: #f5ecd8; font-weight: 700; text-decoration: none; }
-.eo-page .eo-toutes a:hover { background: #343a72; }
-/* Le dernier article en grand, deux à côté, les suivants sur une rangée de trois. */
-@media (min-width: 860px) {
-  .eo-une .wp-block-post-template { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
-  .eo-une li.wp-block-post { grid-column: span 2; }
-  .eo-une li.wp-block-post:first-child { grid-column: 1 / span 4; grid-row: 1 / span 2; }
-  .eo-une li.wp-block-post:nth-child(2), .eo-une li.wp-block-post:nth-child(3) { grid-column: 5 / span 2; }
-  .eo-une li.wp-block-post:nth-child(-n+2) { border-top: 0; padding-top: .3rem; }
-  .eo-une li.wp-block-post:first-child .wp-block-post-title { font-size: clamp(2.3rem, 4vw, 3.3rem); line-height: 1.1; }
-  .eo-une li.wp-block-post:first-child .wp-block-post-excerpt { font-size: 1.3rem; max-width: 34em; }
+.eo-articles .wp-block-post-date { color: var(--wp--preset--color--brume); }
+.eo-articles .wp-block-post-featured-image { overflow: hidden; border-radius: 8px; aspect-ratio: 16 / 9; }
+.eo-articles .wp-block-post-featured-image a { display: block; height: 100%; }
+.eo-articles .wp-block-post-featured-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease-out; }
+.eo-articles li.wp-block-post:hover .wp-block-post-featured-image img { transform: scale(1.03); }
+@media (prefers-reduced-motion: reduce) { .eo-articles .wp-block-post-featured-image img { transition: none; } .eo-articles li.wp-block-post:hover .wp-block-post-featured-image img { transform: none; } }
+.eo-une .wp-block-post-template { display: grid; gap: 2.5rem 1.75rem; margin: 0; }
+.eo-une .wp-block-post-featured-image { margin-bottom: .9rem !important; }
+.eo-une .wp-block-post-title { font-size: 1.5rem; line-height: 1.18; text-wrap: balance; }
+@media (min-width: 640px) {
+  .eo-une .wp-block-post-template { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .eo-une li.wp-block-post { grid-column: span 3; }
+  .eo-une li.wp-block-post:nth-child(-n+2) .wp-block-post-title { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
 }
-.eo-liste li.wp-block-post { border-top: 1px solid var(--wp--preset--color--voile); padding: 1.6rem 0; }
+@media (min-width: 900px) { .eo-une li.wp-block-post:nth-child(n+3) { grid-column: span 2; } }
+@media (min-width: 640px) and (max-width: 899px) { .eo-une li.wp-block-post:nth-child(5) { grid-column: 1 / -1; } }
+
+/* Liste de toutes les nouveautés : image à gauche */
+.eo-liste li.wp-block-post { border-top: 1px solid var(--wp--preset--color--voile); padding: 1.75rem 0; }
+@media (min-width: 640px) {
+  .eo-liste li.wp-block-post { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; gap: 0 1.75rem; }
+  .eo-liste li.wp-block-post > * { grid-column: 2; }
+  .eo-liste li.wp-block-post > .wp-block-post-featured-image { grid-column: 1; grid-row: 1 / span 4; align-self: start; margin: 0; }
+  .eo-liste li.wp-block-post:not(:has(> .wp-block-post-featured-image)) > * { grid-column: 1 / -1; }
+}
+
+/* Un article */
+.eo-article .wp-block-post-title { text-wrap: balance; }
+.eo-article .wp-block-post-excerpt__excerpt { font-size: 1.3rem; line-height: 1.45; }
+.eo-article .wp-block-post-featured-image { margin-block: 1.75rem 2.25rem; }
+.eo-article .wp-block-post-featured-image img { width: 100%; border-radius: 8px; }
+.eo-article .taxonomy-category a { color: #1b1508; }
 
 /* Page de lecture : parchemin */
 .eo-page a { color: #7a4b00; }
