@@ -516,3 +516,58 @@ add_shortcode( 'encre-montrer', function ( $attributs ) {
 	wp_enqueue_style( 'encre' );
 	return '<figure class="encre-citees"><ul>' . $html . '</ul>' . ( $a['legende'] ? '<figcaption>' . esc_html( $a['legende'] ) . '</figcaption>' : '' ) . '</figure>';
 } );
+
+/**
+ * [encre-deck titre="Jared Shorter" liste="4x10-56 3x14-22"] : le deck en images.
+ * Chaque carte s'écrit : nombre, x, chapitre, tiret, numéro.
+ */
+add_shortcode( 'encre-deck', function ( $attributs ) {
+	global $wpdb;
+	$a = shortcode_atts( array( 'titre' => '', 'liste' => '' ), $attributs );
+	preg_match_all( '/(\d{1,2})x(\w+)-(\w+)/', $a['liste'], $m, PREG_SET_ORDER );
+	$m = array_slice( $m, 0, 100 );
+	if ( ! $m ) {
+		return '';
+	}
+	$ou  = implode( ' OR ', array_fill( 0, count( $m ), '(set_code = %s AND numero = %s)' ) );
+	$val = array();
+	foreach ( $m as $l ) {
+		array_push( $val, $l[2], $l[3] );
+	}
+	$cartes = array();
+	foreach ( $wpdb->get_col( $wpdb->prepare( 'SELECT donnees FROM ' . encre_cartes_table() . " WHERE $ou", $val ) ) as $brut ) {
+		$c = json_decode( $brut, true );
+		$cartes[ $c['set'] . '-' . $c['numero'] ] = $c;
+	}
+	$html  = '';
+	$total = 0;
+	$prix  = 0;
+	$sans  = 0;
+	foreach ( $m as $l ) {
+		$total += (int) $l[1];
+		$cle    = $l[2] . '-' . $l[3];
+		if ( ! isset( $cartes[ $cle ] ) ) {
+			$sans++;
+			$html .= '<li>' . (int) $l[1] . ' × carte ' . esc_html( $cle ) . '</li>';
+			continue;
+		}
+		$c = $cartes[ $cle ];
+		if ( $c['prix'] ) {
+			$prix += $l[1] * $c['prix'];
+		} else {
+			$sans++;
+		}
+		$nom   = $c['nom'] . ( $c['version'] ? ' – ' . $c['version'] : '' );
+		$html .= '<li><a class="encre-vignette" href="' . esc_url( encre_carte_url( $c['slug'] ) ) . '" title="' . esc_attr( $nom ) . '" style="' . esc_attr( encre_fond_carte( $c['encres'] ) ) . '"><span class="encre-face"><b aria-hidden="true">' . esc_html( $c['nom'] ) . '</b><i aria-hidden="true">' . esc_html( (string) $c['version'] ) . '</i>';
+		if ( encre_images_actives() && $c['image']['normal'] ) {
+			$html .= '<img src="' . esc_url( $c['image']['normal'] ) . '" alt="" loading="lazy" onerror="this.remove()">';
+		}
+		$html .= '</span><span class="encre-fois">' . (int) $l[1] . '<span class="encre-invisible"> exemplaires de ' . esc_html( $nom ) . '</span></span></a></li>';
+	}
+	wp_enqueue_style( 'encre' );
+	$resume = $total . ' cartes';
+	if ( $prix && ! $sans ) {
+		$resume .= ', environ ' . number_format( $prix, 0, ',', ' ' ) . ' € au prix Cardmarket du jour';
+	}
+	return '<section class="encre-deck">' . ( $a['titre'] ? '<h2>' . esc_html( $a['titre'] ) . '</h2>' : '' ) . '<p>' . esc_html( $resume ) . '</p><ul>' . $html . '</ul></section>';
+} );

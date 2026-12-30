@@ -29,3 +29,8 @@ Le bouton peut être relancé : il ajoute ce qui manque sans toucher aux contenu
 **Montrer des cartes dans un article** : bloc « Code court » avec `[encre-montrer cartes="13-106, 6-93" legende="…"]`, chapitre puis numéro de la carte. Les interdictions absentes de la source sont dans `encre_interdictions()`.
 
 Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cartes]`, `[encre-accueil-tournois]`, `[encre-cartes-vedettes]`, `[encre-chapitres]`.
+
+## Decks et brouillons d'actualité
+
+- `[encre-deck titre="…" liste="4x10-56 3x14-22"]` affiche un deck en images. `outils/decks.py < liste.txt` convertit une liste anglaise en références et s'arrête si une carte est introuvable.
+- `actus.json` contient les articles proposés par la veille, au format de `encre-lorcana/data/articles.json`. Un deck s'y écrit `{"deck": "titre", "liste": "4x10-56 …"}` dans `texte`. Chaque site lit ce fichier une fois par jour sur `main` et sur la branche de travail, et ajoute les nouveaux articles **en brouillon**. Ne pas réutiliser une `cle`.

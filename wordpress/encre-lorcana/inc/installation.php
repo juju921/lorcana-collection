@@ -34,6 +34,8 @@ function encre_page_admin() {
 		<?php endif; ?>
 		<?php encre_bouton_admin( 'installer', $faite ? 'Ajouter ce qui manque' : 'Installer le site', ! $faite ); ?>
 
+		<?php encre_actus_admin(); ?>
+
 		<h2>Cartes et prix</h2>
 		<p>
 			<?php if ( $etat['nombre'] ) : ?>
@@ -115,7 +117,12 @@ function encre_creer( $cle, $donnees ) {
 function encre_paragraphes( $lignes ) {
 	$html = '';
 	foreach ( (array) $lignes as $l ) {
-		if ( is_array( $l ) ) {
+		if ( isset( $l['deck'] ) && is_array( $l ) ) {
+			$propre = function ( $x ) {
+				return str_replace( array( '"', '[', ']', '<', '>' ), '', (string) $x );
+			};
+			$html .= "<!-- wp:shortcode -->\n[encre-deck titre=\"" . $propre( $l['deck'] ) . '" liste="' . $propre( isset( $l['liste'] ) ? $l['liste'] : '' ) . "\"]\n<!-- /wp:shortcode -->\n\n";
+		} elseif ( is_array( $l ) ) {
 			$html .= "<!-- wp:list -->\n<ul class=\"wp-block-list\">" . implode( '', array_map( function ( $x ) {
 				return '<!-- wp:list-item --><li>' . esc_html( $x ) . '</li><!-- /wp:list-item -->';
 			}, $l ) ) . "</ul>\n<!-- /wp:list -->\n\n";
@@ -135,6 +142,24 @@ function encre_contenu_article( $a ) {
 	return encre_paragraphes( array_slice( $a['texte'], 0, $a['apres'] ) )
 		. "<!-- wp:shortcode -->\n" . $code . "\n<!-- /wp:shortcode -->\n\n"
 		. encre_paragraphes( array_slice( $a['texte'], $a['apres'] ) );
+}
+
+/** Crée un article au format de data/articles.json, avec sa rubrique et la carte qui l'illustre. */
+function encre_creer_article( $a, $reglages ) {
+	$rubrique = term_exists( $a['rubrique'], 'category' );
+	$rubrique = $rubrique ? $rubrique : wp_insert_term( $a['rubrique'], 'category' );
+	$id       = encre_creer( 'article-' . $a['cle'], $reglages + array(
+		'post_type'     => 'post',
+		'post_title'    => $a['titre'],
+		'post_name'     => $a['cle'],
+		'post_excerpt'  => $a['chapo'],
+		'post_content'  => encre_contenu_article( $a ),
+		'post_category' => is_wp_error( $rubrique ) ? array() : array( (int) $rubrique['term_id'] ),
+	) );
+	if ( $id && ! empty( $a['couverture'] ) ) {
+		update_post_meta( $id, '_encre_couverture', $a['couverture'] );
+	}
+	return $id;
 }
 
 function encre_installer() {
@@ -210,22 +235,7 @@ function encre_installer() {
 			}
 			continue;
 		}
-		$rubrique = term_exists( $a['rubrique'], 'category' );
-		$rubrique = $rubrique ? $rubrique : wp_insert_term( $a['rubrique'], 'category' );
-		$date     = $a['date'] . ' 09:00:00';
-		$id       = encre_creer( 'article-' . $a['cle'], array(
-			'post_type'     => 'post',
-			'post_title'    => $a['titre'],
-			'post_name'     => $a['cle'],
-			'post_excerpt'  => $a['chapo'],
-			'post_content'  => encre_contenu_article( $a ),
-			'post_date'     => $date,
-			'post_category' => is_wp_error( $rubrique ) ? array() : array( (int) $rubrique['term_id'] ),
-		) );
-		$fait['articles'] += $id ? 1 : 0;
-		if ( $id ) {
-			update_post_meta( $id, '_encre_couverture', $a['couverture'] );
-		}
+		$fait['articles'] += encre_creer_article( $a, array( 'post_date' => $a['date'] . ' 09:00:00' ) ) ? 1 : 0;
 	}
 
 	// Dates à la française si le réglage d'origine n'a pas été changé.
