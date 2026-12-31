@@ -18,13 +18,16 @@ function encre_champs_tournoi() {
 		'type'      => array( 'Type de tournoi', 'type', '' ),
 		'debut'     => array( 'Premier jour', 'date', '' ),
 		'fin'       => array( 'Dernier jour', 'date', 'Laisse vide si le tournoi dure un seul jour.' ),
+		'heure'     => array( 'Heure de début', 'time', '' ),
 		'lieu'      => array( 'Lieu', 'text', 'Exemple : Eurexpo Lyon' ),
+		'adresse'   => array( 'Adresse', 'text', '' ),
 		'ville'     => array( 'Ville', 'text', '' ),
 		'pays'      => array( 'Pays', 'text', '' ),
 		'lat'       => array( 'Latitude', 'coord', '' ),
 		'lng'       => array( 'Longitude', 'coord', '' ),
 		'format'    => array( 'Format de jeu', 'text', 'Exemple : Core, Infinity, paquet scellé' ),
 		'capacite'  => array( 'Nombre de places', 'text', '' ),
+		'prix'      => array( 'Prix d’entrée', 'text', '' ),
 		'lien'      => array( 'Lien d’inscription', 'url', '' ),
 		'joueurs'   => array( 'Joueurs présents', 'text', 'À remplir après le tournoi.' ),
 		'vainqueur' => array( 'Vainqueur', 'text', 'À remplir après le tournoi.' ),
@@ -74,6 +77,8 @@ function encre_nettoyer_champ( $cle, $valeur ) {
 			$valeur = str_replace( ',', '.', $valeur );
 			$max    = 'lat' === $cle ? 90 : 180;
 			return is_numeric( $valeur ) && abs( (float) $valeur ) <= $max ? (string) round( (float) $valeur, 5 ) : '';
+		case 'time':
+			return preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $valeur ) ? $valeur : '';
 		case 'url':
 			return esc_url_raw( $valeur, array( 'http', 'https' ) );
 	}

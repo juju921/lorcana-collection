@@ -39,6 +39,14 @@ Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cart
 
 `encre-lorcana/data/produits.json` décrit la page Produits : 9 types de produits et 16 chapitres. Une entrée avec `set` est un chapitre. « Ajouter ce qui manque » crée une sous-page par nouvelle entrée et ne touche pas aux pages existantes. Dans `texte`, une ligne qui commence par `## ` est un intertitre. `photos` liste les photos du site officiel, sous la forme [légende, chemin après `wp-content/uploads/`]. Elles ne sont pas copiées ici et suivent le réglage des images. Un chapitre sans photo prend celle du `displays.json` de l'appli. Une page que personne n'a modifiée suit les corrections de ce fichier.
 
+## Decks, prix, débutants et tournois proposés
+
+- **Decks et méta** (`inc/decks.php`) : lit les `[encre-deck]` de tous les articles publiés. Un nouvel article avec des listes y arrive tout seul. Le tournoi vient du titre de l'article, avant les deux-points.
+- **Prix** (`inc/prix.php`) : relit chaque jour `history/<chapitre>.json` et compare le dernier relevé à celui de sept jours avant. Les courbes des fiches gardent 90 relevés dans `uploads/encre-lorcana/`.
+- **Débuter** (`data/debuter.json`) : texte de départ, modifiable ensuite dans WordPress.
+- **Proposer un tournoi** (`inc/proposer.php`) : crée un tournoi en attente et prévient l'administrateur par e-mail. Protégé par un champ piège, un délai et une limite par connexion. L'e-mail du visiteur est effacé après la relecture ou 90 jours.
+- **Autour de moi** : la position reste dans le navigateur.
+
 ## Règles
 
 `encre-lorcana/data/regles.json` est le texte de départ de la page Règles. Une fois créée, elle se modifie dans WordPress.

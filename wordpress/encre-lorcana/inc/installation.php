@@ -28,7 +28,7 @@ function encre_page_admin() {
 		<?php endif; ?>
 
 		<h2><?php echo $faite ? 'Contenu de départ' : 'Installer le site'; ?></h2>
-		<p>Ce bouton crée les pages Accueil, Tournois, Cartes, Produits, Règles et Nouveautés, un brouillon de mentions légales, les tournois 2026 et 2027 et les premiers articles. Il règle aussi la page d’accueil et les adresses du site.</p>
+		<p>Ce bouton crée les pages Accueil, Nouveautés, Decks, Tournois, Cartes, Prix, Produits, Débuter et Règles, le formulaire pour proposer un tournoi, un brouillon de mentions légales, les tournois 2026 et 2027 et les premiers articles. Il règle aussi la page d’accueil et les adresses du site.</p>
 		<?php if ( $faite ) : ?>
 			<p>Déjà fait. Tu peux le relancer : il ajoute seulement ce qui manque et ne modifie pas ce que tu as changé.</p>
 		<?php endif; ?>
@@ -220,6 +220,10 @@ function encre_installer() {
 		'cartes'     => array( 'Cartes', '<!-- wp:encre/cartes {"align":"wide"} /-->', 'publish' ),
 		'produits'   => array( 'Produits', encre_paragraphes( array( 'Boosters, coffrets, decks et livres : ce qu’il y a dans chaque boîte, à qui elle convient et quand elle est sortie. Ce site ne vend rien. Les prix sont indicatifs.' ) ) . '<!-- wp:encre/produits {"align":"wide"} /-->', 'publish' ),
 		'regles'     => array( 'Règles', encre_paragraphes( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/regles.json' ), true ) ), 'publish' ),
+		'decks'      => array( 'Decks et méta', encre_paragraphes( array( 'Les decks qui ont marqué les tournois, avec leur prix du jour et la liste à copier.' ) ) . '<!-- wp:encre/decks {"align":"wide"} /-->', 'publish' ),
+		'prix'       => array( 'Prix de la semaine', encre_paragraphes( array( 'Les cartes qui montent et celles qui baissent depuis sept jours.' ) ) . '<!-- wp:encre/prix {"align":"wide"} /-->', 'publish' ),
+		'debuter'    => array( 'Débuter à Lorcana', encre_paragraphes( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/debuter.json' ), true ) ), 'publish' ),
+		'proposer-un-tournoi' => array( 'Propose ton tournoi', encre_paragraphes( array( 'Boutique, association ou groupe de joueurs : ajoute ton tournoi à la carte. Chaque proposition est relue avant d’être publiée.' ) ) . '<!-- wp:encre/proposer /-->', 'publish' ),
 		'nouveautes' => array( 'Nouveautés', '', 'publish' ),
 		'mentions-legales' => array( 'Mentions légales', encre_paragraphes( array(
 			'Brouillon à compléter avant la mise en ligne.',
@@ -236,8 +240,8 @@ function encre_installer() {
 		$existe = get_page_by_path( $cle );
 		if ( $existe ) {
 			$pages[ $cle ] = $existe->ID;
-			$bloc          = 'encre/' . $cle;
-			if ( $m[1] && in_array( $cle, array( 'tournois', 'cartes', 'produits' ), true ) && ! has_block( $bloc, $existe ) ) {
+			$bloc          = 'encre/' . ( 'proposer-un-tournoi' === $cle ? 'proposer' : $cle );
+			if ( $m[1] && in_array( $cle, array( 'tournois', 'cartes', 'produits', 'decks', 'prix', 'proposer-un-tournoi' ), true ) && ! has_block( $bloc, $existe ) ) {
 				wp_update_post( wp_slash( array( 'ID' => $existe->ID, 'post_content' => $existe->post_content . "\n\n" . $m[1] ) ) );
 			}
 			continue;
@@ -285,6 +289,17 @@ function encre_installer() {
 		$fait['articles'] += encre_creer_article( $a, array( 'post_date' => $a['date'] . ' 09:00:00' ) ) ? 1 : 0;
 	}
 
+	// Version 2.4 : l'article sur Melbourne montrait la liste du finaliste à la place de celle du vainqueur.
+	$deja = encre_deja_la( 'article-decks-challenge-melbourne-2026' );
+	if ( $deja ) {
+		$tete  = '[encre-deck titre="Dillon LeDuc, vainqueur, Ambre/Émeraude" liste="';
+		$texte = get_post( $deja )->post_content;
+		$juste = str_replace( $tete . '4x5-153 4x8-52 4x6-163 4x5-157 1x5-59 4x10-66 4x10-60 4x8-81 4x9-45 4x6-53 3x7-49 4x5-48 4x10-56 4x11-163 4x10-55 4x9-151"', $tete . '4x9-78 4x5-16 4x10-73 4x8-33 2x7-100 4x6-73 4x11-13 4x6-2 3x10-19 3x9-90 4x7-110 3x10-28 4x11-20 3x5-100 4x7-28 4x7-10 2x9-97"', $texte );
+		if ( $juste !== $texte ) {
+			wp_update_post( wp_slash( array( 'ID' => $deja, 'post_content' => $juste ) ) );
+		}
+	}
+
 	// Dates à la française si le réglage d'origine n'a pas été changé.
 	if ( 'F j, Y' === get_option( 'date_format' ) ) {
 		update_option( 'date_format', 'j F Y' );
@@ -297,6 +312,7 @@ function encre_installer() {
 	if ( is_wp_error( $etat ) && ( ! encre_cartes_etat()['nombre'] || ! file_exists( $dossier['basedir'] . '/encre-lorcana/textes.json' ) ) ) {
 		$etat = encre_cartes_mettre_a_jour( false );
 	}
+	encre_prix_suivre();
 	$fait['cartes'] = (int) encre_cartes_etat()['nombre'];
 
 	if ( ! get_option( 'permalink_structure' ) || false !== strpos( get_option( 'permalink_structure' ), '%year%' ) ) {

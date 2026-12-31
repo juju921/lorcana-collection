@@ -290,3 +290,68 @@
 .encre-boite:has(img) > b { visibility: hidden; }
 .eo-page .encre-sommaire.wp-block-list { padding: .8rem 0; }
 .eo-page .encre-sommaire li { margin: 0; padding: .2rem 0; }
+
+/* Decks et méta */
+.encre-decks, .encre-page-prix, .encre-proposer, .encre-courbe { color: var(--e-texte); }
+.encre-decks *, .encre-page-prix *, .encre-proposer * { box-sizing: border-box; }
+.encre-decks ol { list-style: none; margin: 0; padding: 0; }
+.encre-decks .encre-puces .encre-hex path { fill: currentColor; }
+.encre-decks .encre-puces input:checked + span { background: var(--e-texte); border-color: var(--e-texte); color: var(--e-fond); }
+.encre-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3.5rem; margin: 1.5rem 0 3rem; }
+.encre-meta[hidden], .encre-ligne-deck[hidden] { display: none; }
+.encre-decks h2 { margin: 0 0 1rem; font-size: 1.75rem; }
+.encre-barres li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; padding: .5rem 0; }
+.encre-barre-nom .encre-hex + .encre-hex { margin-left: -.25em; }
+.encre-barre-piste { grid-column: 1 / -1; height: 10px; background: var(--e-gris); }
+.encre-barre-piste span { display: block; height: 100%; background: var(--e-texte); border-radius: 0 4px 4px 0; }
+.encre-plus-vues a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: .8rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--e-trait); color: var(--e-doux); font-size: .95rem; line-height: 1.25; text-decoration: none; }
+.encre-plus-vues a b { display: block; font-size: 1.05rem; color: var(--e-texte); }
+.encre-plus-vues a strong { color: var(--e-texte); white-space: nowrap; }
+.encre-plus-vues a:hover b { text-decoration: underline; }
+.encre-ligne-deck { display: grid; grid-template-columns: 208px minmax(0, 1fr) 8.5rem auto; gap: .5rem 1.5rem; align-items: center; padding: 1rem 0; border-top: 1px solid var(--e-trait); }
+.encre-ligne-deck p, .encre-ligne-deck h3 { margin: 0; }
+.encre-deck-minis { display: flex; gap: 4px; }
+.encre-deck-minis .encre-mini { width: 49px; }
+.encre-ligne-deck .encre-quoi .encre-hex { margin-right: .2em; }
+.encre-ligne-deck .encre-quoi .encre-hex:last-of-type { margin-right: .4em; }
+.encre-deck-prix b { display: block; font: 800 1.6rem/1.1 var(--e-titre); }
+.encre-deck-prix span { font-size: .9rem; color: var(--e-doux); white-space: nowrap; }
+.encre-copier { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.encre-copier .encre-bouton { padding: .4rem .9rem; border-width: 1px; font-weight: 600; font-size: .95rem; }
+.encre-copier [role=status] { font-weight: 700; }
+.encre-copier [role=status]:empty { display: none; }
+@media (max-width: 1100px) { .encre-ligne-deck { grid-template-columns: minmax(0, 1fr) auto; } .encre-deck-minis { display: none; } .encre-copier { grid-column: 1 / -1; } }
+@media (max-width: 780px) { .encre-meta, .encre-mouvements { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* Prix */
+.encre-page-prix .encre-onglets { display: inline-flex; }
+.encre-page-prix .encre-onglets a { display: flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 3px; font-weight: 700; color: inherit; text-decoration: none; }
+.encre-page-prix .encre-onglets a[aria-current] { background: var(--e-texte); color: var(--e-fond); }
+.encre-mouvements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3.5rem; }
+.encre-page-prix .encre-vedettes { margin-top: 1rem; }
+.encre-page-prix .encre-vedettes li i { display: block; font-style: normal; font-weight: 400; font-size: .9rem; color: var(--e-doux); }
+.encre-page-prix .encre-vedettes li strong { text-align: right; font-size: 1.15rem; }
+.encre-courbe { margin: 2rem 0; }
+.encre-courbe h2 { margin: 0; font-size: 1.4rem; }
+.encre-courbe p { margin: .2rem 0 .6rem; }
+.encre-courbe svg { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--e-trait); overflow: visible; }
+.encre-courbe polyline { fill: none; stroke: var(--e-texte); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.encre-courbe rect { fill: transparent; }
+.encre-courbe circle { fill: var(--e-or); stroke: var(--e-texte); stroke-width: 2; opacity: 0; }
+.encre-courbe g:hover circle, .encre-courbe g:last-of-type circle { opacity: 1; }
+.encre-courbe .encre-courbe-dates { display: flex; justify-content: space-between; margin: .3rem 0 0; font-size: .9rem; color: var(--e-doux); }
+
+/* Proposer un tournoi */
+.encre-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1.25rem !important; padding-bottom: 1.25rem !important; background: var(--e-gris); }
+.encre-proposer-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; }
+.encre-proposer p { margin: 0 0 1rem; }
+.encre-proposer-champs p { margin: 0; }
+.encre-proposer-champs + p { margin-top: 1rem; }
+.encre-proposer label { display: block; margin-bottom: .3rem; font-weight: 700; }
+.encre-proposer input, .encre-proposer textarea { width: 100%; min-height: 44px; padding: .5rem .8rem; font: inherit; color: var(--e-texte); background: var(--e-gris); border: 1px solid var(--e-bord); border-radius: 3px; }
+.encre-proposer input:focus-visible, .encre-proposer textarea:focus-visible { outline: 3px solid var(--e-texte); outline-offset: 2px; }
+.encre-proposer small { display: block; margin-top: .3rem; font-size: .9rem; color: var(--e-doux); }
+.encre-avis { padding: 1rem 1.25rem; background: var(--e-gris); border: 2px solid #24803f; border-radius: 3px; }
+.encre-avis--erreur { margin-bottom: 1.5rem; border-color: #c42a44; }
+.encre-avis ul { margin: 0; padding-left: 1.2rem; }
+@media (max-width: 600px) { .encre-proposer-champs { grid-template-columns: minmax(0, 1fr); } }

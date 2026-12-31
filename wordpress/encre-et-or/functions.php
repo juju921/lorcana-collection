@@ -15,13 +15,13 @@ add_action( 'after_setup_theme', function () {
 function encre_et_or_menu() {
 	$pages = get_option( 'encre_pages', array() );
 	$liens = array();
-	foreach ( array( 'nouveautes' => 'Nouveautés', 'tournois' => 'Tournois', 'cartes' => 'Cartes', 'produits' => 'Produits', 'regles' => 'Règles' ) as $cle => $nom ) {
+	foreach ( array( 'nouveautes' => 'Nouveautés', 'decks' => 'Decks', 'tournois' => 'Tournois', 'cartes' => 'Cartes', 'prix' => 'Prix', 'produits' => 'Produits', 'debuter' => 'Débuter', 'regles' => 'Règles' ) as $cle => $nom ) {
 		$id = isset( $pages[ $cle ] ) ? (int) $pages[ $cle ] : 0;
 		if ( $id && 'publish' === get_post_status( $id ) ) {
 			$actif   = ( 'nouveautes' === $cle && ( is_home() || is_singular( 'post' ) || is_category() ) )
 				|| ( 'nouveautes' !== $cle && is_page( $id ) )
 				|| ( 'produits' === $cle && is_page() && wp_get_post_parent_id( get_queried_object_id() ) === $id )
-				|| ( 'tournois' === $cle && is_singular( 'tournoi' ) );
+				|| ( 'tournois' === $cle && ( is_singular( 'tournoi' ) || is_page( isset( $pages['proposer-un-tournoi'] ) ? (int) $pages['proposer-un-tournoi'] : -1 ) ) );
 			$liens[] = '<li><a href="' . esc_url( get_permalink( $id ) ) . '"' . ( $actif ? ' aria-current="page"' : '' ) . '>' . esc_html( $nom ) . '</a></li>';
 		}
 	}
