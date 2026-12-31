@@ -10,6 +10,7 @@ function encre_blocs() {
 		'cartes'          => array( 'Catalogue des cartes', 'encre_bloc_cartes' ),
 		'accueil-tournois' => array( 'Accueil : carte et prochains tournois', 'encre_bloc_accueil' ),
 		'cartes-vedettes' => array( 'Cartes les plus chères du dernier chapitre', 'encre_bloc_vedettes' ),
+		'produits'        => array( 'Produits : sommaire', 'encre_bloc_produits' ),
 		'chapitres'       => array( 'Recherche de cartes et chapitres', 'encre_bloc_chapitres' ),
 	);
 }
@@ -439,14 +440,17 @@ function encre_fiche_carte( $c ) {
 	return ob_get_clean();
 }
 
-/** Les six cartes les plus chères du chapitre le plus récent. */
-function encre_bloc_vedettes() {
+/** Les six cartes les plus chères d'un chapitre, le plus récent par défaut. */
+function encre_bloc_vedettes( $code = '' ) {
 	global $wpdb;
 	$sets = array_intersect_key( encre_cartes_sets(), encre_chapitres() );
 	if ( ! $sets ) {
 		return '';
 	}
-	$code   = (string) array_key_first( $sets );
+	$code   = '' === $code ? (string) array_key_first( $sets ) : (string) $code;
+	if ( ! isset( $sets[ $code ] ) ) {
+		return '';
+	}
 	$cartes = array_map( function ( $l ) {
 		return json_decode( $l, true );
 	}, $wpdb->get_col( $wpdb->prepare( 'SELECT donnees FROM ' . encre_cartes_table() . ' WHERE set_code = %s', $code ) ) );

@@ -28,7 +28,7 @@ function encre_page_admin() {
 		<?php endif; ?>
 
 		<h2><?php echo $faite ? 'Contenu de départ' : 'Installer le site'; ?></h2>
-		<p>Ce bouton crée les pages Accueil, Tournois, Cartes et Nouveautés, un brouillon de mentions légales, les tournois 2026 et 2027 et les premiers articles. Il règle aussi la page d’accueil et les adresses du site.</p>
+		<p>Ce bouton crée les pages Accueil, Tournois, Cartes, Produits et Nouveautés, un brouillon de mentions légales, les tournois 2026 et 2027 et les premiers articles. Il règle aussi la page d’accueil et les adresses du site.</p>
 		<?php if ( $faite ) : ?>
 			<p>Déjà fait. Tu peux le relancer : il ajoute seulement ce qui manque et ne modifie pas ce que tu as changé.</p>
 		<?php endif; ?>
@@ -62,6 +62,17 @@ function encre_page_admin() {
 	<?php
 }
 
+/** Après une mise à jour : rappel sur toutes les pages de l'administration tant que le nouveau contenu n'est pas ajouté. */
+add_action( 'admin_notices', function () {
+	$ecran = get_current_screen();
+	if ( ! current_user_can( 'manage_options' ) || ENCRE_VERSION === get_option( 'encre_contenu' ) || ( $ecran && 'toplevel_page_encre-lorcana' === $ecran->id ) ) {
+		return;
+	}
+	echo '<div class="notice notice-info"><p><b>Encre Lorcana : du nouveau contenu est prêt.</b> Ce bouton ajoute les pages et les articles qui manquent, sans toucher à ce que tu as modifié.</p>';
+	encre_bouton_admin( 'installer', 'Ajouter le nouveau contenu', true );
+	echo '<p></p></div>';
+} );
+
 function encre_bouton_admin( $action, $texte, $principal ) {
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="encre_' . esc_attr( $action ) . '">';
 	wp_nonce_field( 'encre_' . $action );
@@ -93,7 +104,7 @@ encre_action_admin( 'images', function () {
 
 encre_action_admin( 'installer', function () {
 	$r = encre_installer();
-	return array( 'success', 'C’est prêt : ' . $r['tournois'] . ' tournois et ' . $r['articles'] . ' articles ajoutés, ' . $r['completes'] . ' articles complétés avec des cartes, ' . number_format( $r['cartes'], 0, ',', ' ' ) . ' cartes au catalogue.' );
+	return array( 'success', 'C’est prêt : ' . $r['tournois'] . ' tournois, ' . $r['articles'] . ' articles et ' . $r['produits'] . ' pages de produits ajoutés, ' . $r['completes'] . ' articles complétés avec des cartes, ' . number_format( $r['cartes'], 0, ',', ' ' ) . ' cartes au catalogue.' );
 } );
 
 /** Contenu déjà créé par l'installation, même mis à la corbeille. */
@@ -126,6 +137,8 @@ function encre_paragraphes( $lignes ) {
 			$html .= "<!-- wp:list -->\n<ul class=\"wp-block-list\">" . implode( '', array_map( function ( $x ) {
 				return '<!-- wp:list-item --><li>' . esc_html( $x ) . '</li><!-- /wp:list-item -->';
 			}, $l ) ) . "</ul>\n<!-- /wp:list -->\n\n";
+		} elseif ( 0 === strpos( $l, '## ' ) ) {
+			$html .= "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">" . esc_html( substr( $l, 3 ) ) . "</h2>\n<!-- /wp:heading -->\n\n";
 		} elseif ( '' !== $l ) {
 			$html .= "<!-- wp:paragraph -->\n<p>" . wp_kses( $l, array( 'a' => array( 'href' => array() ) ) ) . "</p>\n<!-- /wp:paragraph -->\n\n";
 		}
@@ -166,7 +179,7 @@ function encre_installer() {
 	if ( function_exists( 'set_time_limit' ) ) {
 		@set_time_limit( 300 );
 	}
-	$fait = array( 'tournois' => 0, 'articles' => 0, 'completes' => 0, 'cartes' => 0 );
+	$fait = array( 'tournois' => 0, 'articles' => 0, 'completes' => 0, 'cartes' => 0, 'produits' => 0 );
 
 	// Pages. Une page du même nom déjà présente est réutilisée.
 	$pages = get_option( 'encre_pages', array() );
@@ -174,6 +187,7 @@ function encre_installer() {
 		'accueil'    => array( 'Accueil', '', 'publish' ),
 		'tournois'   => array( 'Tournois', '<!-- wp:encre/tournois {"align":"full"} /-->', 'publish' ),
 		'cartes'     => array( 'Cartes', '<!-- wp:encre/cartes {"align":"wide"} /-->', 'publish' ),
+		'produits'   => array( 'Produits', encre_paragraphes( array( 'Boosters, coffrets, decks et livres : ce qu’il y a dans chaque boîte, à qui elle convient et quand elle est sortie. Ce site ne vend rien. Les prix sont indicatifs.' ) ) . '<!-- wp:encre/produits {"align":"wide"} /-->', 'publish' ),
 		'nouveautes' => array( 'Nouveautés', '', 'publish' ),
 		'mentions-legales' => array( 'Mentions légales', encre_paragraphes( array(
 			'Brouillon à compléter avant la mise en ligne.',
@@ -191,7 +205,7 @@ function encre_installer() {
 		if ( $existe ) {
 			$pages[ $cle ] = $existe->ID;
 			$bloc          = 'encre/' . $cle;
-			if ( $m[1] && in_array( $cle, array( 'tournois', 'cartes' ), true ) && ! has_block( $bloc, $existe ) ) {
+			if ( $m[1] && in_array( $cle, array( 'tournois', 'cartes', 'produits' ), true ) && ! has_block( $bloc, $existe ) ) {
 				wp_update_post( wp_slash( array( 'ID' => $existe->ID, 'post_content' => $existe->post_content . "\n\n" . $m[1] ) ) );
 			}
 			continue;
@@ -199,6 +213,7 @@ function encre_installer() {
 		$pages[ $cle ] = encre_creer( 'page-' . $cle, array( 'post_type' => 'page', 'post_title' => $m[0], 'post_name' => $cle, 'post_content' => $m[1], 'post_status' => $m[2] ) );
 	}
 	update_option( 'encre_pages', $pages );
+	$fait['produits'] = encre_creer_produits( (int) $pages['produits'] );
 
 	if ( 'page' !== get_option( 'show_on_front' ) && $pages['accueil'] && $pages['nouveautes'] ) {
 		update_option( 'show_on_front', 'page' );
@@ -260,5 +275,6 @@ function encre_installer() {
 	encre_tournois_declarer();
 	encre_cartes_regles();
 	flush_rewrite_rules();
+	update_option( 'encre_contenu', ENCRE_VERSION );
 	return $fait;
 }

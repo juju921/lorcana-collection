@@ -34,3 +34,7 @@ Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cart
 
 - `[encre-deck titre="…" liste="4x10-56 3x14-22"]` affiche un deck en images. `outils/decks.py < liste.txt` convertit une liste anglaise en références et s'arrête si une carte est introuvable.
 - `actus.json` contient les articles proposés par la veille, au format de `encre-lorcana/data/articles.json`. Un deck s'y écrit `{"deck": "titre", "liste": "4x10-56 …"}` dans `texte`. Chaque site lit ce fichier une fois par jour sur `main` et sur la branche de travail, et ajoute les nouveaux articles **en brouillon**. Ne pas réutiliser une `cle`.
+
+## Produits
+
+`encre-lorcana/data/produits.json` décrit la page Produits : 9 types de produits et 16 chapitres. Une entrée avec `set` est un chapitre. « Ajouter ce qui manque » crée une sous-page par nouvelle entrée et ne touche pas aux pages existantes. Dans `texte`, une ligne qui commence par `## ` est un intertitre. Les photos des boîtes viennent du `displays.json` de l'appli et suivent le réglage des images.

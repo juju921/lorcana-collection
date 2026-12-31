@@ -9,7 +9,7 @@
   --e-bord: #8d8799;
   --e-titre: var(--wp--preset--font-family--titre, 'Arial Narrow', sans-serif);
 }
-.encre-tournois, .encre-catalogue, .encre-fiche, .encre-fiche-carte, .encre-accueil, .encre-chapitres, .encre-vedettes { color: var(--e-texte); }
+.encre-tournois, .encre-catalogue, .encre-fiche, .encre-fiche-carte, .encre-accueil, .encre-chapitres, .encre-vedettes, .encre-produits, .encre-produit { color: var(--e-texte); }
 .encre-tournois *, .encre-catalogue *, .encre-fiche *, .encre-fiche-carte *, .encre-accueil *, .encre-chapitres *, .encre-vedettes * { box-sizing: border-box; }
 .encre-t-challenge { --t: #94660a; }
 .encre-t-championnat { --t: #c42a44; }
@@ -249,3 +249,24 @@
 .encre-fois { position: absolute; right: -4px; bottom: -8px; display: grid; place-items: center; min-width: 30px; height: 30px; font: 800 1.05rem/1 var(--e-titre); color: #fff; background: #231c30; border: 2px solid #fff; border-radius: 50%; }
 .encre-invisible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 480px) { .encre-deck ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem .5rem; } .encre-deck .encre-face i { display: none; } .encre-deck .encre-face b { font-size: .72rem; } }
+
+/* Produits */
+.encre-produits * , .encre-produit * { box-sizing: border-box; }
+.encre-produits h2 { margin: 2.25rem 0 1rem; }
+.encre-produits ul { list-style: none; margin: 0; padding: 0; }
+.encre-produits li { margin: 0; }
+.encre-produits li a { display: block; color: inherit; text-decoration: none; }
+.encre-produits li a > b { display: block; font: 800 1.25rem/1.15 var(--e-titre); }
+.encre-produits li a > span:last-child { display: block; margin-top: .25rem; color: var(--e-doux); font-size: 1rem; line-height: 1.4; }
+.encre-produits li a:hover > b { text-decoration: underline; text-decoration-color: var(--e-or); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.encre-produits-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 0 2.5rem; }
+.encre-produits-types a { height: 100%; padding: .9rem 0 1.1rem; border-top: 1px solid var(--e-trait); }
+.encre-produits-chapitres { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2rem 1.5rem; }
+.encre-boite { position: relative; display: grid; place-items: center; aspect-ratio: 1; margin-bottom: .7rem; overflow: hidden; background: var(--e-gris); }
+.encre-boite > b { font: 900 4.5rem/1 var(--e-titre); color: var(--e-doux); }
+.encre-boite img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 6%; object-fit: contain; background: #fff; }
+.encre-produit .encre-boite { width: min(100%, 340px); margin: 0 0 1.25rem; }
+.encre-produit-resume { margin: 0 0 1.5rem; font-size: 1.2rem; line-height: 1.4; }
+.eo-page .encre-vedettes { margin-top: 2.5rem; }
+@media (min-width: 700px) { .encre-produit:has(.encre-boite) { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0 2rem; align-items: center; margin-bottom: 1.5rem; } .encre-produit:has(.encre-boite) .encre-retour { grid-column: 1 / -1; } .encre-produit .encre-boite { margin: 0; } }
+@media (max-width: 480px) { .encre-produits-chapitres { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; } .encre-produits-chapitres li a > b { font-size: 1.1rem; } }

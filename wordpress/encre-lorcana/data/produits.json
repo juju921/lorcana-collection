@@ -1,0 +1,496 @@
+[
+ {
+  "cle": "boosters-et-displays",
+  "titre": "Boosters et displays",
+  "groupe": "type",
+  "resume": "12 cartes au hasard par booster, 24 boosters par display.",
+  "texte": [
+   "Le booster est le paquet de base pour agrandir sa collection. Le display est la boîte complète que les boutiques ouvrent pour vendre les boosters à l’unité.",
+   "## Dans un booster",
+   [
+    "6 cartes communes",
+    "3 cartes peu communes",
+    "2 cartes rares, super rares ou légendaires",
+    "1 carte brillante de n’importe quelle rareté"
+   ],
+   "Un display contient 24 boosters, soit 288 cartes.",
+   "## Le prix",
+   "Le prix catalogue est de 5,99 € le booster et 143,76 € le display. Fin 2026, Philibert vendait la plupart des displays autour de 130 €.",
+   "Pour jouer un deck précis, acheter les cartes à l’unité revient souvent moins cher que d’ouvrir des boosters.",
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/ursulas-return/\">contenu officiel d’un booster</a>, prix de <a href=\"https://prixtcg.fr/lorcana/sorties\">PrixTCG</a> et de <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ },
+ {
+  "cle": "boosters-collector",
+  "titre": "Boosters Collector",
+  "groupe": "type",
+  "resume": "Des paquets entièrement brillants, en anglais, à partir de février 2027.",
+  "texte": [
+   "Les boosters Collector arrivent avec Entrez en Encresombre, le 12 février 2027. Toutes leurs cartes sont brillantes, et les chances d’ouvrir une Enchantée ou une Iconique sont plus élevées que dans un booster classique.",
+   "## Ce qu’il faut savoir",
+   [
+    "12 cartes par booster, 12 boosters par display",
+    "En anglais uniquement, partout dans le monde",
+    "Prix conseillé en Europe : 419,88 € le display, soit 34,99 € le booster",
+    "Les cartes Illustres ne se trouvent que là : six cartes par chapitre, numérotées à 23 exemplaires"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/into-the-inkdark/\">page officielle</a> et <a href=\"https://lorcanaplayer.com/product/into-the-inkdark-collector-booster-box/\">fiche de Lorcana Player</a>."
+  ]
+ },
+ {
+  "cle": "tresor-des-illumineurs",
+  "titre": "Trésor des Illumineurs",
+  "groupe": "type",
+  "resume": "Huit boosters et de quoi ranger ses cartes et compter les dommages.",
+  "texte": [
+   "Le Trésor des Illumineurs, ou Illumineer’s Trove en anglais, est le coffret qui accompagne presque chaque chapitre.",
+   "## Dans la boîte",
+   [
+    "8 boosters du chapitre",
+    "1 boîte de rangement illustrée",
+    "6 séparateurs de cartes",
+    "6 dés pour compter les dommages",
+    "1 compteur de Lore à molette"
+   ],
+   "Ceux des deux premiers chapitres étaient différents : deux boîtes de deck, 15 jetons et un guide du joueur, en anglais uniquement.",
+   "## Le prix",
+   "Le prix catalogue est de 54,99 €. Au prix catalogue, les huit boosters seuls valent 47,92 €.",
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/fabled/\">contenu officiel, Fabuleux</a> et prix de <a href=\"https://prixtcg.fr/lorcana/sorties\">PrixTCG</a>."
+  ]
+ },
+ {
+  "cle": "decks-de-demarrage",
+  "titre": "Decks de démarrage",
+  "groupe": "type",
+  "resume": "Un deck de 60 cartes prêt à jouer, avec un booster en plus.",
+  "texte": [
+   "C’est le produit pour apprendre seul de son côté : un deck déjà construit, avec deux encres. Il en faut un par joueur.",
+   "## Dans la boîte",
+   [
+    "1 deck de 60 cartes, dont 2 brillantes",
+    "1 booster",
+    "Des jetons de dommages",
+    "Les règles pour commencer"
+   ],
+   "Pour débuter à deux aujourd’hui, regarde plutôt le coffret de démarrage 2 joueurs, plus récent et moins cher que deux decks séparés.",
+   "Avant un tournoi, vérifie le chapitre du deck : les chapitres 1 à 8 ne sont plus jouables en Core, sauf pour les cartes rééditées depuis.",
+   "Fin 2026, les decks encore en vente étaient à 18,90 € chez Philibert. Sources : <a href=\"https://disneylorcana.com/fr/product/into-the-inklands/\">contenu officiel</a> et <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ },
+ {
+  "cle": "coffrets-2-joueurs",
+  "titre": "Coffrets de démarrage 2 joueurs",
+  "groupe": "type",
+  "resume": "Deux decks prêts à jouer dans la même boîte, pour débuter à deux.",
+  "texte": [
+   "Tout ce qu’il faut pour une première partie à deux. C’est le produit conçu pour les débutants depuis 2026.",
+   "## Dans la boîte",
+   [
+    "2 decks de 60 cartes, avec 2 cartes brillantes dans chacun",
+    "2 boîtes de rangement",
+    "2 compteurs de Lore",
+    "13 jetons",
+    "Les règles"
+   ],
+   "## Les deux versions",
+   [
+    "Madame Indestructible et Buzz l’Éclair, avec Contrées Inconnues : encres Ambre et Émeraude contre Améthyste et Rubis",
+    "Baymax et Madame Mime, avec Hyperia City"
+   ],
+   "Le prix conseillé est de 29,99 €.",
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/2-player-starter-set/\">page officielle</a>, <a href=\"https://www.disneylorcana.com/fr-FR/news/2025/12/2025-12-december-product-announcement\">annonce de Ravensburger</a> et <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ },
+ {
+  "cle": "coffrets-cadeaux-et-collection",
+  "titre": "Coffrets cadeaux et collection",
+  "groupe": "type",
+  "resume": "Des boosters, une carte promo et un rangement, pour offrir ou commencer une collection.",
+  "texte": [
+   "## Démarrez votre collection",
+   "Quatre boosters, un portfolio, un guide du collectionneur et une carte promo brillante.",
+   [
+    "Édition Mickey, avec Fabuleux (2025)",
+    "Édition Stitch, mars 2026, 29,99 €",
+    "Édition Raiponce, avec Invasion Épineuse !, 24,90 € chez Philibert"
+   ],
+   "## Coffrets cadeaux",
+   "Depuis 2025, ils réunissent cinq boosters de chapitres précédents, une carte promo brillante et une boîte qui range environ 250 cartes protégées.",
+   [
+    "Elsa, octobre 2025",
+    "Balthazar Picsou, mars 2026, 29,99 €",
+    "La Bête, 13 novembre 2026, environ 29,99 €"
+   ],
+   "## Curator’s Collection",
+   "Six cartes redessinées dans un coffret de collection, en quantité limitée. Deux éditions sont sorties en 2026 : Heroines, puis La Belle et la Bête.",
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/collection-starter-set/\">page officielle</a>, <a href=\"https://www.disneylorcana.com/fr-FR/news/2025/12/2025-12-december-product-announcement\">annonce de Ravensburger</a>, <a href=\"https://blog.cardzia.fr/coffret-lorcana-noel-2026/\">guide de Cardzia</a> et <a href=\"https://prixtcg.fr/lorcana/sorties\">PrixTCG</a>."
+  ]
+ },
+ {
+  "cle": "boites-d-avant-premiere",
+  "titre": "Boîtes d’avant-première",
+  "groupe": "type",
+  "resume": "Six boosters et des souvenirs, pour les soirées d’avant-première en boutique.",
+  "texte": [
+   "Ces boîtes existent depuis Contrées Inconnues. Elles servent aux événements d’avant-première, une semaine avant la sortie générale.",
+   "## Celle de Contrées Inconnues",
+   [
+    "6 boosters",
+    "4 dés de dommages",
+    "1 carte postale",
+    "1 carte promo"
+   ],
+   "Pour les chapitres suivants, le site officiel annonce une affiche et une carte promo exclusives, sans donner le détail complet.",
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/wilds-unknown/\">page officielle</a> et <a href=\"https://disneylorcana.com/fr/product/attack-of-the-vine/\">page officielle</a>."
+  ]
+ },
+ {
+  "cle": "quetes-des-illumineurs",
+  "titre": "Quêtes des Illumineurs",
+  "groupe": "type",
+  "resume": "Des coffrets pour jouer seul ou à plusieurs contre le jeu.",
+  "texte": [
+   "Ici, tout le monde joue dans la même équipe contre un méchant qui a son propre deck. Chaque boîte contient deux decks prêts à jouer.",
+   "## Équipe Miel à la rescousse",
+   "Sortie le 2 octobre 2026 en France. La Plante a capturé Porcinet.",
+   [
+    "2 decks de 60 cartes",
+    "Le deck de la Plante, 50 cartes",
+    "1 plateau et 30 jetons",
+    "6 cartes Rencontre et 2 paquets de récompenses"
+   ],
+   "## Vol au Palais",
+   "Sortie le 6 juin 2025. Il faut reprendre la couronne à Jafar, seul ou à deux.",
+   [
+    "2 decks de 60 cartes",
+    "Le deck de Jafar, 50 cartes",
+    "1 carte Jafar grand format",
+    "1 tapis de jeu et 29 marqueurs de dommages"
+   ],
+   "## Menace des Profondeurs",
+   "Sortie le 31 mai 2024. Ursula se joue seul ou à deux avec la boîte, et jusqu’à quatre si tes amis apportent leur deck. Il y a quatre niveaux de difficulté.",
+   [
+    "2 decks de 60 cartes",
+    "Le deck d’Ursula, 50 cartes",
+    "1 carte Ursula grand format",
+    "1 tapis de jeu en papier et 29 marqueurs de dommages"
+   ],
+   "Fin 2026, Philibert vendait Équipe Miel et Vol au Palais à 59,90 €. Sources : <a href=\"https://disneylorcana.com/fr/product/ursulas-return/\">Menace des Profondeurs</a>, <a href=\"https://www.disneylorcana.com/en-US/product/palace-heist\">Vol au Palais</a>, <a href=\"https://blog.cardzia.fr/coffret-lorcana-noel-2026/\">guide de Cardzia</a> et <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ },
+ {
+  "cle": "livres-et-accessoires",
+  "titre": "Livres et accessoires",
+  "groupe": "type",
+  "resume": "Guides de collection, carnet, protège-cartes, boîtes et tapis.",
+  "texte": [
+   "## Les livres",
+   [
+    "Guide de collection, sets 1 à 4 : 19,99 €",
+    "Guide de collection, sets 5 à 8 : 19,99 €",
+    "Guide de collection, sets 9 à 13 : sorti le 30 octobre 2026",
+    "Carnet de notes, 160 pages dont 32 illustrées : 14,99 €"
+   ],
+   "Les guides racontent l’histoire des chapitres et montrent chaque carte, avec une case à cocher. Les deux premiers et le carnet sont sortis en France en février 2026.",
+   "## Les accessoires",
+   [
+    "Protège-cartes : 65 par paquet",
+    "Boîtes de deck : jusqu’à 80 cartes protégées",
+    "Tapis de jeu : dessus en tissu, dessous antidérapant",
+    "Portfolios pour ranger sa collection"
+   ],
+   "Les personnages changent à chaque chapitre.",
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/books/\">page officielle</a>, <a href=\"https://disneylorcana.com/fr/product/ursulas-return/\">accessoires officiels</a> et <a href=\"https://prixtcg.fr/lorcana/sorties\">PrixTCG</a>."
+  ]
+ },
+ {
+  "cle": "aventure-cosmique",
+  "titre": "Aventure Cosmique",
+  "groupe": "chapitre",
+  "set": "16",
+  "resume": "Deuxième trimestre 2027",
+  "texte": [
+   "Le chapitre 16 part dans l’espace, avec un restaurant pour extraterrestres, un récif céleste et une station très animée. La date précise et la liste des produits ne sont pas encore annoncées.",
+   "Source : <a href=\"https://disneylorcana.com/fr/product/cosmic-quest/\">page officielle</a>."
+  ]
+ },
+ {
+  "cle": "entrez-en-encresombre",
+  "titre": "Entrez en Encresombre",
+  "groupe": "chapitre",
+  "set": "15",
+  "resume": "12 février 2027, dès le 5 en boutique spécialisée",
+  "texte": [
+   "Les méchants prennent le pouvoir, menés par Hadès. C’est le premier chapitre avec des boosters Collector.",
+   "## Les produits annoncés",
+   [
+    "Boosters et display de 24 boosters : 5,99 € et 143,76 € au prix catalogue",
+    "Trésor des Illumineurs : 54,99 € au prix catalogue",
+    "Boîte d’avant-première",
+    "Boosters Collector, en anglais uniquement"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/into-the-inkdark/\">page officielle</a> et <a href=\"https://prixtcg.fr/lorcana/sorties\">PrixTCG</a>."
+  ]
+ },
+ {
+  "cle": "hyperia-city",
+  "titre": "Hyperia City",
+  "groupe": "chapitre",
+  "set": "14",
+  "resume": "23 octobre 2026, dès le 16 en boutique spécialisée",
+  "texte": [
+   "Une grande ville, de la musique et la famille Rivera de Coco. Ce chapitre introduit les gouttes d’encre, une encre temporaire qui aide à jouer plus vite.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs",
+    "Coffret 2 joueurs Baymax et Madame Mime",
+    "Boîte d’avant-première",
+    "Coffret cadeau La Bête, avec des boosters de chapitres précédents",
+    "Tapis de jeu Miguel Rivera, et Stitch et Angel"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/hyperia-city/\">page officielle</a> et <a href=\"https://www.play-in.com/fr/articles/18-lorcana/tout-savoir-sur-le-chapitre-14-de-lorcana-hyperia-city\">présentation de Playin</a>."
+  ]
+ },
+ {
+  "cle": "invasion-epineuse",
+  "titre": "Invasion Épineuse !",
+  "groupe": "chapitre",
+  "set": "13",
+  "resume": "24 juillet 2026, dès le 17 en avant-première",
+  "texte": [
+   "La Plante envahit le royaume et copie les personnages sous forme de Pousses. Ce chapitre permet aussi de faire équipe à deux personnages grâce à de nouvelles capacités Alter.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs",
+    "Boîte d’avant-première",
+    "Démarrez votre collection, édition Raiponce",
+    "Quête des Illumineurs Équipe Miel à la rescousse, sortie en octobre"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/attack-of-the-vine/\">page officielle</a> et <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ },
+ {
+  "cle": "contrees-inconnues",
+  "titre": "Contrées Inconnues",
+  "groupe": "chapitre",
+  "set": "12",
+  "resume": "15 mai 2026, dès le 8 en avant-première",
+  "texte": [
+   "Les personnages Pixar entrent dans le jeu, avec Toy Story, Les Indestructibles et Rebelle.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs",
+    "Coffret 2 joueurs Madame Indestructible et Buzz l’Éclair",
+    "Boîte d’avant-première, la première du jeu"
+   ],
+   "Source : <a href=\"https://disneylorcana.com/fr/product/wilds-unknown/\">page officielle</a>."
+  ]
+ },
+ {
+  "cle": "givresort",
+  "titre": "Givresort",
+  "groupe": "chapitre",
+  "set": "11",
+  "resume": "20 février 2026, dès le 13 en boutique spécialisée",
+  "texte": [
+   "Elsa a voulu geler une plante mystérieuse et l’hiver est tombé sur tout le royaume. On y croise Le Noël de Mickey, Pocahontas et les expériences de Lilo et Stitch.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs"
+   ],
+   "Source : <a href=\"https://disneylorcana.com/fr/product/winterspell/\">page officielle</a>."
+  ]
+ },
+ {
+  "cle": "lueurs-dans-les-profondeurs",
+  "titre": "Lueurs dans les Profondeurs",
+  "groupe": "chapitre",
+  "set": "10",
+  "resume": "14 novembre 2025, dès le 7 en boutique spécialisée",
+  "texte": [
+   "Une enquête sous l’Illuminarium, avec Taram et le Chaudron magique, Gargoyles et le duo de Zootopie. Ce chapitre introduit la mécanique Boost, qui range des cartes sous un personnage pour le renforcer.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs",
+    "Deck de démarrage Simba et Mégara",
+    "Deck de démarrage Judy Hopps et Robin des Bois"
+   ],
+   "Sources : <a href=\"https://www.disneylorcana.com/en-US/news/2025/10/2025-10_whispers-in-the-well-press-release\">annonce officielle</a> et <a href=\"https://www.play-in.com/fr/produit/615580/lot-des-2-decks-de-demarrage-lueurs-dans-les-profondeurs-chapitre-10-disney-lorcana-fr\">fiches de Playin</a>."
+  ]
+ },
+ {
+  "cle": "fabuleux",
+  "titre": "Fabuleux",
+  "groupe": "chapitre",
+  "set": "9",
+  "resume": "5 septembre 2025, dès le 29 août en boutique spécialisée",
+  "texte": [
+   "Beaucoup de cartes des chapitres précédents y reviennent, avec Dingo et Max en nouveauté. Il apporte deux raretés : Épique et Iconique. C’est aussi le plus ancien chapitre encore jouable en Core.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs",
+    "Decks de démarrage de 60 cartes",
+    "Démarrez votre collection, édition Mickey",
+    "Coffret cadeau Elsa"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/fabled/\">page officielle</a> et <a href=\"https://www.phdgames.com/2025/06/12/disney-lorcana-fabled-ravensburger/\">liste des produits de PHD Games</a>."
+  ]
+ },
+ {
+  "cle": "le-regne-de-jafar",
+  "titre": "Le Règne de Jafar",
+  "groupe": "chapitre",
+  "set": "8",
+  "resume": "5 juin 2025",
+  "texte": [
+   "Jafar s’est emparé de l’île d’Archazia. Les cartes à deux encres reviennent et les Illusions font leur entrée.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs",
+    "Decks de démarrage, dont Tiana et Bruno",
+    "Quête des Illumineurs Vol au Palais",
+    "Tapis de jeu Hadès et Les Rangers du Risque"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/reign-of-jafar/\">page officielle</a> et <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ },
+ {
+  "cle": "l-ile-d-archazia",
+  "titre": "L’Île d’Archazia",
+  "groupe": "chapitre",
+  "set": "7",
+  "resume": "21 mars 2025",
+  "texte": [
+   "Les premières cartes à deux encres, avec Les Aristochats, Volt et La Belle et le Clochard.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs",
+    "Decks de démarrage, dont La Belle et la Bête"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/archazias-island/\">page officielle</a> et <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ },
+ {
+  "cle": "la-mer-azurite",
+  "titre": "La Mer Azurite",
+  "groupe": "chapitre",
+  "set": "6",
+  "resume": "25 novembre 2024",
+  "texte": [
+   "Le royaume prend la mer, avec Les Nouveaux Héros et Tic et Tac, les Rangers du Risque.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs",
+    "Deck de démarrage Go Go Tamago et Gadget",
+    "Deck de démarrage Jim Hawkins et Tigrou",
+    "Coffret cadeau Stitch : une promo, quatre boosters et un portfolio"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/azurite-sea/\">page officielle</a> et <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ },
+ {
+  "cle": "ciel-scintillant",
+  "titre": "Ciel Scintillant",
+  "groupe": "chapitre",
+  "set": "5",
+  "resume": "23 août 2024",
+  "texte": [
+   "Une grande fête, avec les coureurs de Sugar Rush venus des Mondes de Ralph.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs",
+    "Deck de démarrage Elsa et Ralph",
+    "Deck de démarrage Scar et Kronk",
+    "Portfolios, protège-cartes et boîtes Tiana et Aladdin"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/shimmering-skies/\">page officielle</a> et <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ },
+ {
+  "cle": "le-retour-d-ursula",
+  "titre": "Le Retour d’Ursula",
+  "groupe": "chapitre",
+  "set": "4",
+  "resume": "31 mai 2024, dès le 17 en boutique spécialisée",
+  "texte": [
+   "Ursula revient, et le jeu reçoit son premier coffret en coopération.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs",
+    "Coffret cadeau",
+    "Decks de démarrage, dont Mirabel et Bruno",
+    "Quête des Illumineurs Menace des Profondeurs",
+    "Accessoires Blanche-Neige et Génie, tapis Fée Clochette et Raiponce"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/ursulas-return/\">page officielle</a> et <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ },
+ {
+  "cle": "les-terres-d-encres",
+  "titre": "Les Terres d’Encres",
+  "groupe": "chapitre",
+  "set": "3",
+  "resume": "8 mars 2024, dès le 23 février en boutique spécialisée",
+  "texte": [
+   "Les Illumineurs quittent l’Illuminarium pour explorer le royaume.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs",
+    "Coffret cadeau : quatre boosters, deux cartes à jouer et deux cartes grand format",
+    "Decks de démarrage, dont Les 101 Dalmatiens et Peter Pan",
+    "Accessoires Picsou et Robin des Bois, tapis Vaiana et Stitch"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/into-the-inklands/\">page officielle</a> et <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ },
+ {
+  "cle": "l-ascension-des-floodborn",
+  "titre": "L’Ascension des Floodborn",
+  "groupe": "chapitre",
+  "set": "2",
+  "resume": "1er décembre 2023",
+  "texte": [
+   "Une vague d’encre magique transforme les personnages en versions surprenantes, les Floodborn.",
+   "## Les produits",
+   [
+    "Boosters",
+    "Trésor des Illumineurs, en anglais uniquement",
+    "Decks de démarrage",
+    "Coffret Disney100 : six cartes brillantes redessinées et quatre boosters",
+    "Accessoires Sisu et Mulan, tapis La Bête et Winnie l’Ourson"
+   ],
+   "Source : <a href=\"https://disneylorcana.com/fr/product/rise-of-the-floodborn/\">page officielle</a>."
+  ]
+ },
+ {
+  "cle": "premier-chapitre",
+  "titre": "Premier Chapitre",
+  "groupe": "chapitre",
+  "set": "1",
+  "resume": "1er septembre 2023",
+  "texte": [
+   "Le chapitre qui a lancé le jeu.",
+   "## Les produits",
+   [
+    "Boosters et display de 24 boosters",
+    "Trésor des Illumineurs, en anglais uniquement",
+    "Decks de démarrage, dont Vaiana et Mickey en Ambre et Améthyste",
+    "Coffret cadeau : quatre boosters, deux cartes brillantes et deux grand format",
+    "Accessoires Capitaine Crochet, Elsa et Mickey, tapis Maléfique, Maui et Mickey"
+   ],
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/the-first-chapter/\">page officielle</a> et <a href=\"https://www.philibertnet.com/fr/15882-boosters-et-decks\">Philibert</a>."
+  ]
+ }
+]
