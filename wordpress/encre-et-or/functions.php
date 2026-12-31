@@ -31,13 +31,24 @@ add_action( 'init', function () {
 	add_shortcode( 'encre-et-or-menu', 'encre_et_or_menu' );
 } );
 
-/** Lien vers les mentions légales une fois la page publiée. */
+/** Première ligne du bas de page : nom du site, pages utiles, don. Une page absente ou en brouillon n'a pas de lien. */
+function encre_et_or_pied() {
+	$pages = get_option( 'encre_pages', array() );
+	$liens = array();
+	foreach ( array( 'debuter' => 'Débuter', 'regles' => 'Règles', 'proposer-un-tournoi' => 'Proposer un tournoi', 'mentions-legales' => 'Mentions légales' ) as $cle => $nom ) {
+		$id = isset( $pages[ $cle ] ) ? (int) $pages[ $cle ] : 0;
+		if ( $id && 'publish' === get_post_status( $id ) ) {
+			$liens[] = '<li><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( $nom ) . '</a></li>';
+		}
+	}
+	if ( get_option( 'encre_kofi' ) ) {
+		$liens[] = '<li><a href="' . esc_url( 'https://ko-fi.com/' . get_option( 'encre_kofi' ) ) . '" rel="noopener">Soutenir le site</a></li>';
+	}
+	return '<div class="eo-pied-ligne"><p><a href="' . esc_url( home_url( '/' ) ) . '"><b>' . esc_html( get_bloginfo( 'name' ) ) . '</b></a> <span>Site de fan non officiel sur Disney Lorcana</span></p>'
+		. ( $liens ? '<nav aria-label="Bas de page"><ul>' . implode( '', $liens ) . '</ul></nav>' : '' ) . '</div>';
+}
 add_action( 'init', function () {
-	add_shortcode( 'encre-et-or-mentions', function () {
-		$pages = get_option( 'encre_pages', array() );
-		$id    = isset( $pages['mentions-legales'] ) ? (int) $pages['mentions-legales'] : 0;
-		return $id && 'publish' === get_post_status( $id ) ? '<p><a href="' . esc_url( get_permalink( $id ) ) . '">Mentions légales</a></p>' : '';
-	} );
+	add_shortcode( 'encre-et-or-pied', 'encre_et_or_pied' );
 } );
 
 /** Lien vers toutes les nouveautés, sous les articles de l'accueil. */

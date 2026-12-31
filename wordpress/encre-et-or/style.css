@@ -1,7 +1,7 @@
 /*
 Theme Name: Encre et Or
 Description: Thème clair pour un site d'actualité sur Lorcana : articles, tournois et cartes. Fonctionne avec l'extension Encre Lorcana. Non officiel.
-Version: 2.5.1
+Version: 2.6.0
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -21,9 +21,17 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--wp--preset--col
 .eo-tete nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; padding: 0; }
 .eo-tete nav a { display: inline-block; padding: .55rem 0; font: 700 1.25rem/1.2 var(--wp--preset--font-family--titre); text-decoration: none; }
 .eo-tete nav a:hover, .eo-tete nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--wp--preset--color--or); text-decoration-thickness: 3px; text-underline-offset: 7px; }
-.eo-pied .wp-block-site-title { font-weight: 900; }
-.eo-pied .wp-block-site-title a { text-decoration: none; }
-.eo-pied p a { white-space: nowrap; }
+
+/* Bas de page */
+.eo-pied > .eo-pied-ligne { max-width: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 1.75rem; font-size: 1rem; }
+.eo-pied-ligne p, .eo-pied-ligne ul { margin: 0; }
+.eo-pied-ligne p { text-align: center; }
+.eo-pied-ligne a { display: inline-block; padding: .55rem 0; text-decoration: none; }
+.eo-pied-ligne a:hover { text-decoration: underline; text-decoration-color: var(--wp--preset--color--or); }
+.eo-pied-ligne b { margin-right: .35rem; font: 900 1.35rem/1 var(--wp--preset--font-family--titre); }
+.eo-pied-ligne ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; padding: 0; }
+@media (max-width: 560px) { .eo-pied-ligne p span { display: block; margin-bottom: .4rem; } }
+.eo-pied > .eo-pied-droits { max-width: 46rem; margin-block: .5rem 0; font-size: .85rem; line-height: 1.5; color: #c9c4d3; text-wrap: balance; }
 
 /* Fil d'articles et colonne de droite */
 .eo-cadre { display: grid; gap: 3rem; }

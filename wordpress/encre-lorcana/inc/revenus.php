@@ -71,7 +71,8 @@ function encre_kofi_lien( $classe ) {
 
 add_filter( 'render_block_core/template-part', function ( $html, $bloc ) {
 	$fin = strrpos( $html, '</div>' );
-	if ( ! isset( $bloc['attrs']['slug'] ) || 'footer' !== $bloc['attrs']['slug'] || false === $fin || ! get_option( 'encre_kofi' ) ) {
+	// Le thème affiche déjà ce lien depuis sa version 2.6.0.
+	if ( strpos( $html, 'eo-pied-ligne' ) || ! isset( $bloc['attrs']['slug'] ) || 'footer' !== $bloc['attrs']['slug'] || false === $fin || ! get_option( 'encre_kofi' ) ) {
 		return $html;
 	}
 	wp_enqueue_style( 'encre' );
