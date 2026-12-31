@@ -1,6 +1,6 @@
 <?php
 /**
- * Parrainage Cardmarket, liens partenaires CardNexus et encarts vendus en direct. Rien ne s'affiche tant que
+ * Parrainage Cardmarket, liens partenaires CardNexus, dons Ko-fi et encarts vendus en direct. Rien ne s'affiche tant que
  * les réglages sont vides. Aucun cookie, aucun script d'un autre site.
  */
 
@@ -57,6 +57,35 @@ function encre_cardnexus_deck( $liste, $cartes ) {
 	return encre_cardnexus_bouton( 'products/cm/' . implode( '~', $lignes ), 'Acheter le deck sur CardNexus', ' encre-bouton--vide' ) . encre_cardnexus_mention();
 }
 
+/* ---------- Dons ---------- */
+
+/** Nom de la page tiré de ce que l'éditeur colle : « monsite » ou « https://ko-fi.com/monsite ». */
+function encre_kofi_nom( $saisie ) {
+	return preg_match( '~^(?:(?:https?://)?(?:www\.)?ko-fi\.com/)?@?([a-z0-9_]{2,60})/?(?:[?#].*)?$~i', trim( $saisie ), $m ) ? $m[1] : '';
+}
+
+/** Un simple lien : le widget de Ko-fi chargerait un script d'un autre site. */
+function encre_kofi_lien( $classe ) {
+	return '<a class="' . esc_attr( $classe ) . '" href="' . esc_url( 'https://ko-fi.com/' . get_option( 'encre_kofi' ) ) . '" rel="noopener">Soutenir le site sur Ko-fi</a>';
+}
+
+add_filter( 'render_block_core/template-part', function ( $html, $bloc ) {
+	$fin = strrpos( $html, '</div>' );
+	if ( ! isset( $bloc['attrs']['slug'] ) || 'footer' !== $bloc['attrs']['slug'] || false === $fin || ! get_option( 'encre_kofi' ) ) {
+		return $html;
+	}
+	wp_enqueue_style( 'encre' );
+	return substr_replace( $html, '<p class="alignwide encre-don-pied">' . encre_kofi_lien( '' ) . '</p>', $fin, 0 );
+}, 10, 2 );
+
+function encre_don_article() {
+	if ( ! get_option( 'encre_kofi' ) ) {
+		return '';
+	}
+	wp_enqueue_style( 'encre' );
+	return '<aside class="encre-parrain encre-don" aria-label="Soutenir le site"><p><b>Cet article t’a été utile ?</b> Tu peux aider à payer les frais du site avec un don, du montant de ton choix.</p>' . encre_kofi_lien( 'encre-bouton encre-bouton--vide' ) . '</aside>';
+}
+
 /* ---------- Encarts ---------- */
 
 /** Emplacements : clé => [nom, où il s'affiche, format d'image conseillé]. */
@@ -104,7 +133,7 @@ add_filter( 'render_block_encre/accueil-tournois', function ( $html ) {
 
 add_filter( 'render_block_core/post-content', function ( $html ) {
 	if ( is_singular( 'post' ) && get_the_ID() === get_queried_object_id() ) {
-		return $html . encre_encart( 'article' );
+		return $html . encre_don_article() . encre_encart( 'article' );
 	}
 	if ( ! is_page() ) {
 		return $html;
@@ -144,6 +173,9 @@ function encre_revenus_admin() {
 		<h3>Liens partenaires CardNexus</h3>
 		<p><label for="encre-cardnexus">Ton numéro partenaire, ou ton lien af.cardnexus.link</label><br><input type="text" class="regular-text" id="encre-cardnexus" name="cardnexus" maxlength="300" value="<?php echo esc_attr( get_option( 'encre_cardnexus', '' ) ); ?>"></p>
 		<p class="description">Tu le reçois quand <a href="https://cardnexus.com/en/partner-program">CardNexus accepte ta demande</a>. Il ajoute un bouton « Acheter sur CardNexus » aux fiches cartes et aux decks, avec une mention « Publicité ». Laisse vide pour ne rien afficher.</p>
+		<h3>Dons avec Ko-fi</h3>
+		<p><label for="encre-kofi">L’adresse de ta page Ko-fi</label><br><input type="text" class="regular-text" id="encre-kofi" name="kofi" maxlength="200" placeholder="https://ko-fi.com/tonnom" value="<?php echo esc_attr( get_option( 'encre_kofi' ) ? 'https://ko-fi.com/' . get_option( 'encre_kofi' ) : '' ); ?>"></p>
+		<p class="description">Elle ajoute « Soutenir le site sur Ko-fi » à la fin des articles et en bas de toutes les pages. Laisse vide pour ne rien afficher.</p>
 		<?php foreach ( encre_emplacements() as $cle => $lieu ) : ?>
 			<?php
 			$e  = encre_encart_lire( $cle );
@@ -175,6 +207,11 @@ encre_action_admin( 'revenus', function () {
 	if ( '' === $saisie || $cardnexus ) {
 		update_option( 'encre_cardnexus', $cardnexus );
 	}
+	$don  = $mot( isset( $post['kofi'] ) ? $post['kofi'] : '', 200 );
+	$kofi = encre_kofi_nom( $don );
+	if ( '' === $don || $kofi ) {
+		update_option( 'encre_kofi', $kofi );
+	}
 	$propre  = array();
 	$refuses = 0;
 	foreach ( array_keys( encre_emplacements() ) as $cle ) {
@@ -196,8 +233,15 @@ encre_action_admin( 'revenus', function () {
 		}
 	}
 	update_option( 'encre_encarts', $propre );
+	$soucis = array();
 	if ( '' !== $saisie && ! $cardnexus ) {
-		return array( 'warning', 'Le numéro CardNexus n’a pas été reconnu. Colle le numéro seul, ou un lien qui commence par af.cardnexus.link. Le reste est enregistré' . ( $refuses ? ', sauf une image : ajoute-la d’abord dans ta médiathèque.' : '.' ) );
+		$soucis[] = 'Le numéro CardNexus n’a pas été reconnu : colle le numéro seul, ou un lien qui commence par af.cardnexus.link.';
 	}
-	return $refuses ? array( 'warning', 'Réglages enregistrés, sauf une image : ajoute-la d’abord dans ta médiathèque.' ) : array( 'success', 'Parrainage, liens et encarts enregistrés. Si tu utilises un cache, vide-le pour voir le changement.' );
+	if ( '' !== $don && ! $kofi ) {
+		$soucis[] = 'L’adresse Ko-fi n’a pas été reconnue : elle ressemble à https://ko-fi.com/tonnom.';
+	}
+	if ( $refuses ) {
+		$soucis[] = 'Une image n’a pas été gardée : ajoute-la d’abord dans ta médiathèque.';
+	}
+	return $soucis ? array( 'warning', implode( ' ', $soucis ) . ' Le reste est enregistré.' ) : array( 'success', 'Réglages enregistrés. Si tu utilises un cache, vide-le pour voir le changement.' );
 } );

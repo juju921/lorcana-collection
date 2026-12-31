@@ -500,3 +500,6 @@
 .encre-encart span { display: block; padding: .9rem 1rem; font-weight: 700; line-height: 1.35; }
 .encre-mention { flex-basis: 100%; font-size: .9rem; line-height: 1.4; color: var(--e-doux); }
 @media (min-width: 1101px) { .encre-ligne-deck .encre-copier { max-width: 17.5rem; } }
+.encre-don .encre-bouton { margin-top: .75rem; }
+.encre-don-pied a { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem 1.1rem; border: 1px solid currentColor; border-radius: 3px; font-weight: 700; text-decoration: none; }
+.encre-don-pied a:hover { text-decoration: underline; text-underline-offset: 3px; }
