@@ -145,6 +145,12 @@ function encre_bloc_proposer() {
 		<p><label for="encre-p-contact">Ton e-mail (facultatif)</label><input type="email" id="encre-p-contact" name="encre_p[contact]" value="<?php echo esc_attr( $valeur( 'contact' ) ); ?>" autocomplete="email" aria-describedby="encre-a-contact"><small id="encre-a-contact">Il sert seulement si une info manque. Il n’est jamais publié, et il est effacé dès que le tournoi est accepté ou refusé, au plus tard après 90 jours.</small></p>
 		<p class="encre-sr" aria-hidden="true"><label>Ne remplis pas ce champ <input type="text" name="encre_p[site]" tabindex="-1" autocomplete="off"></label></p>
 		<input type="hidden" name="encre_jeton" value="<?php echo esc_attr( encre_jeton( time() ) ); ?>">
+		<?php
+		$pages = get_option( 'encre_pages', array() );
+		if ( ! empty( $pages['confidentialite'] ) && 'publish' === get_post_status( $pages['confidentialite'] ) ) :
+			?>
+			<p class="encre-source"><a href="<?php echo esc_url( get_permalink( $pages['confidentialite'] ) ); ?>">Ce que devient ton e-mail et comment le faire effacer</a></p>
+		<?php endif; ?>
 		<p><button class="encre-bouton">Proposer le tournoi</button></p>
 	</form>
 	<?php

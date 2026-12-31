@@ -1,0 +1,63 @@
+{
+ "mentions-legales": [
+  "Dernière mise à jour : [À compléter : date].",
+  "## Éditeur du site",
+  [
+   "Nom : [À compléter : ton prénom et ton nom, suivis de « entrepreneur individuel » ou « EI » si tu as une micro-entreprise]",
+   "Adresse : [À compléter : adresse postale]",
+   "E-mail : [À compléter : adresse de contact]",
+   "Téléphone : [À compléter : numéro]",
+   "Immatriculation : [À compléter : RNE ou RCS et numéro, ou supprime cette ligne si tu n’as pas d’entreprise]",
+   "TVA : [À compléter : numéro de TVA, ou supprime cette ligne si tu n’en as pas]"
+  ],
+  "Directeur de la publication : [À compléter : ton prénom et ton nom].",
+  "## Hébergeur",
+  "[À compléter : nom, adresse et numéro de téléphone de l’hébergeur du serveur].",
+  "## Un site de fan",
+  "Ce site est un site de fan, non officiel. Il n’est ni publié, ni approuvé, ni sponsorisé par Disney ou Ravensburger. L’accès est gratuit.",
+  "Disney Lorcana, ses cartes, ses logos et ses images appartiennent à leurs propriétaires. Les textes du site appartiennent à son éditeur, sauf mention contraire. Pour demander une correction ou le retrait d’un contenu, écris à l’adresse ci-dessus.",
+  "## Publicité et dons",
+  "Le site peut contenir des publicités et des liens partenaires. Ils portent toujours la mention « Publicité » : l’éditeur touche alors un paiement, une commission ou un crédit. Les dons passent par Ko-fi et sont facultatifs. Ils ne donnent accès à aucun contenu supplémentaire.",
+  "## Prix et sources",
+  "Les prix affichés viennent de Cardmarket et sont indicatifs. Le site ne vend rien. Les données des cartes viennent de Lorcast et de LorcanaJSON, une partie des tournois vient de TopDeck.gg, et le fond de carte vient de Natural Earth. Les dates des tournois et des sorties peuvent changer : vérifie-les auprès de l’organisateur."
+ ],
+ "confidentialite": [
+  "Cette page explique quelles données le site utilise, pourquoi, et comment exercer tes droits. Dernière mise à jour : [À compléter : date].",
+  "## En bref",
+  [
+   "Tu peux lire tout le site sans compte et sans donner ton nom.",
+   "Le site ne dépose ni cookie publicitaire ni outil de mesure d’audience.",
+   "Les images des cartes et des produits viennent d’autres sites, qui reçoivent donc ton adresse IP.",
+   "Le site ne vend pas tes données."
+  ],
+  "## Qui est responsable",
+  "Le responsable est l’éditeur du site : [À compléter : ton prénom et ton nom]. Pour toute question sur tes données, écris à [À compléter : adresse de contact].",
+  "## Quand tu visites le site",
+  "Le serveur note dans un journal technique ton adresse IP, la page demandée, la date et le type de navigateur. Ce journal sert à faire fonctionner le site et à le protéger, ce qui est l’intérêt légitime de l’éditeur. Il est gardé [À compléter : durée, par exemple 14 jours]. L’hébergeur du serveur peut y avoir accès pour son travail technique.",
+  "## Quand tu proposes un tournoi",
+  "Le formulaire demande les informations du tournoi : elles sont publiées après relecture. Les champs marqués « facultatif » peuvent rester vides. N’y mets pas d’informations personnelles que tu ne veux pas voir publiées.",
+  "Ton e-mail est facultatif. Tu le donnes si tu acceptes qu’on te contacte quand une information manque. Il n’est jamais publié. Il est effacé quand le tournoi est accepté ou refusé, et au plus tard après 90 jours sans modification. Tu peux demander son effacement avant.",
+  "Contre les envois abusifs, le site garde pendant une heure une empreinte de ton adresse IP, et non l’adresse elle-même.",
+  "## Ta position",
+  "Sur la page Tournois, tu peux trier les tournois autour de toi. Ton navigateur te demande alors ton accord. Le calcul se fait dans ton navigateur : le site ne reçoit pas ta position et ne l’enregistre pas.",
+  "## Les noms des joueurs",
+  "Les articles et les decks citent des joueurs, avec leur nom ou leur pseudo, leur classement et leur deck. Ces informations viennent de résultats publics de tournois, avec la source dans l’article. Elles servent à informer sur l’actualité du jeu, ce qui est l’intérêt légitime de l’éditeur. Si tu es cité et que tu veux une correction ou un retrait, écris à l’adresse de contact.",
+  "## Les images venues d’autres sites",
+  "Pour afficher les images, ton navigateur les demande directement à ces services. Ils reçoivent ton adresse IP, le type de navigateur et l’adresse du site :",
+  [
+   "cards.lorcast.io, pour les cartes",
+   "i0.wp.com, un service de la société américaine Automattic, pour les photos de produits et les logos",
+   "disneylorcana.com, si le service précédent ne répond pas",
+   "supabase.co, pour certaines photos de boîtes"
+  ],
+  "Certains de ces services peuvent se trouver hors de l’Union européenne, notamment aux États-Unis. Le site s’en sert pour illustrer ses pages sans recopier les images, ce qui est l’intérêt légitime de l’éditeur.",
+  "## Les liens, les publicités et les dons",
+  "Un lien vers un autre site n’envoie rien tant que tu ne cliques pas dessus. Après le clic, les règles de ce site s’appliquent. Les liens partenaires, marqués « Publicité », permettent au vendeur de savoir que tu viens d’ici. Il peut pour cela utiliser ses propres cookies.",
+  "Si tu fais un don, Ko-fi et son service de paiement traitent tes données. L’éditeur voit les informations transmises par Ko-fi, comme ton nom ou ton pseudo, ton message et le montant. Il les garde le temps demandé par ses obligations comptables. Il ne voit pas ton numéro de carte.",
+  "## Les cookies",
+  "Le site n’en dépose pas quand tu le visites. Seul l’éditeur en reçoit, pour se connecter à l’administration. C’est pour cela qu’il n’y a pas de bandeau.",
+  "## Tes droits",
+  "Tu peux demander à consulter tes données, à les corriger, à les effacer, à limiter leur utilisation ou à t’y opposer. Pour ton e-mail, tu peux retirer ton accord à tout moment. Écris à l’adresse de contact ci-dessus : tu auras une réponse sous un mois.",
+  "Si la réponse ne te convient pas, tu peux adresser une réclamation à la <a href=\"https://www.cnil.fr/fr/plaintes\">CNIL</a>."
+ ]
+}

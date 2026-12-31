@@ -35,7 +35,7 @@ add_action( 'init', function () {
 function encre_et_or_pied() {
 	$pages = get_option( 'encre_pages', array() );
 	$liens = array();
-	foreach ( array( 'debuter' => 'Débuter', 'regles' => 'Règles', 'proposer-un-tournoi' => 'Proposer un tournoi', 'mentions-legales' => 'Mentions légales' ) as $cle => $nom ) {
+	foreach ( array( 'debuter' => 'Débuter', 'regles' => 'Règles', 'proposer-un-tournoi' => 'Proposer un tournoi', 'mentions-legales' => 'Mentions légales', 'confidentialite' => 'Confidentialité' ) as $cle => $nom ) {
 		$id = isset( $pages[ $cle ] ) ? (int) $pages[ $cle ] : 0;
 		if ( $id && 'publish' === get_post_status( $id ) ) {
 			$liens[] = '<li><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html( $nom ) . '</a></li>';

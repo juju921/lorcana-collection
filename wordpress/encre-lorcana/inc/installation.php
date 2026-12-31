@@ -28,7 +28,7 @@ function encre_page_admin() {
 		<?php endif; ?>
 
 		<h2><?php echo $faite ? 'Contenu de départ' : 'Installer le site'; ?></h2>
-		<p>Ce bouton crée les pages Accueil, Nouveautés, Roadmap, Decks, Tournois, Cartes, Prix, Produits, Débuter et Règles, le formulaire pour proposer un tournoi, un brouillon de mentions légales, les tournois 2026 et 2027 et les premiers articles. Il règle aussi la page d’accueil et les adresses du site.</p>
+		<p>Ce bouton crée les pages Accueil, Nouveautés, Roadmap, Decks, Tournois, Cartes, Prix, Produits, Débuter et Règles, le formulaire pour proposer un tournoi, les brouillons des mentions légales et de la politique de confidentialité, les tournois 2026 et 2027 et les premiers articles. Il règle aussi la page d’accueil et les adresses du site.</p>
 		<?php if ( $faite ) : ?>
 			<p>Déjà fait. Tu peux le relancer : il ajoute seulement ce qui manque et ne modifie pas ce que tu as changé.</p>
 		<?php endif; ?>
@@ -66,6 +66,20 @@ function encre_page_admin() {
 	</div>
 	<?php
 }
+
+/** Pages légales : rappel tant qu'une page publiée contient un champ vide. */
+add_action( 'admin_notices', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$pages = get_option( 'encre_pages', array() );
+	foreach ( array( 'mentions-legales', 'confidentialite' ) as $cle ) {
+		$p = empty( $pages[ $cle ] ) ? null : get_post( $pages[ $cle ] );
+		if ( $p && 'publish' === $p->post_status && false !== strpos( $p->post_content, '[À compléter' ) ) {
+			echo '<div class="notice notice-warning"><p>La page « ' . esc_html( $p->post_title ) . ' » est en ligne avec des champs « À compléter ». <a href="' . esc_url( get_edit_post_link( $p->ID ) ) . '">La compléter</a></p></div>';
+		}
+	}
+} );
 
 /** Après une mise à jour : rappel sur toutes les pages de l'administration tant que le nouveau contenu n'est pas ajouté. */
 add_action( 'admin_notices', function () {
@@ -223,6 +237,7 @@ function encre_installer() {
 
 	// Pages. Une page du même nom déjà présente est réutilisée.
 	$pages = get_option( 'encre_pages', array() );
+	$legal = json_decode( file_get_contents( ENCRE_DOSSIER . 'data/legal.json' ), true );
 	$modeles = array(
 		'accueil'    => array( 'Accueil', '', 'publish' ),
 		'tournois'   => array( 'Tournois', '<!-- wp:encre/tournois {"align":"full"} /-->', 'publish' ),
@@ -235,13 +250,8 @@ function encre_installer() {
 		'debuter'    => array( 'Débuter à Lorcana', encre_paragraphes( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/debuter.json' ), true ) ), 'publish' ),
 		'proposer-un-tournoi' => array( 'Propose ton tournoi', encre_paragraphes( array( 'Boutique, association ou groupe de joueurs : ajoute ton tournoi à la carte. Chaque proposition est relue avant d’être publiée.' ) ) . '<!-- wp:encre/proposer /-->', 'publish' ),
 		'nouveautes' => array( 'Nouveautés', '', 'publish' ),
-		'mentions-legales' => array( 'Mentions légales', encre_paragraphes( array(
-			'Brouillon à compléter avant la mise en ligne.',
-			'Éditeur du site : [nom ou pseudonyme, adresse e-mail de contact].',
-			'Hébergeur : [nom, adresse, téléphone].',
-			'Ce site est un site de fan, non officiel. Il n’est ni publié, ni approuvé, ni sponsorisé par Disney ou Ravensburger. Disney Lorcana, ses cartes et ses images appartiennent à leurs propriétaires. L’accès au site est gratuit.',
-			'Prix : Cardmarket, indicatifs. Données des cartes : Lorcast et LorcanaJSON. Fond de carte : Natural Earth.',
-		) ), 'draft' ),
+		'mentions-legales' => array( 'Mentions légales', encre_paragraphes( $legal['mentions-legales'] ), 'draft' ),
+		'confidentialite'  => array( 'Politique de confidentialité', encre_paragraphes( $legal['confidentialite'] ), 'draft' ),
 	);
 	foreach ( $modeles as $cle => $m ) {
 		if ( ! empty( $pages[ $cle ] ) && get_post( $pages[ $cle ] ) && 'trash' !== get_post_status( $pages[ $cle ] ) ) {
@@ -259,6 +269,23 @@ function encre_installer() {
 		$pages[ $cle ] = encre_creer( 'page-' . $cle, array( 'post_type' => 'page', 'post_title' => $m[0], 'post_name' => $cle, 'post_content' => $m[1], 'post_status' => $m[2] ) );
 	}
 	update_option( 'encre_pages', $pages );
+
+	// Le premier brouillon de mentions légales (avant la version 2.11) : remplacé, sauf s'il a été modifié.
+	$mentions = get_post( $pages['mentions-legales'] );
+	if ( $mentions && 'draft' === $mentions->post_status && trim( $mentions->post_content ) === trim( encre_paragraphes( array(
+			'Brouillon à compléter avant la mise en ligne.',
+			'Éditeur du site : [nom ou pseudonyme, adresse e-mail de contact].',
+			'Hébergeur : [nom, adresse, téléphone].',
+			'Ce site est un site de fan, non officiel. Il n’est ni publié, ni approuvé, ni sponsorisé par Disney ou Ravensburger. Disney Lorcana, ses cartes et ses images appartiennent à leurs propriétaires. L’accès au site est gratuit.',
+			'Prix : Cardmarket, indicatifs. Données des cartes : Lorcast et LorcanaJSON. Fond de carte : Natural Earth.',
+	) ) ) ) {
+		wp_update_post( wp_slash( array( 'ID' => $mentions->ID, 'post_content' => $modeles['mentions-legales'][1] ) ) );
+	}
+	// Page de confidentialité déclarée à WordPress, sauf si une autre est déjà publiée.
+	$declaree = (int) get_option( 'wp_page_for_privacy_policy' );
+	if ( ! $declaree || 'publish' !== get_post_status( $declaree ) ) {
+		update_option( 'wp_page_for_privacy_policy', (int) $pages['confidentialite'] );
+	}
 
 	// La première version de la roadmap avait une introduction : la frise la remplace, sauf si la page a été modifiée.
 	$ancienne = encre_paragraphes( array( 'Les prochaines extensions, les grands tournois et les événements annoncés, dans l’ordre.' ) ) . '<!-- wp:encre/roadmap {"align":"wide"} /-->';

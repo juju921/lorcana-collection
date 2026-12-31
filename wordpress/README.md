@@ -74,3 +74,5 @@ Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cart
 Liens CardNexus : le numéro partenaire (option `encre_cardnexus`) ajoute un bouton aux fiches cartes et aux decks, par identifiant Cardmarket ([formats de liens](https://docs.cardnexus.com/affiliates)).
 
 Dons : l'adresse Ko-fi (option `encre_kofi`) ajoute un simple lien en fin d'article et dans le pied de page, sans script de Ko-fi.
+
+Pages légales : `data/legal.json` donne les brouillons des mentions légales et de la politique de confidentialité, avec des champs « [À compléter : …] ». Si le site charge un nouveau service ou collecte une nouvelle donnée, mets la politique de confidentialité à jour.
