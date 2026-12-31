@@ -498,3 +498,5 @@
 .encre-encart a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .encre-encart img { display: block; width: 100%; height: auto; }
 .encre-encart span { display: block; padding: .9rem 1rem; font-weight: 700; line-height: 1.35; }
+.encre-mention { flex-basis: 100%; font-size: .9rem; line-height: 1.4; color: var(--e-doux); }
+@media (min-width: 1101px) { .encre-ligne-deck .encre-copier { max-width: 17.5rem; } }

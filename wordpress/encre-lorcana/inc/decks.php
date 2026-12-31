@@ -47,7 +47,7 @@ function encre_deck_copier( $liste, $cartes ) {
 	}
 	wp_enqueue_script( 'encre-copier' );
 	return '<p class="encre-copier"><button type="button" class="encre-bouton encre-bouton--vide" data-copier="' . esc_attr( implode( "\n", $fr ) ) . '">Copier la liste</button>'
-		. '<button type="button" class="encre-bouton encre-bouton--vide" data-copier="' . esc_attr( implode( "\n", $en ) ) . '">Copier en anglais</button><span role="status"></span></p>';
+		. '<button type="button" class="encre-bouton encre-bouton--vide" data-copier="' . esc_attr( implode( "\n", $en ) ) . '">Copier en anglais</button><span role="status"></span>' . encre_cardnexus_deck( $liste, $cartes ) . '</p>';
 }
 
 /** « 1. Jared Shorter, Ambre/Améthyste Midrange » => joueur, place, style. Les encres sont lues dans les cartes. */
@@ -128,7 +128,7 @@ function encre_decks() {
 			$core   = $core && $c && isset( $jouables[ $c['nom_en'] ] );
 			if ( $c ) {
 				$encres = array_merge( $encres, $c['encres'] );
-				$utiles[ $l[1] ] = array( 'nom' => $c['nom'], 'version' => $c['version'], 'nom_en' => $c['nom_en'], 'slug' => $c['slug'], 'encres' => $c['encres'], 'prix' => $c['prix'], 'image' => $c['image']['small'] );
+				$utiles[ $l[1] ] = array( 'nom' => $c['nom'], 'version' => $c['version'], 'nom_en' => $c['nom_en'], 'slug' => $c['slug'], 'encres' => $c['encres'], 'prix' => $c['prix'], 'cm' => $c['cm'], 'image' => $c['image']['small'] );
 			}
 		}
 		$decks[ $i ] += array( 'encres' => array_values( array_intersect( array_keys( encre_encres() ), $encres ) ), 'prix' => $prix, 'total' => $total, 'core' => $core );

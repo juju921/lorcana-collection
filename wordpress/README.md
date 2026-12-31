@@ -70,3 +70,5 @@ Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cart
 ## Parrainage et encarts
 
 `inc/revenus.php` : pseudo Cardmarket et trois encarts vendus en direct (colonne de droite, fin d'article, bas des grandes pages), réglés dans le menu Encre Lorcana. Vides, ils n'affichent rien. Chaque encart porte « Publicité pour » et le nom de l'annonceur, un lien `rel="sponsored"`, des dates facultatives et une image de la médiathèque. Aucun cookie ni script extérieur.
+
+Liens CardNexus : le numéro partenaire (option `encre_cardnexus`) ajoute un bouton aux fiches cartes et aux decks, par identifiant Cardmarket ([formats de liens](https://docs.cardnexus.com/affiliates)).

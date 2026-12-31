@@ -461,8 +461,9 @@ function encre_fiche_carte( $c ) {
 					<?php endforeach; ?>
 				</dl>
 			<?php endif; ?>
-			<?php if ( $c['cm'] ) : ?>
-				<p class="encre-actions"><a class="encre-bouton" href="<?php echo esc_url( 'https://www.cardmarket.com/fr/Lorcana/Products?idProduct=' . $c['cm'] ); ?>" rel="noopener">Voir les offres sur Cardmarket</a></p>
+			<?php $nexus = encre_cardnexus_carte( $c ); ?>
+			<?php if ( $c['cm'] || $nexus ) : ?>
+				<p class="encre-actions"><?php if ( $c['cm'] ) : ?><a class="encre-bouton" href="<?php echo esc_url( 'https://www.cardmarket.com/fr/Lorcana/Products?idProduct=' . $c['cm'] ); ?>" rel="noopener">Voir les offres sur Cardmarket</a><?php endif; ?><?php echo $nexus; // Déjà échappé. ?></p>
 			<?php endif; ?>
 			<?php echo $c['cm'] ? encre_parrainage() : ''; // Déjà échappé. ?>
 			<?php echo encre_courbe( $c ); // Déjà échappé. ?>
