@@ -252,6 +252,13 @@ function encre_installer() {
 		$pages[ $cle ] = encre_creer( 'page-' . $cle, array( 'post_type' => 'page', 'post_title' => $m[0], 'post_name' => $cle, 'post_content' => $m[1], 'post_status' => $m[2] ) );
 	}
 	update_option( 'encre_pages', $pages );
+
+	// La première version de la roadmap avait une introduction : la frise la remplace, sauf si la page a été modifiée.
+	$ancienne = encre_paragraphes( array( 'Les prochaines extensions, les grands tournois et les événements annoncés, dans l’ordre.' ) ) . '<!-- wp:encre/roadmap {"align":"wide"} /-->';
+	$roadmap  = get_post( $pages['roadmap'] );
+	if ( $roadmap && trim( $roadmap->post_content ) === trim( $ancienne ) ) {
+		wp_update_post( wp_slash( array( 'ID' => $roadmap->ID, 'post_content' => $modeles['roadmap'][1] ) ) );
+	}
 	$fait['produits'] = encre_creer_produits( (int) $pages['produits'] );
 
 	if ( 'page' !== get_option( 'show_on_front' ) && $pages['accueil'] && $pages['nouveautes'] ) {
