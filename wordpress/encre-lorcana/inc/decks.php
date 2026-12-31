@@ -230,3 +230,12 @@ function encre_bloc_decks() {
 	<?php
 	return ob_get_clean();
 }
+
+/** L'accueil ne montre pas les articles des rubriques Decks et Guides : ils sont sur la page Decks et dans Nouveautés. */
+add_filter( 'query_loop_block_query_vars', function ( $requete ) {
+	if ( is_front_page() && isset( $requete['post_type'] ) && 'post' === $requete['post_type'] ) {
+		$requete['tax_query']   = isset( $requete['tax_query'] ) ? (array) $requete['tax_query'] : array();
+		$requete['tax_query'][] = array( 'taxonomy' => 'category', 'field' => 'slug', 'terms' => array( 'decks', 'guides' ), 'operator' => 'NOT IN' );
+	}
+	return $requete;
+} );
