@@ -15,14 +15,7 @@
  "Pour débuter, prends un deck prêt à jouer : il respecte déjà ces règles.",
  "## Les types de cartes",
  {
-  "cartes": [
-   "14-191",
-   "14-98",
-   "14-96",
-   "14-132",
-   "14-203"
-  ],
-  "legende": "Dans l’ordre : un personnage, une action, une chanson, un objet et un lieu."
+  "regle": "types"
  },
  {
   "mots": [
@@ -48,6 +41,11 @@
    ]
   ]
  },
+ "## Lire une carte",
+ "Tout ce qu’il faut savoir est écrit sur la carte. Voici un personnage, repère par repère.",
+ {
+  "regle": "anatomie"
+ },
  "## Préparer la partie",
  [
   "Choisissez au hasard qui commence.",
@@ -55,6 +53,9 @@
   "Une seule fois, tu peux mettre sous ta pioche les cartes qui ne te plaisent pas, repiocher jusqu’à 7, puis mélanger.",
   "Mettez les deux compteurs de Lore à 0."
  ],
+ {
+  "regle": "table"
+ },
  "## Le déroulement d’un tour",
  "Au début de ton tour, dans cet ordre :",
  [
@@ -73,16 +74,28 @@
  ],
  "## L’encre",
  "L’encre sert à payer tes cartes. Une fois par tour, tu peux poser face cachée une carte de ta main dont le coût est entouré du symbole de l’encrier. Elle vaut 1 encre pour le reste de la partie.",
+ {
+  "regle": "encre"
+ },
  "Pour jouer une carte qui coûte 3, tu épuises 3 cartes de ton encrier. Elles se redressent au tour suivant.",
  "## Partir à l’aventure",
  "Tourne un de tes personnages à l’horizontale : il est épuisé, et tu gagnes autant de Lore que de losanges sur sa carte.",
+ {
+  "regle": "aventure"
+ },
  "Un personnage qui vient d’être joué doit attendre ton prochain tour pour partir à l’aventure, défier ou chanter.",
  "## Défier",
  "Épuise un de tes personnages et choisis un personnage ou un lieu adverse. Un personnage doit être épuisé pour être défié. C’est le risque quand on part à l’aventure.",
  "Les deux personnages s’infligent des dommages égaux à leur Force. Les dommages restent d’un tour à l’autre. Quand ils atteignent la Volonté d’un personnage, il est banni et va dans la défausse.",
+ {
+  "regle": "defi"
+ },
  "Un lieu défié subit des dommages, mais n’en inflige pas.",
  "## Les mots-clés",
  "Ces mots reviennent sur beaucoup de cartes. Un chiffre à côté du mot précise sa valeur.",
+ {
+  "regle": "mots"
+ },
  {
   "mots": [
    [

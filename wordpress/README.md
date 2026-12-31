@@ -56,3 +56,7 @@ Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cart
 - **Agenda** (`inc/evenements.php`) : une fois par jour, le site ajoute les tournois nouveaux de `encre-lorcana/data/tournois.json` (lu sur GitHub), puis ceux de TopDeck.gg si une clé gratuite est renseignée dans le menu Encre Lorcana. Un tournoi supprimé ne revient pas. La mention TopDeck.gg est obligatoire et s'affiche seule.
 - **Play Hub de Ravensburger et Oazis** : pas d'aspiration. Le Play Hub n'a pas d'accès public documenté et Oazis interdit la copie automatique. Chaque tournoi de boutique ajouté à la main est vérifié sur la page de l'organisateur.
 - **Roadmap** (`inc/roadmap.php`) : frise des chapitres (`logo` et `fond` : chemins sur le site officiel, `tri` : place dans la frise quand le jour est inconnu) puis liste par mois. `data/roadmap.json`, lu en ligne une fois par jour, plus les Challenges et championnats de la page Tournois. Changer `maj` à chaque modification, sinon le site garde l'ancienne version. Une date passée disparaît toute seule.
+
+## Page Règles illustrée
+
+`inc/regles.php` : `[encre-regle nom="anatomie|table|types|encre|aventure|defi|mots"]`. Les cartes viennent du site officiel, en français, sans copie dans le dépôt. Sans image, un schéma ou le nom de la carte prend la place. L'installation remplace l'ancienne page Règles seulement si elle n'a pas été modifiée.

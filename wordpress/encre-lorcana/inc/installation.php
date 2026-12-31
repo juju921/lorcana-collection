@@ -151,6 +151,10 @@ function encre_paragraphes( $lignes ) {
 			$html .= encre_liste_liens( $l['liens'] );
 			continue;
 		}
+		if ( isset( $l['regle'] ) && is_array( $l ) ) {
+			$html .= "<!-- wp:shortcode -->\n[encre-regle nom=\"" . sanitize_key( $l['regle'] ) . "\"]\n<!-- /wp:shortcode -->\n\n";
+			continue;
+		}
 		if ( isset( $l['mots'] ) && is_array( $l ) ) {
 			$html .= "<!-- wp:table {\"className\":\"encre-mots\"} -->\n<figure class=\"wp-block-table encre-mots\"><table class=\"has-fixed-layout\"><tbody>" . implode( '', array_map( function ( $x ) {
 				return '<tr><td><strong>' . esc_html( $x[0] ) . '</strong></td><td>' . esc_html( $x[1] ) . '</td></tr>';
@@ -258,6 +262,12 @@ function encre_installer() {
 	$roadmap  = get_post( $pages['roadmap'] );
 	if ( $roadmap && trim( $roadmap->post_content ) === trim( $ancienne ) ) {
 		wp_update_post( wp_slash( array( 'ID' => $roadmap->ID, 'post_content' => $modeles['roadmap'][1] ) ) );
+	}
+
+	// Les règles sans illustrations (version 2.3 à 2.5) : remplacées, sauf si la page a été modifiée.
+	$regles = get_post( $pages['regles'] );
+	if ( $regles && '7f6bc7822e9967312801120ac3ed1697' === md5( trim( $regles->post_content ) ) ) {
+		wp_update_post( wp_slash( array( 'ID' => $regles->ID, 'post_content' => $modeles['regles'][1] ) ) );
 	}
 	$fait['produits'] = encre_creer_produits( (int) $pages['produits'] );
 
