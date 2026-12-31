@@ -37,4 +37,8 @@ Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cart
 
 ## Produits
 
-`encre-lorcana/data/produits.json` décrit la page Produits : 9 types de produits et 16 chapitres. Une entrée avec `set` est un chapitre. « Ajouter ce qui manque » crée une sous-page par nouvelle entrée et ne touche pas aux pages existantes. Dans `texte`, une ligne qui commence par `## ` est un intertitre. Les photos des boîtes viennent du `displays.json` de l'appli et suivent le réglage des images.
+`encre-lorcana/data/produits.json` décrit la page Produits : 9 types de produits et 16 chapitres. Une entrée avec `set` est un chapitre. « Ajouter ce qui manque » crée une sous-page par nouvelle entrée et ne touche pas aux pages existantes. Dans `texte`, une ligne qui commence par `## ` est un intertitre. `photos` liste les photos du site officiel, sous la forme [légende, chemin après `wp-content/uploads/`]. Elles ne sont pas copiées ici et suivent le réglage des images. Un chapitre sans photo prend celle du `displays.json` de l'appli. Une page que personne n'a modifiée suit les corrections de ce fichier.
+
+## Règles
+
+`encre-lorcana/data/regles.json` est le texte de départ de la page Règles. Une fois créée, elle se modifie dans WordPress.

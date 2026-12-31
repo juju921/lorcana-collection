@@ -268,5 +268,25 @@
 .encre-produit .encre-boite { width: min(100%, 340px); margin: 0 0 1.25rem; }
 .encre-produit-resume { margin: 0 0 1.5rem; font-size: 1.2rem; line-height: 1.4; }
 .eo-page .encre-vedettes { margin-top: 2.5rem; }
-@media (min-width: 700px) { .encre-produit:has(.encre-boite) { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0 2rem; align-items: center; margin-bottom: 1.5rem; } .encre-produit:has(.encre-boite) .encre-retour { grid-column: 1 / -1; } .encre-produit .encre-boite { margin: 0; } }
+@media (min-width: 700px) { .encre-produit:has(> .encre-boite) { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0 2rem; align-items: center; margin-bottom: 1.5rem; } .encre-produit:has(> .encre-boite) .encre-retour { grid-column: 1 / -1; } .encre-produit .encre-boite { margin: 0; } }
 @media (max-width: 480px) { .encre-produits-chapitres { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; } .encre-produits-chapitres li a > b { font-size: 1.1rem; } }
+.encre-photos.encre-photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.25rem; }
+.encre-photos.encre-photos li { margin: 0; }
+.encre-photos figure { margin: 0; }
+.encre-photos .encre-photo .encre-boite { width: auto; margin: 0 0 .5rem; }
+.encre-photos figcaption { font-weight: 700; line-height: 1.3; }
+.encre-photos + .encre-source { margin: 1rem 0 1.75rem; }
+.encre-produits .encre-boite img, .encre-photos .encre-boite img { background: none; }
+.encre-produits-types { gap: 2rem 1.5rem; }
+.encre-produits-types li a:has(.encre-boite) { padding: 0; border: 0; }
+.encre-produits-types .encre-boite { aspect-ratio: 4 / 3; }
+.encre-sommaire.encre-sommaire { list-style: none; margin: 1.5rem 0; padding: 1rem 0; columns: 2 14rem; border-block: 1px solid var(--wp--preset--color--trait, #d9d9e0); }
+.encre-sommaire li { break-inside: avoid; }
+.encre-mots table { border: 0; }
+.encre-mots td { padding: .6rem 1rem .6rem 0; border: 0; border-top: 1px solid var(--wp--preset--color--trait, #d9d9e0); vertical-align: top; }
+.encre-mots td:first-child { width: 10.5rem; }
+.eo-page h2[id] { scroll-margin-top: 1rem; }
+@media (max-width: 480px) { .encre-photos.encre-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } .encre-mots td:first-child { width: 7.8rem; } .encre-produits-types { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; } }
+.encre-boite:has(img) > b { visibility: hidden; }
+.eo-page .encre-sommaire.wp-block-list { padding: .8rem 0; }
+.eo-page .encre-sommaire li { margin: 0; padding: .2rem 0; }

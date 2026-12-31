@@ -15,7 +15,7 @@ add_action( 'after_setup_theme', function () {
 function encre_et_or_menu() {
 	$pages = get_option( 'encre_pages', array() );
 	$liens = array();
-	foreach ( array( 'nouveautes' => 'Nouveautés', 'tournois' => 'Tournois', 'cartes' => 'Cartes', 'produits' => 'Produits' ) as $cle => $nom ) {
+	foreach ( array( 'nouveautes' => 'Nouveautés', 'tournois' => 'Tournois', 'cartes' => 'Cartes', 'produits' => 'Produits', 'regles' => 'Règles' ) as $cle => $nom ) {
 		$id = isset( $pages[ $cle ] ) ? (int) $pages[ $cle ] : 0;
 		if ( $id && 'publish' === get_post_status( $id ) ) {
 			$actif   = ( 'nouveautes' === $cle && ( is_home() || is_singular( 'post' ) || is_category() ) )

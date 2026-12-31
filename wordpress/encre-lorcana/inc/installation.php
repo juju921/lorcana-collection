@@ -28,7 +28,7 @@ function encre_page_admin() {
 		<?php endif; ?>
 
 		<h2><?php echo $faite ? 'Contenu de départ' : 'Installer le site'; ?></h2>
-		<p>Ce bouton crée les pages Accueil, Tournois, Cartes, Produits et Nouveautés, un brouillon de mentions légales, les tournois 2026 et 2027 et les premiers articles. Il règle aussi la page d’accueil et les adresses du site.</p>
+		<p>Ce bouton crée les pages Accueil, Tournois, Cartes, Produits, Règles et Nouveautés, un brouillon de mentions légales, les tournois 2026 et 2027 et les premiers articles. Il règle aussi la page d’accueil et les adresses du site.</p>
 		<?php if ( $faite ) : ?>
 			<p>Déjà fait. Tu peux le relancer : il ajoute seulement ce qui manque et ne modifie pas ce que tu as changé.</p>
 		<?php endif; ?>
@@ -125,9 +125,40 @@ function encre_creer( $cle, $donnees ) {
 	return is_wp_error( $id ) ? 0 : $id;
 }
 
+function encre_liste_liens( $liens, $classe = '' ) {
+	return '<!-- wp:list' . ( $classe ? ' {"className":"' . $classe . '"}' : '' ) . " -->\n<ul class=\"wp-block-list" . ( $classe ? ' ' . $classe : '' ) . '">' . implode( '', array_map( function ( $x ) {
+		return '<!-- wp:list-item --><li><a href="' . esc_url( $x[1] ) . '">' . esc_html( $x[0] ) . '</a></li><!-- /wp:list-item -->';
+	}, $liens ) ) . "</ul>\n<!-- /wp:list -->\n\n";
+}
+
 function encre_paragraphes( $lignes ) {
-	$html = '';
-	foreach ( (array) $lignes as $l ) {
+	$html   = '';
+	$lignes = (array) $lignes;
+	foreach ( $lignes as $l ) {
+		if ( isset( $l['sommaire'] ) && is_array( $l ) ) {
+			$liens = array();
+			foreach ( $lignes as $t ) {
+				if ( is_string( $t ) && 0 === strpos( $t, '## ' ) ) {
+					$liens[] = array( substr( $t, 3 ), '#' . sanitize_title( substr( $t, 3 ) ) );
+				}
+			}
+			$html .= encre_liste_liens( $liens, 'encre-sommaire' );
+			continue;
+		}
+		if ( isset( $l['liens'] ) && is_array( $l ) ) {
+			$html .= encre_liste_liens( $l['liens'] );
+			continue;
+		}
+		if ( isset( $l['mots'] ) && is_array( $l ) ) {
+			$html .= "<!-- wp:table {\"className\":\"encre-mots\"} -->\n<figure class=\"wp-block-table encre-mots\"><table class=\"has-fixed-layout\"><tbody>" . implode( '', array_map( function ( $x ) {
+				return '<tr><td><strong>' . esc_html( $x[0] ) . '</strong></td><td>' . esc_html( $x[1] ) . '</td></tr>';
+			}, $l['mots'] ) ) . "</tbody></table></figure>\n<!-- /wp:table -->\n\n";
+			continue;
+		}
+		if ( isset( $l['cartes'] ) && is_array( $l ) ) {
+			$html .= "<!-- wp:shortcode -->\n[encre-montrer cartes=\"" . esc_attr( implode( ', ', $l['cartes'] ) ) . '" legende="' . esc_attr( $l['legende'] ) . "\"]\n<!-- /wp:shortcode -->\n\n";
+			continue;
+		}
 		if ( isset( $l['deck'] ) && is_array( $l ) ) {
 			$propre = function ( $x ) {
 				return str_replace( array( '"', '[', ']', '<', '>' ), '', (string) $x );
@@ -138,7 +169,7 @@ function encre_paragraphes( $lignes ) {
 				return '<!-- wp:list-item --><li>' . esc_html( $x ) . '</li><!-- /wp:list-item -->';
 			}, $l ) ) . "</ul>\n<!-- /wp:list -->\n\n";
 		} elseif ( 0 === strpos( $l, '## ' ) ) {
-			$html .= "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">" . esc_html( substr( $l, 3 ) ) . "</h2>\n<!-- /wp:heading -->\n\n";
+			$html .= "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\" id=\"" . sanitize_title( substr( $l, 3 ) ) . "\">" . esc_html( substr( $l, 3 ) ) . "</h2>\n<!-- /wp:heading -->\n\n";
 		} elseif ( '' !== $l ) {
 			$html .= "<!-- wp:paragraph -->\n<p>" . wp_kses( $l, array( 'a' => array( 'href' => array() ) ) ) . "</p>\n<!-- /wp:paragraph -->\n\n";
 		}
@@ -188,6 +219,7 @@ function encre_installer() {
 		'tournois'   => array( 'Tournois', '<!-- wp:encre/tournois {"align":"full"} /-->', 'publish' ),
 		'cartes'     => array( 'Cartes', '<!-- wp:encre/cartes {"align":"wide"} /-->', 'publish' ),
 		'produits'   => array( 'Produits', encre_paragraphes( array( 'Boosters, coffrets, decks et livres : ce qu’il y a dans chaque boîte, à qui elle convient et quand elle est sortie. Ce site ne vend rien. Les prix sont indicatifs.' ) ) . '<!-- wp:encre/produits {"align":"wide"} /-->', 'publish' ),
+		'regles'     => array( 'Règles', encre_paragraphes( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/regles.json' ), true ) ), 'publish' ),
 		'nouveautes' => array( 'Nouveautés', '', 'publish' ),
 		'mentions-legales' => array( 'Mentions légales', encre_paragraphes( array(
 			'Brouillon à compléter avant la mise en ligne.',

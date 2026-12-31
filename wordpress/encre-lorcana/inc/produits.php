@@ -37,10 +37,31 @@ function encre_boites() {
 	return $boites;
 }
 
-function encre_boite( $code, $alt = '' ) {
-	$boites = encre_boites();
+/** Photos officielles d'une page de produit : liste de [ légende, chemin sur le site officiel ]. */
+function encre_photos( $page ) {
+	if ( ! encre_images_actives() ) {
+		return array();
+	}
+	$cle = get_post_meta( $page, '_encre_cle', true );
+	foreach ( encre_produits() as $p ) {
+		if ( 'produit-' . $p['cle'] === $cle ) {
+			return isset( $p['photos'] ) ? $p['photos'] : array();
+		}
+	}
+	return array();
+}
+
+/** Version réduite servie par le site officiel ; l'original prend le relais si elle manque. */
+function encre_photo( $chemin, $alt = '', $largeur = 600 ) {
+	$source = 'disneylorcana.com/wp-content/uploads/' . $chemin;
+	return '<img src="' . esc_url( 'https://i0.wp.com/' . $source . '?w=' . (int) $largeur . '&ssl=1' ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" data-original="' . esc_url( 'https://' . $source ) . '" onerror="if(this.dataset.original){this.src=this.dataset.original;delete this.dataset.original}else{(this.closest(\'.encre-photo\')||this).remove()}">';
+}
+
+function encre_boite( $code, $alt = '', $photo = '' ) {
+	$boites = $photo ? array() : encre_boites();
 	return '<span class="encre-boite"><b aria-hidden="true">' . esc_html( $code ) . '</b>'
-		. ( isset( $boites[ $code ] ) ? '<img src="' . esc_url( $boites[ $code ] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" onerror="this.remove()">' : '' ) . '</span>';
+		. ( isset( $boites[ $code ] ) ? '<img src="' . esc_url( $boites[ $code ] ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" onerror="this.remove()">' : '' )
+		. ( $photo ? encre_photo( $photo, $alt, 400 ) : '' ) . '</span>';
 }
 
 /** Sommaire : les sous-pages publiées, avec leur titre et leur résumé actuels. */
@@ -56,10 +77,12 @@ function encre_bloc_produits() {
 		$nom  = esc_html( get_the_title( $p ) );
 		$lien = esc_url( get_permalink( $p ) );
 		$info = esc_html( $p->post_excerpt );
+		$vues = encre_photos( $p->ID );
+		$vue  = $vues ? $vues[0][1] : '';
 		if ( '' !== $set ) {
-			$chaps .= '<li><a href="' . $lien . '">' . encre_boite( $set ) . '<b>' . $nom . '</b><span>' . $info . '</span></a></li>';
+			$chaps .= '<li><a href="' . $lien . '">' . encre_boite( $set, '', $vue ) . '<b>' . $nom . '</b><span>' . $info . '</span></a></li>';
 		} else {
-			$types .= '<li><a href="' . $lien . '"><b>' . $nom . '</b><span>' . $info . '</span></a></li>';
+			$types .= '<li><a href="' . $lien . '">' . ( $vue ? encre_boite( '', '', $vue ) : '' ) . '<b>' . $nom . '</b><span>' . $info . '</span></a></li>';
 		}
 	}
 	return '<div class="encre-produits">'
@@ -76,10 +99,16 @@ add_action( 'init', function () {
 		}
 		wp_enqueue_style( 'encre' );
 		$set    = (string) get_post_meta( $p->ID, '_encre_set', true );
-		$boites = '' !== $set ? encre_boites() : array();
+		$vues   = encre_photos( $p->ID );
+		$boites = '' !== $set && ! $vues ? encre_boites() : array();
+		$photos = '';
+		foreach ( $vues as $v ) {
+			$photos .= '<li class="encre-photo"><figure><span class="encre-boite">' . encre_photo( $v[1], $v[0] ) . '</span><figcaption>' . esc_html( $v[0] ) . '</figcaption></figure></li>';
+		}
 		return '<div class="encre-produit"><p class="encre-retour"><a href="' . esc_url( encre_page_url( 'produits' ) ) . '">Tous les produits</a></p>'
 			. ( isset( $boites[ $set ] ) ? encre_boite( $set, 'Display ' . get_the_title( $p ) ) : '' )
-			. '<p class="encre-produit-resume">' . ( '' !== $set ? '<b>Sortie :</b> ' : '' ) . esc_html( $p->post_excerpt ) . '</p></div>';
+			. '<p class="encre-produit-resume">' . ( '' !== $set ? '<b>Sortie :</b> ' : '' ) . esc_html( $p->post_excerpt ) . '</p>'
+			. ( $photos ? '<ul class="encre-photos">' . $photos . '</ul><p class="encre-source">Photos : Ravensburger. © Disney</p>' : '' ) . '</div>';
 	} );
 	// En bas d'une page de chapitre : ses cartes les plus chères.
 	add_shortcode( 'encre-produit-cartes', function () {
@@ -95,11 +124,21 @@ function encre_creer_produits( $parent ) {
 		return $n;
 	}
 	foreach ( encre_produits() as $rang => $p ) {
-		if ( encre_deja_la( 'produit-' . $p['cle'] ) ) {
-			continue;
-		}
 		$code = "<!-- wp:shortcode -->\n[%s]\n<!-- /wp:shortcode -->\n\n";
 		$set  = isset( $p['set'] ) ? $p['set'] : '';
+		$texte = sprintf( $code, 'encre-produit' ) . encre_paragraphes( $p['texte'] ) . ( $set ? sprintf( $code, 'encre-produit-cartes' ) : '' );
+		$deja  = encre_deja_la( 'produit-' . $p['cle'] );
+		if ( $deja ) {
+			// Une page que personne n'a modifiée suit les corrections de l'extension.
+			$page  = get_post( $deja );
+			$somme = get_post_meta( $deja, '_encre_somme', true );
+			$neuve = $somme ? md5( $page->post_content ) === $somme : $page->post_date === $page->post_modified;
+			if ( $neuve && 'publish' === $page->post_status && trim( $page->post_content ) !== trim( $texte ) ) {
+				wp_update_post( wp_slash( array( 'ID' => $deja, 'post_content' => $texte ) ) );
+				update_post_meta( $deja, '_encre_somme', md5( get_post( $deja )->post_content ) );
+			}
+			continue;
+		}
 		$id   = encre_creer( 'produit-' . $p['cle'], array(
 			'post_type'    => 'page',
 			'post_parent'  => $parent,
@@ -107,12 +146,13 @@ function encre_creer_produits( $parent ) {
 			'post_title'   => $p['titre'],
 			'post_name'    => $p['cle'],
 			'post_excerpt' => $p['resume'],
-			'post_content' => sprintf( $code, 'encre-produit' ) . encre_paragraphes( $p['texte'] ) . ( $set ? sprintf( $code, 'encre-produit-cartes' ) : '' ),
+			'post_content' => $texte,
 		) );
 		if ( $id ) {
 			if ( $set ) {
 				update_post_meta( $id, '_encre_set', $set );
 			}
+			update_post_meta( $id, '_encre_somme', md5( get_post( $id )->post_content ) );
 			$n++;
 		}
 	}
