@@ -60,3 +60,9 @@ Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cart
 ## Page Règles illustrée
 
 `inc/regles.php` : `[encre-regle nom="anatomie|table|types|encre|aventure|defi|mots"]`. Les cartes viennent du site officiel, en français, sans copie dans le dépôt. Sans image, un schéma ou le nom de la carte prend la place. L'installation remplace l'ancienne page Règles seulement si elle n'a pas été modifiée.
+
+## Fiches reliées, guides et résumé
+
+- `inc/liens.php` : sur chaque fiche carte, les decks de tournoi qui la jouent, les articles qui la montrent ou la nomment, et des cartes moins chères (même carte d'une autre édition, puis cartes proches choisies par encre, type, coût et effets communs).
+- `data/guides.json` : guides de decks, créés en brouillon dans la rubrique « Guides ». Un joueur doit les relire. `"compter": "non"` garde leurs listes hors de la page Decks et des statistiques.
+- `inc/resume.php` : chaque lundi, un brouillon « La semaine Lorcana » à partir des données du site. Il n'est jamais publié seul.

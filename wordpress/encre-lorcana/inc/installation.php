@@ -35,6 +35,7 @@ function encre_page_admin() {
 		<?php encre_bouton_admin( 'installer', $faite ? 'Ajouter ce qui manque' : 'Installer le site', ! $faite ); ?>
 
 		<?php encre_actus_admin(); ?>
+		<?php encre_resume_admin(); ?>
 
 		<?php encre_agenda_admin(); ?>
 
@@ -106,7 +107,7 @@ encre_action_admin( 'images', function () {
 
 encre_action_admin( 'installer', function () {
 	$r = encre_installer();
-	return array( 'success', 'C’est prêt : ' . $r['tournois'] . ' tournois, ' . $r['articles'] . ' articles et ' . $r['produits'] . ' pages de produits ajoutés, ' . $r['completes'] . ' articles complétés avec des cartes, ' . number_format( $r['cartes'], 0, ',', ' ' ) . ' cartes au catalogue.' );
+	return array( 'success', 'C’est prêt : ' . $r['tournois'] . ' tournois, ' . $r['articles'] . ' articles et ' . $r['produits'] . ' pages de produits ajoutés, ' . $r['completes'] . ' articles complétés avec des cartes, ' . $r['guides'] . ' guides de decks en brouillon à faire relire, ' . number_format( $r['cartes'], 0, ',', ' ' ) . ' cartes au catalogue.' );
 } );
 
 /** Contenu déjà créé par l'installation, même mis à la corbeille. */
@@ -169,7 +170,7 @@ function encre_paragraphes( $lignes ) {
 			$propre = function ( $x ) {
 				return str_replace( array( '"', '[', ']', '<', '>' ), '', (string) $x );
 			};
-			$html .= "<!-- wp:shortcode -->\n[encre-deck titre=\"" . $propre( $l['deck'] ) . '" liste="' . $propre( isset( $l['liste'] ) ? $l['liste'] : '' ) . "\"]\n<!-- /wp:shortcode -->\n\n";
+			$html .= "<!-- wp:shortcode -->\n[encre-deck titre=\"" . $propre( $l['deck'] ) . '" liste="' . $propre( isset( $l['liste'] ) ? $l['liste'] : '' ) . '"' . ( isset( $l['compter'] ) && 'non' === $l['compter'] ? ' compter="non"' : '' ) . "]\n<!-- /wp:shortcode -->\n\n";
 		} elseif ( is_array( $l ) ) {
 			$html .= "<!-- wp:list -->\n<ul class=\"wp-block-list\">" . implode( '', array_map( function ( $x ) {
 				return '<!-- wp:list-item --><li>' . esc_html( $x ) . '</li><!-- /wp:list-item -->';
@@ -298,6 +299,15 @@ function encre_installer() {
 			continue;
 		}
 		$fait['articles'] += encre_creer_article( $a, array( 'post_date' => $a['date'] . ' 09:00:00' ) ) ? 1 : 0;
+	}
+
+	// Les guides restent en brouillon : un joueur doit les relire avant publication.
+	$fait['guides'] = 0;
+	$auteurs        = get_users( array( 'role' => 'administrator', 'number' => 1, 'orderby' => 'ID', 'fields' => 'ID' ) );
+	foreach ( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/guides.json' ), true ) as $a ) {
+		if ( ! encre_deja_la( 'article-' . $a['cle'] ) ) {
+			$fait['guides'] += encre_creer_article( $a, array( 'post_status' => 'draft', 'post_author' => $auteurs ? (int) $auteurs[0] : 0 ) ) ? 1 : 0;
+		}
 	}
 
 	// Version 2.4 : l'article sur Melbourne montrait la liste du finaliste à la place de celle du vainqueur.

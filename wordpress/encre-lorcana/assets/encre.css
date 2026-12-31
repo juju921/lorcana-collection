@@ -469,3 +469,20 @@
 .encre-issue { margin: 1.5rem 0 0; padding-left: 1.2rem; }
 @media (max-width: 780px) { .encre-anatomie { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } .encre-anatomie-carte { max-width: 420px; } .encre-types ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } .encre-types--quatre ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .encre-duo { grid-template-columns: minmax(0, 1fr); } .encre-scene { padding: 1rem; } .encre-scene-rang { gap: .75rem; flex-wrap: wrap; } .encre-pose { flex-basis: 30%; } .encre-pose--large { flex-basis: 45%; } .encre-fleche { width: 28px; } .encre-gain { width: 100%; text-align: center; } .encre-table-tapis { grid-template-columns: minmax(0, 1fr) minmax(0, 6.2rem); } .encre-zone { padding: .6rem; } .encre-tas { gap: 5px; } }
+
+/* Fiches cartes reliées, guides */
+.encre-liens, .encre-alternatives, .encre-guides { margin: 2rem 0; }
+.encre-liens h2, .encre-vedettes.encre-alternatives h2 { margin: 0 0 .3rem; font-size: 1.4rem; }
+.encre-liens p { margin: .2rem 0 .6rem; }
+.encre-liens ul, .encre-guides ul { list-style: none; margin: 0; padding: 0; }
+.encre-liens li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; margin: 0; padding: .6rem 0; border-top: 1px solid var(--e-trait); line-height: 1.35; }
+.encre-liens li a { color: inherit; text-decoration: none; }
+.encre-liens li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.encre-liens li span { grid-column: 1; font-size: .95rem; color: var(--e-doux); }
+.encre-liens li i { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-style: normal; font-weight: 700; }
+.encre-liens summary { min-height: 44px; padding: .6rem 0; border-top: 1px solid var(--e-trait); cursor: pointer; font-weight: 700; }
+.encre-alternatives li i { display: block; font-style: normal; font-size: .9rem; }
+.encre-guides ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.25rem 2rem; }
+.encre-guides li { margin: 0; }
+.encre-guides a { display: block; font-weight: 700; color: inherit; text-underline-offset: 3px; }
+.encre-guides span { color: var(--e-doux); font-size: .95rem; }

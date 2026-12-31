@@ -94,9 +94,9 @@ function encre_decks() {
 		$tournoi = trim( preg_split( '/\s*:\s*/u', $titre )[0] );
 		preg_match_all( '/' . get_shortcode_regex( array( 'encre-deck' ) ) . '/', $p->post_content, $codes, PREG_SET_ORDER );
 		foreach ( $codes as $code ) {
-			$a     = shortcode_atts( array( 'titre' => '', 'liste' => '', 'tournoi' => $tournoi ), shortcode_parse_atts( $code[3] ) );
+			$a     = shortcode_atts( array( 'titre' => '', 'liste' => '', 'tournoi' => $tournoi, 'compter' => 'oui' ), shortcode_parse_atts( $code[3] ) );
 			$liste = encre_deck_liste( $a['liste'] );
-			if ( ! $liste || '' === $a['titre'] ) {
+			if ( ! $liste || '' === $a['titre'] || 'non' === $a['compter'] ) { // Les listes des guides ne sont pas des résultats.
 				continue;
 			}
 			$refs    = array_merge( $refs, array_column( $liste, 1 ) );
@@ -195,6 +195,7 @@ function encre_bloc_decks() {
 			<section><h2>Les encres jouées</h2><ol class="encre-barres"></ol></section>
 			<section><h2>Les cartes les plus vues</h2><ol class="encre-plus-vues"></ol></section>
 		</div>
+		<?php echo encre_guides_liste(); // Déjà échappé. ?>
 		<h2>Les decks</h2>
 		<ol class="encre-liste-decks">
 			<?php foreach ( $tout['decks'] as $i => $d ) : ?>
