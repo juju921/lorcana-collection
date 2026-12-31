@@ -10,6 +10,7 @@ function encre_blocs() {
 		'cartes'          => array( 'Catalogue des cartes', 'encre_bloc_cartes' ),
 		'accueil-tournois' => array( 'Accueil : carte et prochains tournois', 'encre_bloc_accueil' ),
 		'cartes-vedettes' => array( 'Cartes les plus chères du dernier chapitre', 'encre_bloc_vedettes' ),
+		'roadmap'         => array( 'Roadmap : sorties et dates à venir', 'encre_bloc_roadmap' ),
 		'produits'        => array( 'Produits : sommaire', 'encre_bloc_produits' ),
 		'decks'           => array( 'Decks et méta', 'encre_bloc_decks' ),
 		'prix'            => array( 'Prix : hausses et baisses de la semaine', 'encre_bloc_prix' ),
@@ -150,6 +151,9 @@ function encre_bloc_tournois() {
 			<?php endforeach; ?>
 		</ol>
 		<p class="encre-vide" hidden>Aucun tournoi ne correspond à ces filtres. <button type="button" class="encre-lien">Tout afficher</button></p>
+		<p class="encre-suite" hidden><button type="button" class="encre-bouton encre-bouton--vide">Afficher plus de tournois</button></p>
+		<p class="encre-source">Tu ne trouves pas ta boutique ? Tous les tournois officiels sont sur le <a href="https://tcg.ravensburgerplay.com/events" rel="noopener">Play Hub de Ravensburger</a>.</p>
+		<?php echo encre_credit_agenda( $tournois ); // Déjà échappé. ?>
 		<p class="encre-invite"><span><b>Tu organises un tournoi Lorcana ?</b> Ajoute-le à la carte, c’est gratuit.</span> <a class="encre-bouton" href="<?php echo esc_url( encre_page_url( 'proposer-un-tournoi' ) ); ?>">Proposer un tournoi</a></p>
 	</div>
 	<?php

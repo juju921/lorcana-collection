@@ -99,10 +99,13 @@
 
     // Position : une ville de la liste, ou celle du navigateur. Elle ne quitte jamais la page.
     let centre = null;
+    const suite = bloc.querySelector('.encre-suite'), PAS = 40;
+    let limite = PAS;
     const RAYON = 200;
     const distance = l => l.dataset.lat ? Math.round(L.latLng(centre).distanceTo([+l.dataset.lat, +l.dataset.lng]) / 1000) : Infinity;
 
-    function filtrer() {
+    function filtrer(garder) {
+      if (garder !== true) limite = PAS;
       const f = new FormData(form);
       const quand = f.get('quand'), types = f.getAll('type'), pays = f.get('pays'), mots = sansAccent(f.get('q')).split(/\s+/).filter(Boolean);
       const vus = new Set();
@@ -112,16 +115,19 @@
           && (!pays || l.dataset.pays === pays) && mots.every(m => l.dataset.q.includes(m)) && (!centre || distance(l) <= RAYON);
         const d = l.querySelector('.encre-distance');
         d.textContent = centre && ok ? ', à ' + distance(l) + ' km' : '';
-        l.hidden = !ok;
+        l.dataset.ok = ok ? '1' : '';
         if (ok) vus.add(+l.dataset.id);
       });
       // Résultats : le plus récent en premier.
       const ordre = quand === 'passe' ? [...lignes].reverse() : lignes;
       liste.append(...(centre ? [...ordre].sort((a, b) => distance(a) - distance(b)) : ordre));
-      const n = vus.size, suite = { venir: ' à venir', passe: n > 1 ? ' terminés' : ' terminé', tout: '' }[quand];
-      compte.textContent = n ? n + (n > 1 ? ' tournois' : ' tournoi') + suite + (centre ? ' à moins de ' + RAYON + ' km, du plus proche au plus loin' : '') : '';
+      let rang = 0;
+      [...liste.children].forEach(l => { l.hidden = !l.dataset.ok || ++rang > limite; });
+      suite.hidden = vus.size <= limite;
+      const n = vus.size, precision = { venir: ' à venir', passe: n > 1 ? ' terminés' : ' terminé', tout: '' }[quand];
+      compte.textContent = n ? n + (n > 1 ? ' tournois' : ' tournoi') + precision + (centre ? ' à moins de ' + RAYON + ' km, du plus proche au plus loin' : '') : '';
       vide.hidden = n > 0;
-      carte.montrer(vus, centre);
+      if (garder !== true) carte.montrer(vus, centre);
     }
     form.addEventListener('submit', e => e.preventDefault());
     form.elements.autour.addEventListener('change', e => {
@@ -137,6 +143,14 @@
       }, () => refus('Position introuvable. Choisis une ville dans la liste.'), { timeout: 10000, maximumAge: 600000 });
     });
     form.addEventListener('input', e => { if (e.target.name !== 'autour') filtrer(); });
+    suite.addEventListener('click', e => {
+      if (!e.target.closest('button')) return;
+      const avant = limite;
+      limite += PAS;
+      filtrer(true);
+      const premier = [...liste.children].filter(l => !l.hidden)[avant];
+      if (premier) premier.querySelector('a').focus({ preventScroll: true });
+    });
     vide.querySelector('button').addEventListener('click', () => {
       form.reset();
       centre = null;

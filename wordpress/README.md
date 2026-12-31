@@ -50,3 +50,9 @@ Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cart
 ## Règles
 
 `encre-lorcana/data/regles.json` est le texte de départ de la page Règles. Une fois créée, elle se modifie dans WordPress.
+
+## Tournois à jour et roadmap
+
+- **Agenda** (`inc/evenements.php`) : une fois par jour, le site ajoute les tournois nouveaux de `encre-lorcana/data/tournois.json` (lu sur GitHub), puis ceux de TopDeck.gg si une clé gratuite est renseignée dans le menu Encre Lorcana. Un tournoi supprimé ne revient pas. La mention TopDeck.gg est obligatoire et s'affiche seule.
+- **Play Hub de Ravensburger et Oazis** : pas d'aspiration. Le Play Hub n'a pas d'accès public documenté et Oazis interdit la copie automatique. Chaque tournoi de boutique ajouté à la main est vérifié sur la page de l'organisateur.
+- **Roadmap** (`inc/roadmap.php`) : `data/roadmap.json`, lu en ligne une fois par jour, plus les Challenges et championnats de la page Tournois. Changer `maj` à chaque modification, sinon le site garde l'ancienne version. Une date passée disparaît toute seule.

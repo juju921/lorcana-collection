@@ -355,3 +355,33 @@
 .encre-avis--erreur { margin-bottom: 1.5rem; border-color: #c42a44; }
 .encre-avis ul { margin: 0; padding-left: 1.2rem; }
 @media (max-width: 600px) { .encre-proposer-champs { grid-template-columns: minmax(0, 1fr); } }
+
+/* Roadmap */
+.encre-roadmap { color: var(--e-texte); }
+.encre-roadmap * { box-sizing: border-box; }
+.encre-r-sortie { --t: #c42a44; }
+.encre-r-tournoi { --t: #94660a; }
+.encre-r-boutique { --t: #24803f; }
+.encre-r-evenement { --t: #1c78b0; }
+.encre-roadmap-une { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); background: var(--e-gris); margin-bottom: 3rem; }
+.encre-roadmap-une figure { margin: 0; }
+.encre-roadmap-une > div { padding: 1.75rem; align-self: center; }
+.encre-roadmap-une p { margin: 0 0 1rem; }
+.encre-roadmap-une h2 { margin: 0 0 .5rem; font-size: clamp(2rem, 5vw, 3rem); line-height: 1; }
+.encre-roadmap-une .encre-roadmap-jour { font-size: 1.25rem; }
+.encre-roadmap-une > div > :last-child { margin-bottom: 0; }
+.encre-roadmap-mois { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0 2rem; padding: 1.5rem 0; border-top: 2px solid var(--e-texte); }
+.encre-roadmap-mois h2 { margin: 0; font-size: 1.6rem; line-height: 1.1; }
+.encre-roadmap-mois ol { list-style: none; margin: 0; padding: 0; }
+.encre-roadmap-mois li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .25rem 1.5rem; padding: 0 0 1.1rem; margin: 0 0 1.1rem; border-bottom: 1px solid var(--e-trait); }
+.encre-roadmap-mois li:last-child { margin: 0; padding: 0; border: 0; }
+.encre-roadmap-mois li p { margin: 0; }
+.encre-roadmap-quand span { display: block; font-size: .9rem; }
+.encre-roadmap-quand .encre-hex { color: var(--t); }
+.encre-roadmap-mois h3 { margin: 0 0 .2rem; font-size: 1.2rem; line-height: 1.25; }
+.encre-roadmap-mois h3 a { color: inherit; }
+.encre-roadmap-source { color: var(--e-doux); font-size: .9rem; white-space: nowrap; }
+.encre-suite { text-align: center; margin: 1.5rem 0; }
+.encre-suite[hidden] { display: none; }
+@media (max-width: 860px) { .encre-roadmap-mois { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+@media (max-width: 560px) { .encre-roadmap-mois li { grid-template-columns: minmax(0, 1fr); } .encre-roadmap-quand { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; } }

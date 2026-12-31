@@ -28,13 +28,15 @@ function encre_page_admin() {
 		<?php endif; ?>
 
 		<h2><?php echo $faite ? 'Contenu de départ' : 'Installer le site'; ?></h2>
-		<p>Ce bouton crée les pages Accueil, Nouveautés, Decks, Tournois, Cartes, Prix, Produits, Débuter et Règles, le formulaire pour proposer un tournoi, un brouillon de mentions légales, les tournois 2026 et 2027 et les premiers articles. Il règle aussi la page d’accueil et les adresses du site.</p>
+		<p>Ce bouton crée les pages Accueil, Nouveautés, Roadmap, Decks, Tournois, Cartes, Prix, Produits, Débuter et Règles, le formulaire pour proposer un tournoi, un brouillon de mentions légales, les tournois 2026 et 2027 et les premiers articles. Il règle aussi la page d’accueil et les adresses du site.</p>
 		<?php if ( $faite ) : ?>
 			<p>Déjà fait. Tu peux le relancer : il ajoute seulement ce qui manque et ne modifie pas ce que tu as changé.</p>
 		<?php endif; ?>
 		<?php encre_bouton_admin( 'installer', $faite ? 'Ajouter ce qui manque' : 'Installer le site', ! $faite ); ?>
 
 		<?php encre_actus_admin(); ?>
+
+		<?php encre_agenda_admin(); ?>
 
 		<h2>Cartes et prix</h2>
 		<p>
@@ -217,6 +219,7 @@ function encre_installer() {
 	$modeles = array(
 		'accueil'    => array( 'Accueil', '', 'publish' ),
 		'tournois'   => array( 'Tournois', '<!-- wp:encre/tournois {"align":"full"} /-->', 'publish' ),
+		'roadmap'    => array( 'Roadmap Lorcana', encre_paragraphes( array( 'Les prochaines extensions, les grands tournois et les événements annoncés, dans l’ordre.' ) ) . '<!-- wp:encre/roadmap {"align":"wide"} /-->', 'publish' ),
 		'cartes'     => array( 'Cartes', '<!-- wp:encre/cartes {"align":"wide"} /-->', 'publish' ),
 		'produits'   => array( 'Produits', encre_paragraphes( array( 'Boosters, coffrets, decks et livres : ce qu’il y a dans chaque boîte, à qui elle convient et quand elle est sortie. Ce site ne vend rien. Les prix sont indicatifs.' ) ) . '<!-- wp:encre/produits {"align":"wide"} /-->', 'publish' ),
 		'regles'     => array( 'Règles', encre_paragraphes( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/regles.json' ), true ) ), 'publish' ),
@@ -241,7 +244,7 @@ function encre_installer() {
 		if ( $existe ) {
 			$pages[ $cle ] = $existe->ID;
 			$bloc          = 'encre/' . ( 'proposer-un-tournoi' === $cle ? 'proposer' : $cle );
-			if ( $m[1] && in_array( $cle, array( 'tournois', 'cartes', 'produits', 'decks', 'prix', 'proposer-un-tournoi' ), true ) && ! has_block( $bloc, $existe ) ) {
+			if ( $m[1] && in_array( $cle, array( 'tournois', 'roadmap', 'cartes', 'produits', 'decks', 'prix', 'proposer-un-tournoi' ), true ) && ! has_block( $bloc, $existe ) ) {
 				wp_update_post( wp_slash( array( 'ID' => $existe->ID, 'post_content' => $existe->post_content . "\n\n" . $m[1] ) ) );
 			}
 			continue;
@@ -265,16 +268,7 @@ function encre_installer() {
 		}
 	}
 
-	foreach ( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/tournois.json' ), true ) as $t ) {
-		if ( encre_deja_la( 'tournoi-' . $t['cle'] ) ) {
-			continue;
-		}
-		$id = encre_creer( 'tournoi-' . $t['cle'], array( 'post_type' => 'tournoi', 'post_title' => $t['titre'], 'post_name' => $t['cle'], 'post_content' => encre_paragraphes( $t['texte'] ) ) );
-		if ( $id ) {
-			encre_enregistrer_tournoi( $id, $t );
-			$fait['tournois']++;
-		}
-	}
+	$fait['tournois'] = encre_tournois_ajouter( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/tournois.json' ), true ) );
 
 	foreach ( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/articles.json' ), true ) as $a ) {
 		$deja = encre_deja_la( 'article-' . $a['cle'] );
