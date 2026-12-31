@@ -66,3 +66,7 @@ Codes courts disponibles avec un autre thème : `[encre-tournois]`, `[encre-cart
 - `inc/liens.php` : sur chaque fiche carte, les decks de tournoi qui la jouent, les articles qui la montrent ou la nomment, et des cartes moins chères (même carte d'une autre édition, puis cartes proches choisies par encre, type, coût et effets communs).
 - `data/guides.json` : guides de decks, créés en brouillon dans la rubrique « Guides ». Un joueur doit les relire. `"compter": "non"` garde leurs listes hors de la page Decks et des statistiques.
 - `inc/resume.php` : chaque lundi, un brouillon « La semaine Lorcana » à partir des données du site. Il n'est jamais publié seul.
+
+## Parrainage et encarts
+
+`inc/revenus.php` : pseudo Cardmarket et trois encarts vendus en direct (colonne de droite, fin d'article, bas des grandes pages), réglés dans le menu Encre Lorcana. Vides, ils n'affichent rien. Chaque encart porte « Publicité pour » et le nom de l'annonceur, un lien `rel="sponsored"`, des dates facultatives et une image de la médiathèque. Aucun cookie ni script extérieur.

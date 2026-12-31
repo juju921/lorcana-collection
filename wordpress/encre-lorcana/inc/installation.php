@@ -61,6 +61,8 @@ function encre_page_admin() {
 			<p><label><input type="checkbox" name="images" value="1" <?php checked( encre_images_actives() ); ?>> Afficher les images des cartes</label></p>
 			<?php submit_button( 'Enregistrer', 'secondary', 'submit', false ); ?>
 		</form>
+
+		<?php encre_revenus_admin(); ?>
 	</div>
 	<?php
 }

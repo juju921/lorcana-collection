@@ -486,3 +486,15 @@
 .encre-guides li { margin: 0; }
 .encre-guides a { display: block; font-weight: 700; color: inherit; text-underline-offset: 3px; }
 .encre-guides span { color: var(--e-doux); font-size: .95rem; }
+
+/* Parrainage et encarts */
+.encre-parrain { margin: 1.5rem 0; padding: 1rem 1.25rem; border: 1px solid var(--e-trait); border-radius: 3px; color: var(--e-texte); line-height: 1.45; }
+.encre-parrain p { margin: 0; }
+.encre-parrain .encre-source { margin-top: .4rem; }
+.encre-encart { color: var(--e-texte); }
+.encre-encart--article, .encre-encart--pages { margin: 2.5rem 0 0; }
+.encre-encart p { margin: 0 0 .4rem; font-size: .9rem; color: var(--e-doux); }
+.encre-encart a { display: block; border: 1px solid var(--e-trait); border-radius: 3px; overflow: hidden; color: inherit; text-decoration: none; }
+.encre-encart a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.encre-encart img { display: block; width: 100%; height: auto; }
+.encre-encart span { display: block; padding: .9rem 1rem; font-weight: 700; line-height: 1.35; }

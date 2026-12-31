@@ -464,6 +464,7 @@ function encre_fiche_carte( $c ) {
 			<?php if ( $c['cm'] ) : ?>
 				<p class="encre-actions"><a class="encre-bouton" href="<?php echo esc_url( 'https://www.cardmarket.com/fr/Lorcana/Products?idProduct=' . $c['cm'] ); ?>" rel="noopener">Voir les offres sur Cardmarket</a></p>
 			<?php endif; ?>
+			<?php echo $c['cm'] ? encre_parrainage() : ''; // Déjà échappé. ?>
 			<?php echo encre_courbe( $c ); // Déjà échappé. ?>
 			<?php echo encre_carte_jouee( $c ) . encre_carte_articles( $c ) . encre_carte_alternatives( $c ); // Déjà échappé. ?>
 			<dl class="encre-details">
