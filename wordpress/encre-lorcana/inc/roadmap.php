@@ -25,9 +25,13 @@ function encre_roadmap_nettoyer( $json ) {
 				continue;
 			}
 			$x = array();
-			foreach ( array( 'debut', 'fin', 'genre', 'titre', 'nom', 'texte', 'quand', 'produit', 'page', 'carte', 'source' ) as $cle ) {
+			foreach ( array( 'debut', 'fin', 'genre', 'titre', 'nom', 'texte', 'quand', 'produit', 'page', 'logo', 'fond', 'tri', 'source' ) as $cle ) {
 				$x[ $cle ] = isset( $e[ $cle ] ) && is_string( $e[ $cle ] ) ? sanitize_text_field( $e[ $cle ] ) : '';
 			}
+			foreach ( array( 'logo', 'fond' ) as $cle ) {
+				$x[ $cle ] = preg_match( '#^\d{4}/\d\d/[\w-]+\.(webp|png|jpg)$#', $x[ $cle ] ) ? $x[ $cle ] : '';
+			}
+			$x['tri']       = preg_match( $date, $x['tri'] ) ? $x['tri'] : '';
 			$x['principal'] = ! empty( $e['principal'] );
 			if ( '' === $x['titre'] || ( 'dates' === $liste ? ! preg_match( $date, $x['debut'] ) || ! preg_match( $date, $x['fin'] ) : '' === $x['quand'] ) ) {
 				continue;
@@ -65,6 +69,70 @@ function encre_roadmap_lien( $e ) {
 	return $e['page'] ? encre_page_url( $e['page'] ) : '';
 }
 
+/** Logo officiel du chapitre, ou son nom si les images sont coupées. */
+function encre_roadmap_logo( $e ) {
+	$nom = $e['nom'] ? $e['nom'] : $e['titre'];
+	if ( ! $e['logo'] || ! encre_images_actives() ) {
+		return '<span class="encre-roadmap-nom">' . esc_html( $nom ) . '</span>';
+	}
+	// Si le logo ne charge pas, le nom écrit le remplace.
+	return '<span class="encre-roadmap-nom encre-photo-suivie">' . esc_html( $nom ) . '</span><span class="encre-photo">' . encre_photo( $e['logo'], $nom, 648 ) . '</span>';
+}
+
+/** Frise : les chapitres en haut, avec leur logo ; les grands tournois alternent dessus et dessous. */
+function encre_roadmap_frise( $chapitres, $dates, $jour ) {
+	$points = array();
+	foreach ( $chapitres as $c ) {
+		$reste    = $c['debut'] ? (int) round( ( strtotime( $c['debut'] ) - strtotime( $jour ) ) / DAY_IN_SECONDS ) : 0;
+		$points[] = array(
+			'tri'   => $c['debut'] ? $c['debut'] : ( $c['tri'] ? $c['tri'] : '9999' ),
+			'haut'  => true,
+			'titre' => encre_roadmap_logo( $c ),
+			'genre' => 'Nouveau chapitre',
+			'quand' => $c['debut'] ? encre_dates( $c['debut'], $c['debut'] ) : $c['quand'],
+			'reste' => $c['debut'] ? ( $reste > 1 ? 'dans ' . $reste . ' jours' : ( 1 === $reste ? 'demain' : 'aujourd’hui' ) ) : '',
+		);
+	}
+	foreach ( $dates as $e ) {
+		if ( 'tournoi' !== $e['genre'] ) {
+			continue;
+		}
+		$mots     = preg_match( '/^(Challenge|Championnat) (?:de |d’|du )?(.+?)(?: 20\d\d)?$/u', $e['titre'], $m ) ? $m : array( '', 'Grand tournoi', $e['titre'] );
+		$points[] = array(
+			'tri'   => $e['debut'],
+			'haut'  => false,
+			'titre' => '<a href="' . esc_url( $e['url'] ) . '">' . esc_html( $mots[2] ) . '</a>',
+			'genre' => $mots[1],
+			'quand' => encre_dates( $e['debut'], $e['fin'] ),
+			'reste' => '',
+		);
+	}
+	if ( ! $points ) {
+		return '';
+	}
+	usort( $points, function ( $a, $b ) {
+		return strcmp( $a['tri'], $b['tri'] );
+	} );
+	wp_enqueue_script( 'encre-roadmap' );
+
+	// Chaque point occupe deux colonnes ; deux voisins du même côté sont écartés d'une colonne de plus.
+	$html    = '';
+	$colonne = 1;
+	$cote    = null;
+	foreach ( $points as $p ) {
+		$haut = $p['haut'] || false === $cote;
+		if ( null !== $cote ) {
+			$colonne += $haut === $cote ? 2 : 1;
+		}
+		$cote  = $haut;
+		$html .= '<li class="' . ( $haut ? 'encre-haut' : 'encre-bas' ) . ( $p['haut'] ? ' encre-chapitre' : '' ) . '" style="grid-column:' . $colonne . ' / span 2"><div>'
+			. '<h3>' . $p['titre'] . '</h3><p><b>' . esc_html( $p['genre'] ) . '</b></p><p>' . esc_html( $p['quand'] ) . '</p>'
+			. ( $p['reste'] ? '<p class="encre-reste">' . esc_html( $p['reste'] ) . '</p>' : '' ) . '</div></li>';
+	}
+	return '<section class="encre-frise" aria-label="Frise des prochaines dates"><div class="encre-frise-piste" tabindex="0" role="group" aria-label="Frise à faire défiler"><ol>' . $html . '</ol></div>'
+		. '<p class="encre-frise-boutons" hidden><button type="button" data-sens="-1" aria-label="Dates précédentes">‹</button><button type="button" data-sens="1" aria-label="Dates suivantes">›</button></p></section>';
+}
+
 function encre_bloc_roadmap() {
 	$r      = encre_roadmap();
 	$jour   = wp_date( 'Y-m-d' );
@@ -92,28 +160,27 @@ function encre_bloc_roadmap() {
 	ob_start();
 	echo '<div class="encre-roadmap">';
 
-	$sorties = array_values( array_filter( $dates, function ( $e ) {
-		return $e['principal'];
-	} ) );
-	if ( $sorties ) {
-		$s     = $sorties[0];
-		$reste = (int) round( ( strtotime( $s['debut'] ) - strtotime( $jour ) ) / DAY_IN_SECONDS );
-		$v     = encre_images_actives() && $s['carte'] ? encre_couverture( $s['carte'] ) : null;
-		$avant = array_values( array_filter( $dates, function ( $e ) use ( $s ) {
-			return 'sortie' === $e['genre'] && ! empty( $e['produit'] ) && $e['produit'] === $s['produit'] && $e['debut'] < $s['debut'];
-		} ) );
-		echo '<section class="encre-roadmap-une">';
-		if ( $v ) {
-			$image = str_replace( '/digital/normal/', '/digital/large/', $v['carte']['image']['normal'] );
-			echo '<figure class="encre-couverture"><div><img src="' . esc_url( $image ) . '" alt="" style="--haut:' . (int) $v['haut'] . '%" onerror="this.closest(\'figure\').remove()"></div></figure>';
+	// Les chapitres à venir : datés, puis annoncés sans jour précis.
+	$chapitres = array();
+	foreach ( array_merge( $dates, $r['annonces'] ) as $e ) {
+		if ( $e['principal'] ) {
+			$chapitres[] = $e + array( 'debut' => '' );
 		}
-		echo '<div><p>Prochaine sortie</p><h2>' . esc_html( $s['nom'] ? $s['nom'] : $s['titre'] ) . '</h2>';
-		echo '<p class="encre-roadmap-jour"><b>' . esc_html( encre_dates( $s['debut'], $s['debut'] ) ) . '</b> ' . esc_html( $reste > 1 ? 'dans ' . $reste . ' jours' : ( 1 === $reste ? 'demain' : 'aujourd’hui' ) ) . '</p>';
-		echo '<p>' . ( $avant ? esc_html( 'Dès le ' . encre_dates( $avant[0]['debut'], $avant[0]['debut'], false ) . ' en boutique spécialisée. ' ) : '' ) . esc_html( $s['texte'] ) . '</p>';
-		$url = encre_roadmap_lien( $s );
-		echo $url ? '<p><a class="encre-bouton" href="' . esc_url( $url ) . '">Voir les produits</a></p>' : '';
-		echo '</div></section>';
 	}
+	echo encre_roadmap_frise( $chapitres, $dates, $jour ); // Déjà échappé.
+
+	echo '<div class="encre-roadmap-chapitres">';
+	foreach ( $chapitres as $c ) {
+		if ( ! $c['fond'] || ! encre_images_actives() ) {
+			continue;
+		}
+		$url = encre_roadmap_lien( $c );
+		echo '<section><div class="encre-roadmap-fond">' . encre_photo( $c['fond'], '', 1200 ) . '</div><div class="encre-roadmap-carton">'
+			. '<h2>' . encre_roadmap_logo( $c ) . '</h2>'
+			. '<p><b>' . esc_html( $c['debut'] ? encre_dates( $c['debut'], $c['debut'] ) : $c['quand'] ) . '</b></p><p>' . esc_html( $c['texte'] ) . '</p>'
+			. ( $url ? '<p><a class="encre-bouton" href="' . esc_url( $url ) . '">' . ( $c['debut'] ? 'Voir les produits' : 'En savoir plus' ) . '<span class="encre-sr"> : ' . esc_html( $c['nom'] ) . '</span></a></p>' : '' ) . '</div></section>';
+	}
+	echo '</div><div class="encre-roadmap-liste">';
 
 	$mois = '';
 	foreach ( $dates as $e ) {
@@ -139,6 +206,6 @@ function encre_bloc_roadmap() {
 		}
 		echo '</ol></section>';
 	}
-	echo '<p class="encre-source">Dates vérifiées le ' . esc_html( encre_dates( $r['maj'], $r['maj'] ) ) . '. Elles peuvent encore changer.</p></div>';
+	echo '<p class="encre-source">Dates vérifiées le ' . esc_html( encre_dates( $r['maj'], $r['maj'] ) ) . '. Elles peuvent encore changer. Logos et images : © Disney, Ravensburger.</p></div></div>';
 	return ob_get_clean();
 }

@@ -29,6 +29,7 @@ add_action( 'init', function () {
 	wp_register_script( 'encre-cartes', ENCRE_URL . 'assets/cartes.js', array(), ENCRE_VERSION, true );
 	wp_register_script( 'encre-copier', ENCRE_URL . 'assets/copier.js', array(), ENCRE_VERSION, true );
 	wp_register_script( 'encre-decks', ENCRE_URL . 'assets/decks.js', array(), ENCRE_VERSION, true );
+	wp_register_script( 'encre-roadmap', ENCRE_URL . 'assets/roadmap.js', array(), ENCRE_VERSION, true );
 	wp_register_script( 'encre-editeur', ENCRE_URL . 'assets/editeur.js', array( 'wp-blocks', 'wp-element', 'wp-server-side-render', 'wp-block-editor' ), ENCRE_VERSION, true );
 	wp_add_inline_script( 'encre-editeur', 'window.encreBlocs=' . wp_json_encode( array_map( function ( $b ) {
 		return $b[0];

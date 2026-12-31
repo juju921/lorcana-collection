@@ -219,7 +219,7 @@ function encre_installer() {
 	$modeles = array(
 		'accueil'    => array( 'Accueil', '', 'publish' ),
 		'tournois'   => array( 'Tournois', '<!-- wp:encre/tournois {"align":"full"} /-->', 'publish' ),
-		'roadmap'    => array( 'Roadmap Lorcana', encre_paragraphes( array( 'Les prochaines extensions, les grands tournois et les événements annoncés, dans l’ordre.' ) ) . '<!-- wp:encre/roadmap {"align":"wide"} /-->', 'publish' ),
+		'roadmap'    => array( 'Roadmap Lorcana', '<!-- wp:encre/roadmap {"align":"full"} /-->', 'publish' ),
 		'cartes'     => array( 'Cartes', '<!-- wp:encre/cartes {"align":"wide"} /-->', 'publish' ),
 		'produits'   => array( 'Produits', encre_paragraphes( array( 'Boosters, coffrets, decks et livres : ce qu’il y a dans chaque boîte, à qui elle convient et quand elle est sortie. Ce site ne vend rien. Les prix sont indicatifs.' ) ) . '<!-- wp:encre/produits {"align":"wide"} /-->', 'publish' ),
 		'regles'     => array( 'Règles', encre_paragraphes( json_decode( file_get_contents( ENCRE_DOSSIER . 'data/regles.json' ), true ) ), 'publish' ),

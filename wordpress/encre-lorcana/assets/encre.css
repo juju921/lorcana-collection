@@ -363,13 +363,46 @@
 .encre-r-tournoi { --t: #94660a; }
 .encre-r-boutique { --t: #24803f; }
 .encre-r-evenement { --t: #1c78b0; }
-.encre-roadmap-une { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); background: var(--e-gris); margin-bottom: 3rem; }
-.encre-roadmap-une figure { margin: 0; }
-.encre-roadmap-une > div { padding: 1.75rem; align-self: center; }
-.encre-roadmap-une p { margin: 0 0 1rem; }
-.encre-roadmap-une h2 { margin: 0 0 .5rem; font-size: clamp(2rem, 5vw, 3rem); line-height: 1; }
-.encre-roadmap-une .encre-roadmap-jour { font-size: 1.25rem; }
-.encre-roadmap-une > div > :last-child { margin-bottom: 0; }
+.encre-roadmap-liste { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.encre-frise { background: var(--e-texte); color: var(--e-fond); padding: 2.5rem 0 1.5rem; }
+.encre-frise-piste { overflow-x: auto; scrollbar-width: none; }
+.encre-frise-piste::-webkit-scrollbar { display: none; }
+.encre-frise-piste:focus-visible { outline: 3px solid var(--e-or); outline-offset: -3px; }
+.encre-frise ol { position: relative; display: grid; grid-auto-columns: 150px; grid-template-rows: 15rem 9rem; width: max-content; min-width: 100%; list-style: none; margin: 0; padding: 0 max(20px, calc(50vw - 640px)); }
+.encre-frise ol::before { content: ""; position: absolute; left: 0; right: 0; top: 15rem; height: 2px; margin-top: -1px; background: var(--e-fond); }
+.encre-frise li { position: relative; display: flex; flex-direction: column; margin: 0; padding: 0 .5rem; text-align: center; }
+.encre-frise .encre-haut { grid-row: 1; justify-content: flex-end; padding-bottom: 1.6rem; }
+.encre-frise .encre-bas { grid-row: 2; padding-top: 1.6rem; }
+.encre-frise li::before { content: ""; position: absolute; left: 50%; width: 12px; height: 12px; margin: -6px; background: var(--e-fond); transform: rotate(45deg); }
+.encre-frise .encre-haut::before { top: 100%; }
+.encre-frise .encre-bas::before { top: 0; }
+.encre-frise .encre-chapitre::before { width: 18px; height: 18px; margin: -9px; background: var(--e-or); }
+.encre-frise li p, .encre-frise li h3 { margin: 0; }
+.encre-frise h3 { font-size: 1.7rem; line-height: 1.1; color: var(--e-or); }
+.encre-frise h3 a { color: inherit; text-decoration: none; }
+.encre-frise h3 a:hover { text-decoration: underline; }
+.encre-frise h3 a:focus-visible { outline: 3px solid var(--e-fond); outline-offset: 3px; }
+.encre-frise .encre-reste { color: var(--e-or); font-weight: 700; }
+.encre-roadmap .encre-photo { display: block; }
+.encre-roadmap .encre-photo img { display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; }
+.encre-frise .encre-photo img { max-height: 7.5rem; margin-bottom: .6rem; }
+.encre-photo-suivie:has(+ .encre-photo) { display: none; }
+.encre-frise-boutons { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0 0; }
+.encre-frise-boutons[hidden] { display: none; }
+.encre-frise-boutons button { width: 48px; height: 48px; border: 0; border-radius: 3px; background: none; color: inherit; font: inherit; font-size: 2.2rem; line-height: 1; cursor: pointer; }
+.encre-frise-boutons button:hover:not(:disabled) { background: rgb(255 255 255 / .14); }
+.encre-frise-boutons button:focus-visible { outline: 3px solid var(--e-or); }
+.encre-frise-boutons button:disabled { opacity: .35; cursor: default; }
+.encre-roadmap-chapitres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); margin-bottom: 3rem; }
+.encre-roadmap-chapitres section { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 34rem; background: var(--e-texte); color: var(--e-fond); }
+.encre-roadmap-fond, .encre-roadmap-fond img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.encre-roadmap-carton { position: relative; padding: 9rem 1.75rem 1.75rem; background: linear-gradient(transparent, rgb(18 13 27 / .88) 45%); }
+.encre-roadmap-carton h2 { margin: 0 0 1rem; font-size: 2.4rem; line-height: 1; }
+.encre-roadmap-carton .encre-photo img { margin: 0; width: min(300px, 80%); }
+.encre-roadmap-carton p { margin: 0 0 1rem; max-width: 34rem; }
+.encre-roadmap-carton p:last-child { margin: 0; }
+.encre-roadmap-carton b { font-size: 1.25rem; }
+@media (max-width: 600px) { .encre-frise ol { grid-auto-columns: 118px; } .encre-roadmap-chapitres section { min-height: 30rem; } }
 .encre-roadmap-mois { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0 2rem; padding: 1.5rem 0; border-top: 2px solid var(--e-texte); }
 .encre-roadmap-mois h2 { margin: 0; font-size: 1.6rem; line-height: 1.1; }
 .encre-roadmap-mois ol { list-style: none; margin: 0; padding: 0; }
