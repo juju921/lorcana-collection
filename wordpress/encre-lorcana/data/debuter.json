@@ -1,0 +1,118 @@
+[
+ "Tu découvres Lorcana ? Voici quoi acheter, un premier deck pas cher et les mots à connaître avant ta première partie.",
+ {
+  "sommaire": 1
+ },
+ "## Quoi acheter en premier",
+ "Tout dépend de la façon dont tu veux jouer. Dans tous les cas, évite de commencer par un display : c’est cher, et les cartes au hasard ne font pas un deck.",
+ {
+  "mots": [
+   [
+    "À deux, à la maison",
+    "Le coffret de démarrage 2 joueurs : deux decks prêts à jouer et les règles, à 29,99 € conseillés."
+   ],
+   [
+    "Seul, ou en équipe",
+    "Une Quête des Illumineurs : vous jouez ensemble contre un méchant qui a son propre deck."
+   ],
+   [
+    "Pour aller en boutique",
+    "Le deck à petit prix plus bas, avec des cartes achetées à l’unité."
+   ],
+   [
+    "Pour offrir ou collectionner",
+    "Un coffret cadeau, ou le Trésor des Illumineurs si la personne joue déjà."
+   ]
+  ]
+ },
+ {
+  "liens": [
+   [
+    "Coffrets de démarrage 2 joueurs",
+    "/produits/coffrets-2-joueurs/"
+   ],
+   [
+    "Quêtes des Illumineurs",
+    "/produits/quetes-des-illumineurs/"
+   ],
+   [
+    "Coffrets cadeaux et collection",
+    "/produits/coffrets-cadeaux-et-collection/"
+   ],
+   [
+    "Tous les produits",
+    "/produits/"
+   ]
+  ]
+ },
+ "## Un premier deck à petit prix",
+ "Ce deck Ambre et Acier est construit par le site, uniquement avec des cartes peu chères et autorisées en Core fin décembre 2026. Il n’a pas gagné de tournoi : il sert à apprendre. Le prix affiché ne compte pas les frais de port.",
+ {
+  "deck": "Premier deck Ambre et Acier",
+  "liste": "4x14-1 4x14-174 4x13-3 4x11-184 4x14-176 4x9-13 4x14-2 4x11-20 4x10-6 4x9-198 4x14-189 4x11-190 4x14-198 4x9-193 4x9-17"
+ },
+ "Le plan est simple : pose un personnage à chaque tour, protège-le avec les Remparts, et envoie les autres à l’aventure pour gagner du Lore. Garde Fracasser ! et Explosion d’encre pour les personnages adverses qui rapportent le plus.",
+ "Pour ton encrier, commence par les cartes chères dont tu n’as pas besoin tout de suite. La Présidente du Grand Conseil et Explosion d’encre ne peuvent pas y aller.",
+ "## Les mots à connaître",
+ {
+  "mots": [
+   [
+    "Lore",
+    "Les points de victoire. À 20, tu gagnes."
+   ],
+   [
+    "Encrier",
+    "Ta réserve d’encre. Tu peux y poser une carte par tour, si elle porte le symbole d’encre."
+   ],
+   [
+    "Épuiser",
+    "Tourner une carte sur le côté pour s’en servir."
+   ],
+   [
+    "Encre sèche",
+    "Un personnage joué ce tour-ci doit attendre le suivant pour agir."
+   ],
+   [
+    "Core",
+    "Le format des tournois officiels, avec les chapitres récents."
+   ],
+   [
+    "Infinity",
+    "Le format qui accepte tous les chapitres."
+   ],
+   [
+    "Méta",
+    "Les decks les plus joués en ce moment."
+   ],
+   [
+    "Foil",
+    "Une carte brillante. Elle se joue comme la version normale."
+   ],
+   [
+    "Enchantée",
+    "Une version très rare d’une carte, avec une autre illustration."
+   ],
+   [
+    "Avant-première",
+    "Le week-end où les boutiques font jouer un chapitre avant sa sortie."
+   ]
+  ]
+ },
+ "## Et maintenant",
+ {
+  "liens": [
+   [
+    "Lire les règles",
+    "/regles/"
+   ],
+   [
+    "Trouver un tournoi près de chez toi",
+    "/tournois/"
+   ],
+   [
+    "Voir les decks des tournois",
+    "/decks/"
+   ]
+  ]
+ }
+]

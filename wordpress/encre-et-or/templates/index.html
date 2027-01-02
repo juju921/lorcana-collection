@@ -1,0 +1,36 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+<!-- wp:group {"tagName":"main","layout":{"type":"constrained"},"style":{"spacing":{"padding":{"top":"2rem","bottom":"4rem","left":"20px","right":"20px"}}}} -->
+<main class="wp-block-group" style="padding-top:2rem;padding-right:20px;padding-bottom:4rem;padding-left:20px"><!-- wp:group {"className":"eo-cadre","align":"wide","layout":{"type":"default"}} -->
+<div class="wp-block-group alignwide eo-cadre"><!-- wp:group {"className":"eo-fil","layout":{"type":"default"}} -->
+<div class="wp-block-group eo-fil"><!-- wp:heading {"level":1} -->
+<h1 class="wp-block-heading">Articles</h1>
+<!-- /wp:heading -->
+
+<!-- wp:query {"query":{"inherit":true},"className":"eo-liste"} -->
+<div class="wp-block-query eo-liste"><!-- wp:post-template --><!-- wp:post-featured-image {"isLink":true,"sizeSlug":"medium_large"} /--><!-- wp:group {"className":"eo-texte","layout":{"type":"default"}} -->
+<div class="wp-block-group eo-texte"><!-- wp:post-title {"isLink":true,"level":2} /--><!-- wp:post-excerpt {"excerptLength":60} /--><!-- wp:group {"className":"eo-meta","layout":{"type":"default"}} -->
+<div class="wp-block-group eo-meta"><!-- wp:post-terms {"term":"category"} /--><!-- wp:post-date /--></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --><!-- /wp:post-template -->
+
+<!-- wp:query-pagination -->
+<!-- wp:query-pagination-previous {"label":"Plus récents"} /-->
+<!-- wp:query-pagination-next {"label":"Plus anciens"} /-->
+<!-- /wp:query-pagination -->
+
+<!-- wp:query-no-results -->
+<!-- wp:paragraph -->
+<p>Rien à afficher ici pour l’instant.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:query-no-results --></div>
+<!-- /wp:query --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"tagName":"aside","className":"eo-cote","layout":{"type":"default"}} -->
+<aside class="wp-block-group eo-cote"><!-- wp:encre/accueil-tournois /-->
+
+<!-- wp:encre/cartes-vedettes /--></aside>
+<!-- /wp:group --></div>
+<!-- /wp:group --></main>
+<!-- /wp:group -->
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

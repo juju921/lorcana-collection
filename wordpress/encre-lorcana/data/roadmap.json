@@ -1,0 +1,17 @@
+{
+"maj": "2027-01-02",
+"dates": [
+{"debut": "2027-01-02", "fin": "2027-01-24", "genre": "boutique", "titre": "Championnats Hyperia City en boutique", "texte": "Quatre week-ends de tournois au format Core. Chaque boutique choisit le sien.", "page": "tournois", "source": "https://blog.cardzia.fr/championnat-hyperia-city-lorcana/"},
+{"debut": "2027-01-15", "fin": "2027-03-01", "genre": "evenement", "titre": "Lorcana au festival des arts d’EPCOT", "texte": "Quête de Collection, cartes promo et produits réservés au festival, à Walt Disney World, en Floride.", "source": "https://disneylorcana.com/fr/news/2026/11/the-disney-lorcana-tcg-returns-to-the-epcot-international-festival-of-the-arts-in-2027/"},
+{"debut": "2027-02-05", "fin": "2027-02-05", "genre": "sortie", "titre": "Entrez en Encresombre : avant-première", "texte": "Le chapitre 15 arrive d’abord dans les boutiques spécialisées, avec les tournois d’avant-première.", "produit": "entrez-en-encresombre", "source": "https://disneylorcana.com/en/sets/into-the-inkdark/"},
+{"debut": "2027-02-12", "fin": "2027-02-12", "genre": "sortie", "principal": true, "nom": "Entrez en Encresombre", "titre": "Entrez en Encresombre : sortie générale", "texte": "Le chapitre des méchants, mené par Hadès, arrive dans tous les magasins. C’est aussi le début des boosters Collector et de la rareté Illustre.", "produit": "entrez-en-encresombre", "source": "https://disneylorcana.com/en/sets/into-the-inkdark/", "logo": "2026/09/fr_jbs83nhsz6.webp", "fond": "2026/09/sqjdbc9ngl_1920x1080-3.webp"}
+],
+"annonces": [
+{"quand": "Printemps 2027", "genre": "sortie", "titre": "Aventure Cosmique, chapitre 16", "texte": "Direction l’espace avec Ariel, Stitch et, pour la première fois, WALL•E et EVE. La sortie est annoncée au deuxième trimestre, sans jour précis.", "produit": "aventure-cosmique", "source": "https://disneylorcana.com/en/sets/cosmic-quest/", "nom": "Aventure Cosmique", "principal": true, "tri": "2027-05-15", "logo": "2026/09/fr_s16.webp", "fond": "2026/09/qphryyr4pk_1920x1080.webp"},
+{"quand": "Fin 2027", "genre": "sortie", "titre": "Un troisième chapitre, sans nom", "texte": "Ravensburger parle seulement d’un « chaos magique ». Ni le nom ni la date ne sont connus.", "source": "https://disneylorcana.com/fr/news/2026/09/disney-lorcana-trading-card-game-heads-to-hyperia-city/", "nom": "Nom à venir", "principal": true, "tri": "2027-12-01"},
+{"quand": "En 2027", "genre": "evenement", "titre": "Un guide illustré du royaume", "texte": "Un livre sur les images et l’univers du jeu.", "source": "https://disneylorcana.com/fr/news/2026/08/d23-announcements/"},
+{"quand": "À partir de 2027", "genre": "evenement", "titre": "Les Quêtes de Collection en croisière", "texte": "Elles arrivent sur tous les bateaux Disney Cruise Line.", "source": "https://disneylorcana.com/fr/news/2026/08/d23-announcements/"},
+{"quand": "Sans date", "genre": "evenement", "titre": "Le jeu numérique Lorcana", "texte": "Une version officielle sur ordinateur et mobile est en développement.", "source": "https://disneylorcana.com/fr/news/2026/11/disney-lorcana-digital-game-dev-blog-1/"},
+{"quand": "Sans date", "genre": "boutique", "titre": "La prochaine rotation du format Core", "texte": "Elle a lieu une fois par an, mais la date de 2027 et les chapitres concernés ne sont pas annoncés.", "source": "https://blog.cardzia.fr/calendrier-lorcana-2027-extensions/"}
+]
+}

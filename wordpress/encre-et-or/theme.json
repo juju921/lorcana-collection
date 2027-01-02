@@ -1,0 +1,256 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {
+      "contentSize": "720px",
+      "wideSize": "1200px"
+    },
+    "color": {
+      "defaultPalette": false,
+      "palette": [
+        {
+          "slug": "blanc",
+          "name": "Blanc",
+          "color": "#ffffff"
+        },
+        {
+          "slug": "prune",
+          "name": "Prune",
+          "color": "#231c30"
+        },
+        {
+          "slug": "gris",
+          "name": "Gris clair",
+          "color": "#f2f1f4"
+        },
+        {
+          "slug": "trait",
+          "name": "Trait",
+          "color": "#d8d5de"
+        },
+        {
+          "slug": "ardoise",
+          "name": "Ardoise",
+          "color": "#5e586b"
+        },
+        {
+          "slug": "or",
+          "name": "Or",
+          "color": "#d9aa45"
+        },
+        {
+          "slug": "ambre",
+          "name": "Ambre",
+          "color": "#f4b223"
+        },
+        {
+          "slug": "amethyste",
+          "name": "Améthyste",
+          "color": "#7c3f8d"
+        },
+        {
+          "slug": "emeraude",
+          "name": "Émeraude",
+          "color": "#24803f"
+        },
+        {
+          "slug": "rubis",
+          "name": "Rubis",
+          "color": "#c42a44"
+        },
+        {
+          "slug": "saphir",
+          "name": "Saphir",
+          "color": "#1c78b0"
+        },
+        {
+          "slug": "acier",
+          "name": "Acier",
+          "color": "#6f7a88"
+        }
+      ]
+    },
+    "typography": {
+      "defaultFontSizes": false,
+      "fontFamilies": [
+        {
+          "slug": "titre",
+          "name": "Sofia Sans Condensed",
+          "fontFamily": "'Sofia Sans Condensed', 'Arial Narrow', sans-serif",
+          "fontFace": [
+            {
+              "fontFamily": "Sofia Sans Condensed",
+              "fontWeight": "100 1000",
+              "fontStyle": "normal",
+              "fontDisplay": "swap",
+              "src": [
+                "file:./assets/fonts/sofia-sans-condensed-latin-wght-normal.woff2"
+              ],
+              "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122"
+            },
+            {
+              "fontFamily": "Sofia Sans Condensed",
+              "fontWeight": "100 1000",
+              "fontStyle": "normal",
+              "fontDisplay": "swap",
+              "src": [
+                "file:./assets/fonts/sofia-sans-condensed-latin-ext-wght-normal.woff2"
+              ],
+              "unicodeRange": "U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF"
+            }
+          ]
+        },
+        {
+          "slug": "texte",
+          "name": "Sofia Sans",
+          "fontFamily": "'Sofia Sans', 'Segoe UI', sans-serif",
+          "fontFace": [
+            {
+              "fontFamily": "Sofia Sans",
+              "fontWeight": "100 1000",
+              "fontStyle": "normal",
+              "fontDisplay": "swap",
+              "src": [
+                "file:./assets/fonts/sofia-sans-latin-wght-normal.woff2"
+              ],
+              "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122"
+            },
+            {
+              "fontFamily": "Sofia Sans",
+              "fontWeight": "100 1000",
+              "fontStyle": "normal",
+              "fontDisplay": "swap",
+              "src": [
+                "file:./assets/fonts/sofia-sans-latin-ext-wght-normal.woff2"
+              ],
+              "unicodeRange": "U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF"
+            },
+            {
+              "fontFamily": "Sofia Sans",
+              "fontWeight": "100 1000",
+              "fontStyle": "italic",
+              "fontDisplay": "swap",
+              "src": [
+                "file:./assets/fonts/sofia-sans-latin-wght-italic.woff2"
+              ],
+              "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122"
+            }
+          ]
+        }
+      ],
+      "fontSizes": [
+        {
+          "slug": "petit",
+          "name": "Petit",
+          "size": "0.95rem"
+        },
+        {
+          "slug": "normal",
+          "name": "Normal",
+          "size": "1.0625rem"
+        },
+        {
+          "slug": "grand",
+          "name": "Grand",
+          "size": "1.5rem"
+        },
+        {
+          "slug": "titre",
+          "name": "Titre",
+          "size": "1.9rem"
+        },
+        {
+          "slug": "geant",
+          "name": "Géant",
+          "size": "2.75rem",
+          "fluid": {
+            "min": "2.1rem",
+            "max": "2.75rem"
+          }
+        }
+      ]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "var:preset|color|blanc",
+      "text": "var:preset|color|prune"
+    },
+    "typography": {
+      "fontFamily": "var:preset|font-family|texte",
+      "fontSize": "var:preset|font-size|normal",
+      "lineHeight": "1.5"
+    },
+    "spacing": {
+      "blockGap": "1.2rem",
+      "padding": {
+        "left": "0",
+        "right": "0"
+      }
+    },
+    "elements": {
+      "link": {
+        "color": {
+          "text": "var:preset|color|prune"
+        }
+      },
+      "heading": {
+        "typography": {
+          "fontFamily": "var:preset|font-family|titre",
+          "fontWeight": "800",
+          "lineHeight": "1.08"
+        }
+      },
+      "h1": {
+        "typography": {
+          "fontSize": "var:preset|font-size|geant"
+        }
+      },
+      "h2": {
+        "typography": {
+          "fontSize": "var:preset|font-size|titre"
+        }
+      },
+      "h3": {
+        "typography": {
+          "fontSize": "var:preset|font-size|grand"
+        }
+      },
+      "button": {
+        "color": {
+          "background": "var:preset|color|or",
+          "text": "var:preset|color|prune"
+        },
+        "border": {
+          "radius": "3px"
+        },
+        "typography": {
+          "fontWeight": "700"
+        }
+      }
+    }
+  },
+  "customTemplates": [
+    {
+      "name": "pleine-largeur",
+      "title": "Pleine largeur",
+      "postTypes": [
+        "page"
+      ]
+    }
+  ],
+  "templateParts": [
+    {
+      "name": "header",
+      "title": "En-tête",
+      "area": "header"
+    },
+    {
+      "name": "footer",
+      "title": "Pied de page",
+      "area": "footer"
+    }
+  ]
+}

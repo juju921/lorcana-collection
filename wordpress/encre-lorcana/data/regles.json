@@ -1,0 +1,215 @@
+[
+ "Deux joueurs, un deck de 60 cartes chacun, et une course : le premier à 20 éclats de Lore gagne. Cette page suffit pour une première partie.",
+ {
+  "sommaire": 1
+ },
+ "## Le but du jeu",
+ "Tu incarnes un Illumineur et tu invoques des personnages Disney. Ils partent à l’aventure pour te rapporter des éclats de Lore. À 20, tu gagnes.",
+ "Un joueur dont la pioche est vide à la fin de son tour perd la partie.",
+ "## Construire son deck",
+ [
+  "60 cartes au minimum",
+  "Une ou deux encres, pas plus",
+  "4 exemplaires au maximum d’une même carte, avec le même nom et la même version"
+ ],
+ "Pour débuter, prends un deck prêt à jouer : il respecte déjà ces règles.",
+ "## Les types de cartes",
+ {
+  "regle": "types"
+ },
+ {
+  "mots": [
+   [
+    "Personnage",
+    "Il part à l’aventure ou défie les cartes adverses."
+   ],
+   [
+    "Action",
+    "Elle fait son effet, puis va dans la défausse."
+   ],
+   [
+    "Chanson",
+    "Une action qu’un personnage peut chanter gratuitement s’il coûte au moins le prix indiqué. Il s’épuise pour chanter."
+   ],
+   [
+    "Objet",
+    "Il reste en jeu et sert dès le tour où tu le joues."
+   ],
+   [
+    "Lieu",
+    "Il reste en jeu et peut te donner du Lore au début de chacun de tes tours. Tes personnages peuvent s’y déplacer en payant le coût indiqué."
+   ]
+  ]
+ },
+ "## Lire une carte",
+ "Tout ce qu’il faut savoir est écrit sur la carte. Voici un personnage, repère par repère.",
+ {
+  "regle": "anatomie"
+ },
+ "## Préparer la partie",
+ [
+  "Choisissez au hasard qui commence.",
+  "Mélange ton deck et pioche 7 cartes.",
+  "Une seule fois, tu peux mettre sous ta pioche les cartes qui ne te plaisent pas, repiocher jusqu’à 7, puis mélanger.",
+  "Mettez les deux compteurs de Lore à 0."
+ ],
+ {
+  "regle": "table"
+ },
+ "## Le déroulement d’un tour",
+ "Au début de ton tour, dans cet ordre :",
+ [
+  "Redresser : remets tes cartes épuisées à la verticale.",
+  "Vérifier : applique les effets de début de tour et gagne le Lore de tes lieux.",
+  "Piocher : prends une carte. Le tout premier joueur ne pioche pas à son premier tour."
+ ],
+ "Ensuite, tu fais ce que tu veux, dans l’ordre que tu veux :",
+ [
+  "Ajouter une carte à ton encrier, une seule fois par tour",
+  "Jouer des cartes",
+  "Envoyer des personnages à l’aventure",
+  "Défier des cartes adverses",
+  "Utiliser des capacités",
+  "Déplacer des personnages vers tes lieux"
+ ],
+ "## L’encre",
+ "L’encre sert à payer tes cartes. Une fois par tour, tu peux poser face cachée une carte de ta main dont le coût est entouré du symbole de l’encrier. Elle vaut 1 encre pour le reste de la partie.",
+ {
+  "regle": "encre"
+ },
+ "Pour jouer une carte qui coûte 3, tu épuises 3 cartes de ton encrier. Elles se redressent au tour suivant.",
+ "## Partir à l’aventure",
+ "Tourne un de tes personnages à l’horizontale : il est épuisé, et tu gagnes autant de Lore que de losanges sur sa carte.",
+ {
+  "regle": "aventure"
+ },
+ "Un personnage qui vient d’être joué doit attendre ton prochain tour pour partir à l’aventure, défier ou chanter.",
+ "## Défier",
+ "Épuise un de tes personnages et choisis un personnage ou un lieu adverse. Un personnage doit être épuisé pour être défié. C’est le risque quand on part à l’aventure.",
+ "Les deux personnages s’infligent des dommages égaux à leur Force. Les dommages restent d’un tour à l’autre. Quand ils atteignent la Volonté d’un personnage, il est banni et va dans la défausse.",
+ {
+  "regle": "defi"
+ },
+ "Un lieu défié subit des dommages, mais n’en inflige pas.",
+ "## Les mots-clés",
+ "Ces mots reviennent sur beaucoup de cartes. Un chiffre à côté du mot précise sa valeur.",
+ {
+  "regle": "mots"
+ },
+ {
+  "mots": [
+   [
+    "Agilité",
+    "Ce personnage peut défier comme s’il était Insaisissable."
+   ],
+   [
+    "Alter",
+    "Tu peux payer ce coût pour poser le personnage sur un des tiens du même nom."
+   ],
+   [
+    "Appel de l’aventure",
+    "Il ne peut pas défier et doit partir à l’aventure à chaque tour s’il le peut."
+   ],
+   [
+    "À l’unisson",
+    "Plusieurs personnages peuvent s’épuiser ensemble pour chanter cette chanson, si leurs coûts additionnés suffisent."
+   ],
+   [
+    "Boost",
+    "Une fois par tour, tu peux payer pour glisser la carte du dessus de ta pioche sous celle-ci, face cachée."
+   ],
+   [
+    "Charge",
+    "Il peut défier dès le tour où il est joué."
+   ],
+   [
+    "Combattant",
+    "Il ne peut pas partir à l’aventure et doit défier s’il le peut."
+   ],
+   [
+    "Dissipation",
+    "Si un adversaire le choisit avec une action, il est banni."
+   ],
+   [
+    "Hors d’atteinte",
+    "Les adversaires ne peuvent pas le choisir, sauf pour un défi."
+   ],
+   [
+    "Insaisissable",
+    "Seuls les personnages Insaisissables peuvent le défier."
+   ],
+   [
+    "Mélomane",
+    "Pour chanter, son coût compte comme le chiffre indiqué."
+   ],
+   [
+    "Offensif",
+    "Il gagne de la Force quand il défie."
+   ],
+   [
+    "Rempart",
+    "Il peut entrer en jeu épuisé. Un adversaire qui défie un de tes personnages doit choisir un Rempart s’il le peut."
+   ],
+   [
+    "Résistance",
+    "Les dommages qu’il subit sont réduits du chiffre indiqué."
+   ],
+   [
+    "Soutien",
+    "Quand il part à l’aventure, tu peux ajouter sa Force à celle d’un autre personnage pour ce tour."
+   ]
+  ]
+ },
+ "Depuis Hyperia City, certaines cartes donnent aussi des gouttes d’encre. Chacune paie 1 encre, une seule fois.",
+ "## Les formats de tournoi",
+ {
+  "mots": [
+   [
+    "Core",
+    "60 cartes. Seuls les chapitres récents sont autorisés, à partir de Fabuleux depuis juillet 2026."
+   ],
+   [
+    "Infinity",
+    "60 cartes. Tous les chapitres sont autorisés, sauf quelques cartes bannies."
+   ],
+   [
+    "Scellé",
+    "40 cartes au minimum, construites avec les boosters ouverts sur place, sans limite d’encres."
+   ],
+   [
+    "Draft",
+    "35 cartes au minimum. On choisit les cartes une par une en faisant tourner les boosters."
+   ],
+   [
+    "Pack Rush",
+    "Deux boosters mélangés font un deck de 24 cartes, sans limite d’encres."
+   ]
+  ]
+ },
+ "## Les règles officielles",
+ "Ceci est un résumé. En cas de doute, ce sont les documents de Ravensburger qui comptent :",
+ {
+  "liens": [
+   [
+    "Règles de démarrage rapide (PDF)",
+    "https://files.disneylorcana.com/Lueurs-dans-les-profondeurs_StarterDeckA_RULES_A_FR.pdf"
+   ],
+   [
+    "Règles complètes, octobre 2026 (PDF)",
+    "https://files.disneylorcana.com/CRUpdate_FR_Oct-2026.pdf"
+   ],
+   [
+    "Règles de tournoi, juillet 2026 (PDF)",
+    "https://files.disneylorcana.com/Tournament-Rules-14.7.2026_Update-FR.pdf"
+   ],
+   [
+    "Vidéos « Comment jouer »",
+    "https://disneylorcana.com/fr/how-to-play/"
+   ],
+   [
+    "Tous les documents",
+    "https://disneylorcana.com/fr/resources/"
+   ]
+  ]
+ }
+]

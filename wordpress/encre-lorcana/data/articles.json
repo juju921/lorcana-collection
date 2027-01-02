@@ -1,0 +1,815 @@
+[
+ {
+  "cle": "encresombre-chapitre-15",
+  "cartes": [
+   "9-151",
+   "10-56",
+   "13-156"
+  ],
+  "apres": 9,
+  "legende": "Trois Hadès déjà jouables en Core.",
+  "date": "2026-12-30",
+  "rubrique": "Chapitres",
+  "titre": "Entrez en Encresombre : le chapitre des méchants sort le 12 février",
+  "chapo": "Le chapitre 15 met Hadès en tête d’affiche. Les boutiques spécialisées l’auront une semaine plus tôt, dès le 5 février.",
+  "texte": [
+   "Le premier chapitre de 2027 s’appelle Entrez en Encresombre (Into the Inkdark en anglais). Il met les méchants de Disney au premier plan, avec Hadès à leur tête.",
+   [
+    "5 février 2027 : avant-première dans les boutiques spécialisées",
+    "12 février 2027 : sortie dans tous les magasins"
+   ],
+   "## Hadès a un plan",
+   "Dans les profondeurs du royaume, Hadès s’entoure d’autres méchants et vise toujours plus de pouvoir. Les Illumineurs le suivent dans une vallée de Glimmers géants et des mines profondes pour l’arrêter.",
+   "## Six cartes à 23 exemplaires",
+   "Ce chapitre lance les boosters Collector : 12 cartes brillantes, en anglais uniquement. Eux seuls contiennent les cartes Illustre, six par chapitre, numérotées sur 23. Deux sont déjà connues : Maléfique, Attendant son heure, et The Evil Queen, Commanding Presence.",
+   "Pour tout comprendre à cette rareté, lis <a href=\"/boosters-collector-rarete-illustre/\">notre article sur les boosters Collector</a>.",
+   "## Hadès est déjà dans le jeu",
+   "En attendant février, ces trois Hadès se jouent en Core.",
+   "## Et ensuite",
+   "Le chapitre suivant, <a href=\"/produits/aventure-cosmique/\">Aventure Cosmique</a>, est annoncé pour le deuxième trimestre 2027, avec Ariel, Stitch et, pour la première fois, WALL•E et EVE.",
+   "Produits, prix et cartes déjà montrées : <a href=\"/produits/entrez-en-encresombre/\">toutes les infos sur Entrez en Encresombre</a>.",
+   "Sources : <a href=\"https://disneylorcana.com/fr/product/into-the-inkdark/\">page officielle</a> et <a href=\"https://disneylorcana.com/fr/news/2026/09/disney-lorcana-trading-card-game-heads-to-hyperia-city/\">annonce de Ravensburger</a>."
+  ],
+  "couverture": "officielle:2026/09/sqjdbc9ngl_1920x1080-3.webp",
+  "ancienne_couverture": "10-242 17",
+  "anciens": [
+   "0964b0650eb8bb887bfa16b809dd687e",
+   "96566e95c486ddc8f8e97200604118a2"
+  ]
+ },
+ {
+  "cle": "challenge-lyon-2027",
+  "date": "2026-12-29",
+  "rubrique": "Tournois",
+  "titre": "Un Challenge à Lyon du 7 au 9 mai 2027",
+  "chapo": "La France accueille un Challenge de la saison 26/27 à Eurexpo. Les tarifs sont publiés, la billetterie n’est pas encore ouverte.",
+  "texte": [
+   "Le Challenge de Lyon se jouera à Eurexpo du 7 au 9 mai 2027. C’est l’un des quatre Challenges européens de 2027, avec Turin en mars, Utrecht fin mai et Düsseldorf en juillet.",
+   "Tarifs annoncés par l’organisateur :",
+   [
+    "Tournoi principal, départ vendredi ou samedi : 85 €",
+    "Qualificatif Infinity du samedi : 50 €, avec un autre billet obligatoire pour entrer",
+    "Divisions jeunes, 8-12 ans et 13-17 ans : 50 €",
+    "Entrée visiteur pour le week-end : 35 €"
+   ],
+   "La vente des billets n’était pas ouverte le 30 décembre 2026. Vérifie les dates sur la page de l’organisateur avant de réserver un train ou un hôtel.",
+   "Source : <a href=\"https://www.fanfinity.gg/event/disney-lorcana-challenge-26-27-season-of-villainy-lyon/\">page officielle de Fanfinity</a>."
+  ],
+  "couverture": "9-121"
+ },
+ {
+  "cle": "boosters-collector-rarete-illustre",
+  "date": "2026-12-28",
+  "rubrique": "Chapitres",
+  "titre": "Boosters Collector et rareté Illustre : ce qui change en 2027",
+  "chapo": "Des paquets tout en brillant, en anglais uniquement, et six cartes par chapitre numérotées à 23 exemplaires.",
+  "texte": [
+   "Les boosters Collector arrivent avec Entrez en Encresombre. Chaque paquet contient 12 cartes, toutes brillantes, avec plus de chances de tomber sur une haute rareté.",
+   [
+    "En anglais uniquement",
+    "Vente limitée aux boutiques Play Hub, au site Ravensburger et à certains lieux Disney"
+   ],
+   "Ils sont le seul moyen d’ouvrir une carte Illustre. Cette nouvelle rareté compte 6 cartes par chapitre, numérotées à 23 exemplaires : 138 cartes en tout dans le monde pour un chapitre. La première dévoilée est Maléfique."
+  ],
+  "couverture": "13-235"
+ },
+ {
+  "cle": "calendrier-challenges-2027",
+  "date": "2026-12-27",
+  "rubrique": "Tournois",
+  "titre": "Tous les Challenges Lorcana annoncés pour 2027",
+  "chapo": "Seize dates de février à juillet, dont Turin, Lyon, Utrecht et Düsseldorf en Europe.",
+  "texte": [
+   "En Europe :",
+   [
+    "5 au 7 mars : Turin",
+    "7 au 9 mai : Lyon",
+    "28 au 30 mai : Utrecht",
+    "23 au 25 juillet : Düsseldorf"
+   ],
+   "En Amérique du Nord :",
+   [
+    "19 au 21 février : Milwaukee",
+    "9 au 11 avril : Las Vegas",
+    "18 au 20 juin : Portland",
+    "16 au 18 juillet : Toronto"
+   ],
+   "En Asie et en Océanie :",
+   [
+    "26 au 28 février : Singapour",
+    "5 au 7 mars : Melbourne",
+    "12 au 14 mars : Shenzhen",
+    "27 mars : Chiba",
+    "9 au 11 avril : Hong Kong",
+    "14 au 16 mai : Shanghai",
+    "11 au 13 juin : Taipei",
+    "2 au 4 juillet : Pékin"
+   ],
+   "Les dates peuvent encore changer. Vérifie toujours la page de l’organisateur avant de réserver. Les championnats régionaux et le championnat du monde 2027 n’ont pas encore de date.",
+   "Source : <a href=\"https://lorcanaplayer.com/lorcana-release-event-calendar/\">calendrier de Lorcana Player, relevé le 30 décembre 2026</a>."
+  ],
+  "couverture": "12-85"
+ },
+ {
+  "cle": "decks-top-8-tampa-2026",
+  "date": "2026-12-22",
+  "rubrique": "Decks",
+  "titre": "Challenge de Tampa : les 8 decks du top 8",
+  "chapo": "Jared Shorter gagne avec un deck Ambre/Améthyste que personne n’avait joué au championnat du monde. Les huit listes en images.",
+  "texte": [
+   "Le Challenge de Tampa s’est joué du 18 au 20 décembre 2026, avec plus de 1 500 joueurs et 193 qualifiés pour le deuxième jour. Jared Shorter, de Saint-Louis, décroche sa place pour le prochain championnat du monde.",
+   "Le deck le plus rapide du moment reste Ambre/Émeraude Aggro. Ambre/Saphir Détectives, vainqueur à Londres un mois plus tôt, était la deuxième paire d’encres la plus jouée, avec 17 % des joueurs. Améthyste/Acier passe de 5 % à Londres à 11 % ici, sans entrer dans le top 8.",
+   "Clique sur une carte pour voir sa fiche et son prix.",
+   {
+    "deck": "1. Jared Shorter, Ambre/Améthyste Midrange",
+    "liste": "4x13-34 4x12-62 4x9-36 4x11-13 4x12-11 4x14-68 2x10-19 4x10-60 3x14-56 3x10-29 2x12-22 3x14-53 4x11-38 3x13-15 4x10-56 4x10-55 4x14-18"
+   },
+   {
+    "deck": "2. Justin Nguyen, Ambre/Émeraude Aggro",
+    "liste": "4x9-6 2x9-78 4x14-23 4x9-21 4x11-1 4x11-9 4x11-13 4x13-18 2x10-19 4x13-12 3x9-90 3x11-20 2x11-11 4x12-22 4x12-86 4x10-23 2x11-22 2x14-18"
+   },
+   {
+    "deck": "3. Scott Page, Ambre/Saphir Détectives",
+    "liste": "4x13-34 2x10-7 4x10-5 2x14-9 2x10-141 2x11-145 4x11-13 4x14-154 3x10-19 4x14-25 1x10-137 4x14-16 4x14-24 4x10-156 2x12-26 4x14-14 2x11-10 4x13-15 4x10-150"
+   },
+   {
+    "deck": "4. Matthew Peddle, Ambre/Émeraude Chansons",
+    "liste": "2x13-85 4x11-25 4x11-94 4x9-22 4x11-29 4x14-19 4x10-97 2x14-89 4x9-75 4x13-16 4x13-81 3x13-101 2x14-88 3x9-77 4x12-82 4x9-26 4x9-73"
+   },
+   {
+    "deck": "5. Doug Rice, Ambre/Saphir Détectives",
+    "liste": "3x13-34 3x10-5 3x14-9 4x9-21 1x11-167 1x10-141 1x11-145 4x14-154 4x14-25 3x10-137 2x14-148 2x10-29 2x11-158 2x12-22 4x14-16 4x14-24 4x10-156 1x12-26 4x14-14 3x11-10 3x13-15 3x10-150"
+   },
+   {
+    "deck": "6. Andrew Norder, Ambre/Émeraude Chansons",
+    "liste": "1x13-85 1x12-7 4x11-25 4x11-94 4x9-22 4x11-29 2x12-79 4x10-97 4x9-75 4x13-16 4x13-81 2x12-80 3x13-101 3x11-77 1x14-88 3x9-77 4x12-82 4x9-26 4x9-73"
+   },
+   {
+    "deck": "7. Donald Ye, Émeraude/Acier Midrange",
+    "liste": "2x9-78 4x9-84 4x11-87 2x13-85 2x14-171 4x12-199 4x9-90 4x11-89 3x11-187 2x10-176 3x9-75 4x13-97 4x9-201 4x11-86 1x14-178 3x11-191 4x12-86 2x12-80 4x13-108"
+   },
+   {
+    "deck": "8. Ralph Fujarra Abou Hala, Ambre/Améthyste Midrange",
+    "liste": "4x13-34 4x12-62 2x9-36 4x11-13 4x12-11 4x14-68 3x10-19 4x10-60 3x14-56 3x10-29 2x12-22 2x14-53 4x11-38 1x11-60 3x13-15 4x10-56 2x12-60 4x10-55 3x14-18"
+   },
+   "Source : <a href=\"https://disneylorcana.com/en/news/2026/12/holder-tampa-challenge-recap/\">compte rendu et listes officiels de Tampa</a>."
+  ],
+  "couverture": "10-55"
+ },
+ {
+  "cle": "championnat-de-chapitre-hyperia-city",
+  "cartes": [
+   "14-93"
+  ],
+  "apres": 4,
+  "legende": "La carte promo, ici dans sa version du chapitre.",
+  "date": "2026-12-16",
+  "rubrique": "Tournois",
+  "titre": "Championnats Hyperia City : quatre week-ends en boutique en janvier",
+  "chapo": "Ta boutique choisit une date entre le 2 et le 24 janvier 2027. Tous les participants repartent avec une carte promo, dans la limite des stocks.",
+  "texte": [
+   "Les championnats de chapitre se jouent en boutique, au format Core. Chaque magasin choisit un de ces week-ends :",
+   [
+    "2 et 3 janvier 2027",
+    "9 et 10 janvier",
+    "16 et 17 janvier",
+    "23 et 24 janvier"
+   ],
+   "À gagner :",
+   [
+    "Pour tous les participants : Honey Lemon – Teste les limites en promo, dans la limite des stocks",
+    "Du premier au huitième : la même carte en brillant",
+    "Pour le vainqueur : le tapis de jeu Champion"
+   ],
+   "Le deck doit avoir au moins 60 cartes et deux encres au maximum. Les chapitres 9 à 14 sont jouables. Mon livre d’aventure est banni et Entrez en Encresombre n’est pas encore autorisé.",
+   "Il faut au moins 8 joueurs. Le prix d’entrée dépend de la boutique : il est indiqué sur le Play Hub de Ravensburger.",
+   "Source : <a href=\"https://blog.cardzia.fr/championnat-hyperia-city-lorcana/\">article de Cardzia sur le championnat Hyperia City</a>."
+  ],
+  "couverture": "14-93"
+ },
+ {
+  "cle": "decks-finalistes-championnat-du-monde-2026",
+  "date": "2026-12-08",
+  "rubrique": "Decks",
+  "titre": "Championnat du monde 2026 : les decks des deux finalistes",
+  "chapo": "Les listes Core et Infinity de Jacob Frank et Wojciech Złomek, en images.",
+  "texte": [
+   "En Core, les deux finalistes jouaient Ambre/Émeraude, avec deux plans opposés. Jacob Frank contrôle la partie avec des chansons. Wojciech Złomek remplit la table de petits personnages le plus vite possible.",
+   "Frank vide la table adverse en combinant Malin, méchant, vilain, qui inflige 1 dommage à chaque personnage adverse, et Je dessèche une fleur, qui en ajoute 2 à ceux qui sont déjà blessés.",
+   {
+    "deck": "Jacob Frank, vainqueur, Core",
+    "liste": "1x13-85 4x11-25 4x11-94 4x9-22 4x11-29 1x12-79 4x10-97 1x14-89 4x9-75 4x13-16 4x13-81 2x10-17 3x13-101 3x11-77 2x14-88 3x9-77 4x12-82 4x9-26 4x9-73"
+   },
+   {
+    "deck": "Wojciech Złomek, finaliste, Core",
+    "liste": "4x9-6 4x14-23 4x9-21 2x9-7 4x11-1 3x11-9 4x11-13 4x13-18 2x10-19 4x13-12 3x9-90 3x11-20 4x12-22 4x12-86 4x10-23 2x12-26 3x11-22 2x14-18"
+   },
+   "En Infinity, ils avaient choisi le même type de deck, Émeraude/Acier, autour de Diablo – Messager dévoué. La finale s’est arrêtée avant cette manche.",
+   {
+    "deck": "Jacob Frank, Infinity",
+    "liste": "4x4-71 4x12-196 1x14-171 4x11-196 4x9-95 4x14-182 4x9-90 3x11-89 4x4-70 4x2-199 4x9-75 4x5-195 4x9-201 4x3-91 4x4-90 4x2-173"
+   },
+   {
+    "deck": "Wojciech Złomek, Infinity",
+    "liste": "4x4-71 1x9-200 3x12-196 4x11-196 1x9-95 4x12-199 3x14-182 4x9-90 4x4-70 4x2-199 2x10-97 4x9-75 4x5-195 4x9-201 1x12-94 4x3-91 2x12-86 4x13-108 3x4-90"
+   },
+   "Le troisième format était le paquet scellé : 18 boosters ouverts sur place et une heure pour construire un deck de 50 cartes. Ces deux listes sont dans le compte rendu officiel.",
+   "Source : <a href=\"https://disneylorcana.com/en/news/2026/12/recap-2026-disney-lorcana-tcg-world-championship/\">compte rendu et listes officiels du championnat du monde</a>."
+  ],
+  "couverture": "4-70"
+ },
+ {
+  "cle": "jacob-frank-champion-du-monde",
+  "date": "2026-12-07",
+  "rubrique": "Tournois",
+  "titre": "Jacob Frank est champion du monde 2026",
+  "chapo": "L’Autrichien bat le Polonais Wojciech Złomek 2-0 en finale, à Hawaï.",
+  "texte": [
+   "Le championnat du monde 2026 s’est joué du 4 au 6 décembre à Aulani, le resort Disney d’Hawaï, avec 38 invités et trois formats : paquet scellé, Core et Infinity.",
+   [
+    "Paquet scellé : 2-1 pour Frank, qui change une de ses trois encres entre deux parties",
+    "Core : 2-0, les deux joueurs étant en Ambre/Émeraude",
+    "Infinity : pas joué"
+   ],
+   "Jacob Frank était qualifié depuis sa victoire à Singapour, en novembre 2025. Wojciech Złomek, lui, est le champion d’Europe en titre, sacré trois mois plus tôt à Disneyland Paris.",
+   "Top 8 : Jacob Frank, Wojciech Złomek, Alessandro Danesi, Edmond Chiu, Schuyler Duntz, Daniele Stella, Michele Carretta et Zan Syed."
+  ],
+  "couverture": "2-215"
+ },
+ {
+  "cle": "jeu-numerique-journal-1",
+  "date": "2026-11-20",
+  "rubrique": "Produits",
+  "titre": "Jeu numérique Lorcana : toutes les cartes et un seul compte",
+  "chapo": "L’équipe publie son premier journal de développement. Ce qu’elle promet, et ce qu’on ne sait pas encore.",
+  "texte": [
+   "Les objectifs annoncés par Kyle Brink, le producteur du jeu :",
+   [
+    "Toutes les cartes de tous les chapitres, à terme",
+    "Les mêmes règles que sur table",
+    "Un seul compte sur mobile et ordinateur, avec la même collection",
+    "Des parties classées contre des joueurs de ton niveau",
+    "Des matchs d’entraînement pour apprendre à jouer"
+   ],
+   "L’équipe ne donne ni date de sortie ni prix. Elle dit avoir encore beaucoup de travail.",
+   "Source : <a href=\"https://disneylorcana.com/fr/news/2026/11/disney-lorcana-digital-game-dev-blog-1/\">site officiel</a>."
+  ],
+  "couverture": "6-155"
+ },
+ {
+  "cle": "epcot-festival-des-arts-2027",
+  "date": "2026-11-19",
+  "rubrique": "Tournois",
+  "titre": "Lorcana revient à EPCOT du 15 janvier au 1er mars 2027",
+  "chapo": "Trois cartes promo à récupérer pendant le festival des arts, en Floride.",
+  "texte": [
+   "Pour la deuxième année, Lorcana participe au festival international des arts d’EPCOT, à Walt Disney World. Le livret de quêtes, gratuit, se retire à la boutique Creations Shop.",
+   [
+    "Quête de Collection terminée : Minnie – Artiste musicale",
+    "Chasse aux cartes géantes dans le parc : Belle – Écrivaine songeuse",
+    "Achat d’un Trésor des Illumineurs Hyperia City : Alice – Alchimiste théinée"
+   ],
+   "Les illustrations des trois cartes se suivent. Certains jours, des artistes du jeu viennent aussi signer des cartes. Les quantités sont limitées.",
+   "Source : <a href=\"https://disneylorcana.com/fr/news/2026/11/the-disney-lorcana-tcg-returns-to-the-epcot-international-festival-of-the-arts-in-2027/\">site officiel</a>."
+  ],
+  "couverture": "3-9"
+ },
+ {
+  "cle": "decks-top-8-londres-2026",
+  "date": "2026-11-16",
+  "rubrique": "Decks",
+  "titre": "Challenge de Londres : Kurt Speiss gagne avec les Détectives",
+  "chapo": "1 633 joueurs, dix-huit rondes et un vainqueur en Ambre/Saphir. Les huit decks du top 8 en images.",
+  "texte": [
+   "Londres ouvrait la Saison des Méchants en Europe, du 13 au 15 novembre 2026. L’Américain Kurt Speiss l’emporte avec un deck construit autour des personnages Détective, renforcés par Hyperia City.",
+   "Ambre/Émeraude était la paire la plus jouée (23 %), devant Émeraude/Acier (19 %) et Ambre/Saphir (16 %). Deux semaines plus tôt, Avery Yew avait gagné le Challenge de Bangkok avec Ambre/Émeraude Chansons.",
+   "Le compte rendu officiel classe seulement le vainqueur. Les sept autres decks sont donnés dans l’ordre où il les publie.",
+   {
+    "deck": "Kurt Speiss, vainqueur, Ambre/Saphir Détectives",
+    "liste": "3x13-34 3x10-7 4x10-5 2x14-9 2x11-13 2x12-11 4x14-154 2x10-19 4x14-25 2x10-137 3x10-29 2x11-158 4x14-16 4x14-24 4x10-156 2x12-26 4x14-14 3x11-10 3x13-15 3x10-150"
+   },
+   {
+    "deck": "Gabriele Foglia, Ambre/Émeraude Chansons",
+    "liste": "1x12-7 4x11-25 4x11-94 4x9-22 4x11-29 2x12-79 4x10-97 4x14-89 2x9-75 3x13-16 4x13-81 2x12-80 3x13-101 3x11-77 2x14-88 2x9-77 4x12-82 4x9-26 4x9-73"
+   },
+   {
+    "deck": "Steven Beighton, Ambre/Acier Aggro",
+    "liste": "4x11-2 4x14-23 4x13-180 4x11-25 3x14-171 4x11-13 4x11-195 4x13-18 3x14-194 4x11-3 2x14-182 4x11-20 4x9-201 4x12-22 2x12-26 4x13-31 2x9-3"
+   },
+   {
+    "deck": "Alessandro Cavalli, Améthyste/Émeraude Contrôle",
+    "liste": "4x12-62 4x13-85 4x10-66 3x13-102 2x10-45 1x12-79 4x10-97 4x11-100 4x13-81 3x14-95 4x13-59 3x14-60 4x10-56 3x12-60 2x11-44 1x12-91 2x14-65 4x12-82 4x9-73"
+   },
+   {
+    "deck": "Jack Healy, Améthyste/Émeraude Contrôle",
+    "liste": "4x14-70 2x10-66 4x13-57 4x11-94 4x10-97 3x14-89 4x11-100 3x13-81 3x13-101 3x14-95 4x13-59 4x14-60 4x10-56 4x14-88 1x12-91 4x12-82 1x9-97 4x9-73"
+   },
+   {
+    "deck": "Julian Kleih, Améthyste/Émeraude Contrôle",
+    "liste": "4x14-70 4x13-85 4x10-66 4x11-94 4x10-45 4x10-97 4x11-100 4x13-81 3x13-101 2x14-95 4x13-59 2x14-60 4x10-56 2x11-44 3x14-88 4x12-82 4x9-73"
+   },
+   {
+    "deck": "Daniel Conejo Gangkofner, Ambre/Améthyste Midrange",
+    "liste": "4x13-34 4x12-62 4x9-36 4x11-13 4x12-11 4x14-68 2x10-19 4x10-60 3x14-56 1x9-46 1x11-32 4x10-29 2x14-53 4x11-38 2x11-37 4x10-56 1x12-60 4x10-55 4x14-18"
+   },
+   {
+    "deck": "Pierre Christensen, Ambre/Saphir Détectives",
+    "liste": "3x13-34 2x12-140 4x10-5 4x14-9 2x11-145 4x11-13 4x14-154 2x10-19 4x14-25 2x10-137 2x11-158 4x14-16 4x14-24 4x10-156 4x14-14 3x11-10 4x13-15 4x10-150"
+   },
+   "Source : <a href=\"https://disneylorcana.com/en/news/2026/11/london-challenge-recap/\">compte rendu et listes officiels de Londres</a>."
+  ],
+  "couverture": "10-156"
+ },
+ {
+  "cle": "mon-livre-d-aventure-banni",
+  "cartes": [
+   "13-106",
+   "6-93",
+   "2-149"
+  ],
+  "apres": 3,
+  "legende": "Les trois cartes bannies dont parle cet article.",
+  "date": "2026-11-03",
+  "rubrique": "Règles",
+  "titre": "Mon livre d’aventure est banni du Core",
+  "chapo": "Ravensburger lui reproche de rendre trop réguliers des decks presque sans personnages.",
+  "texte": [
+   "Depuis le 3 novembre 2026, Mon livre d’aventure n’est plus jouable en Core. Selon Ravensburger, la carte rendait trop réguliers des decks presque sans personnages.",
+   "Le même jour, Soumettez-vous à ma volonté a été bannie du format Coconut.",
+   "En Infinity, la dernière carte bannie est Flaversham – Fabricant de jouets, le 26 mars 2026."
+  ],
+  "couverture": "13-106"
+ },
+ {
+  "cle": "hyperia-city-sortie",
+  "cartes": [
+   "14-23",
+   "14-157",
+   "14-21"
+  ],
+  "apres": 4,
+  "legende": "Trois visages d’Hyperia City.",
+  "date": "2026-10-23",
+  "rubrique": "Chapitres",
+  "titre": "Hyperia City est sorti : Coco, les princesses et les gouttes d’encre",
+  "chapo": "Le quatorzième chapitre est dans toutes les boutiques depuis le 23 octobre 2026.",
+  "texte": [
+   "Hyperia City se passe dans une grande ville pleine de concerts, de boutiques et de vie nocturne. Les personnages de Coco y font leurs débuts, à côté de Mickey, de nombreuses princesses et des Nouveaux Héros.",
+   [
+    "16 octobre 2026 : avant-première en boutique",
+    "23 octobre 2026 : sortie générale"
+   ],
+   "La grande nouveauté de règles, ce sont les gouttes d’encre : des jetons qui donnent une encre à usage unique.",
+   "Les deux cartes Iconiques sont Mickey Mouse – Le meilleur de la ville et Cendrillon – Icône involontaire.",
+   "Source : <a href=\"https://disneylorcana.com/fr/news/2026/09/disney-lorcana-trading-card-game-heads-to-hyperia-city/\">site officiel</a>."
+  ],
+  "couverture": "14-23"
+ },
+ {
+  "cle": "curators-collection-belle-et-la-bete",
+  "cartes": [
+   "2-72",
+   "2-173",
+   "2-147"
+  ],
+  "apres": 1,
+  "legende": "Les cartes d’origine. Celles du coffret ont un autre dessin.",
+  "date": "2026-10-15",
+  "rubrique": "Produits",
+  "titre": "Un coffret La Belle et la Bête façon vitrail",
+  "chapo": "Six cartes redessinées, en vente depuis le 16 octobre 2026 dans quelques boutiques Disney.",
+  "texte": [
+   "La Curator’s Collection : Beauty and the Beast Edition réunit six cartes avec de nouvelles illustrations, inspirées des vitraux du film. On y retrouve Belle – Archère dissimulée, La Bête – Héros tragique et Gaston – Fort du cerveau.",
+   "Elle est vendue depuis le 16 octobre 2026 à World of Disney, au Disney Village de Disneyland Paris, sur la boutique Disney britannique en ligne et dans les parcs américains.",
+   "Le même jour est sorti un tapis de jeu brillant avec la carte Enchantée I2I, tirée de Dingo et Max.",
+   "Source : <a href=\"https://disneylorcana.com/en/news/2026/10/timeless-tales-and-totally-rockin-tunes/\">site officiel</a>."
+  ],
+  "couverture": "2-173"
+ },
+ {
+  "cle": "quete-equipe-miel-a-la-rescousse",
+  "date": "2026-10-02",
+  "rubrique": "Produits",
+  "titre": "Équipe Miel à la rescousse : sauver Porcinet en coopération",
+  "chapo": "La troisième Quête des Illumineurs se joue seul ou à deux contre la Plante.",
+  "texte": [
+   "Dans ce coffret, tu ne joues pas contre un autre joueur mais contre la Plante, qui a capturé Porcinet. L’équipe de Winnie l’Ourson traverse six salles avant d’affronter un des deux boss.",
+   "Dans la boîte :",
+   [
+    "Deux decks de 60 cartes prêts à jouer",
+    "Le deck de la Plante, 50 cartes",
+    "Un plateau, 30 jetons et des cartes à débloquer"
+   ],
+   "Il est sorti en France le 2 octobre 2026. Une boutique française l’affiche à 59,90 €, pour des parties de 30 à 60 minutes, à partir de 8 ans.",
+   "Sources : <a href=\"https://blog.cardzia.fr/quetes-des-illumineurs-lorcana-cooperation/\">comparatif de Cardzia</a> et <a href=\"https://www.espritjeu.com/disney-lorcana-la-quete-des-illumineurs-equipe-miel-a-la-rescousse.html\">fiche d’Esprit Jeu</a>."
+  ],
+  "couverture": "13-62"
+ },
+ {
+  "cle": "gouttes-d-encre-explications",
+  "cartes": [
+   "14-112",
+   "14-62"
+  ],
+  "apres": 3,
+  "legende": "Deux cartes qui créent des gouttes d’encre.",
+  "date": "2026-09-29",
+  "rubrique": "Règles",
+  "titre": "Les gouttes d’encre expliquées simplement",
+  "chapo": "Une encre temporaire, accessible à toutes les couleurs, à dépenser quand tu veux.",
+  "texte": [
+   "Une goutte d’encre est un jeton. Elle vaut 1 encre, tu la dépenses comme une encre normale, puis elle quitte le jeu. Tu peux l’utiliser dès le tour où tu la gagnes.",
+   "Jusqu’ici, prendre de l’avance en encre était surtout la spécialité de Saphir. Avec Hyperia City, les six encres peuvent créer des gouttes.",
+   [
+    "Tadashi Hamada – Fait des vagues en donne 2 quand il est banni",
+    "Higitus Figitus, une chanson, en donne 3"
+   ],
+   "Certaines cartes deviennent plus fortes si tu les paies avec une goutte. Joute équestre inflige par exemple 5 dommages au lieu de 2.",
+   "Source : <a href=\"https://disneylorcana.com/fr/news/2026/09/ink-drop-deep-dive/\">site officiel</a>."
+  ],
+  "couverture": "14-112"
+ },
+ {
+  "cle": "aventure-cosmique-wall-e",
+  "date": "2026-09-22",
+  "rubrique": "Chapitres",
+  "titre": "WALL•E et EVE arrivent dans Aventure Cosmique",
+  "chapo": "Le chapitre du printemps 2027 part dans l’espace, avec aussi Ariel, Polochon et Stitch.",
+  "texte": [
+   "Ravensburger a donné de nouveaux détails sur Aventure Cosmique (Cosmic Quest en anglais), attendu au deuxième trimestre 2027. WALL•E et EVE y font leurs débuts dans le jeu.",
+   "## Qui part dans l’espace",
+   [
+    "WALL•E et EVE, jamais vus dans Lorcana",
+    "Ariel et Polochon, en tenue d’astronaute",
+    "Stitch et d’autres expériences extraterrestres"
+   ],
+   "## Où va-t-on",
+   "Le voyage passe par un restaurant pour extraterrestres, un récif céleste et une station très animée. De là, les Illumineurs partent sauver des étoiles-récits au fond du cosmos.",
+   "## La suite de 2027",
+   "Le jour de sortie, les cartes et les produits ne sont pas encore annoncés. Un autre chapitre suivra plus tard en 2027 : Ravensburger parle seulement d’un « chaos magique ».",
+   "Ce qui est confirmé et ce qui manque encore : <a href=\"/produits/aventure-cosmique/\">toutes les infos sur Aventure Cosmique</a>.",
+   "Source : <a href=\"https://disneylorcana.com/fr/news/2026/09/disney-lorcana-trading-card-game-heads-to-hyperia-city/\">site officiel</a>. Voir aussi <a href=\"https://lorcanaplayer.com/wall-e-comes-lorcana-hyperia-city-reveals-new-illustrious-card/\">les images chez Lorcana Player</a>."
+  ],
+  "couverture": "officielle:2026/09/qphryyr4pk_1920x1080.webp",
+  "ancienne_couverture": "9-24",
+  "anciens": [
+   "581178b4065dbc424fd39ed2942f55dd"
+  ]
+ },
+ {
+  "cle": "championnat-europe-2026-zlomek",
+  "date": "2026-09-18",
+  "rubrique": "Tournois",
+  "titre": "Wojciech Złomek champion d’Europe à Disneyland Paris",
+  "chapo": "Le Polonais bat le Français Fabrice Bailleux 3-2, après être passé par le tournoi de la dernière chance.",
+  "texte": [
+   "Le championnat d’Europe s’est joué du 11 au 13 septembre 2026 à Disneyland Paris, avec 200 joueurs. La veille du tournoi principal, 1 014 joueurs se disputaient les dernières places. Wojciech Złomek en faisait partie.",
+   "En finale, son deck Ambre/Émeraude bat l’Émeraude/Acier de Fabrice Bailleux à la cinquième partie.",
+   "Le top 8 est qualifié pour le championnat du monde : Wojciech Złomek, Fabrice Bailleux, Daniele Stella, Carlos « Junior » Franco, Alessandro Cavalli, Alessandro Danesi, Martin Schlusche et Florian Bertin. Danesi avait déjà sa place, qui revient donc au joueur suivant.",
+   "Source : <a href=\"https://lorcanaplayer.com/european-championship-2026-results/\">compte rendu de Lorcana Player, avec des listes de decks</a>."
+  ],
+  "couverture": "9-22"
+ },
+ {
+  "cle": "championnat-amerique-du-nord-2026-leduc",
+  "date": "2026-09-02",
+  "rubrique": "Tournois",
+  "titre": "Dillon LeDuc champion d’Amérique du Nord sans perdre un match",
+  "chapo": "Trois titres en 2026 : Melbourne, Manille et maintenant le championnat, au Disneyland Hotel.",
+  "texte": [
+   "Dillon LeDuc remporte le championnat d’Amérique du Nord, joué du 28 au 30 août 2026 au Disneyland Hotel, en Californie. Il bat Schuyler « Sky » Duntz en finale avec un deck Ambre/Améthyste.",
+   "136 joueurs étaient au départ. LeDuc est entré par le tournoi de la dernière chance, qui en réunissait presque 1 000.",
+   "Le reste du top 8 : Pierre-Marc Duguay, Luke vVonderland, Dylan Brown, Joseph Quigley, David Solberg et Alphos.",
+   "Source : <a href=\"https://lorcanaplayer.com/north-america-championship-2026-results/\">compte rendu de Lorcana Player, avec des listes de decks</a>."
+  ],
+  "couverture": "11-38"
+ },
+ {
+  "cle": "saison-des-mechants-2026-2027",
+  "date": "2026-08-15",
+  "rubrique": "Tournois",
+  "titre": "La Saison des Méchants : ce qui change pour les tournois 26/27",
+  "chapo": "Divisions jeunes, qualificatifs locaux et une carte dorée d’Hadès pour remplacer Mickey.",
+  "texte": [
+   "Ravensburger a présenté la troisième saison des Challenges pendant la D23. Elle s’appelle Season of Villainy, la Saison des Méchants, et va jusqu’en juillet 2027.",
+   [
+    "Cinq Challenges en Europe et cinq en Amérique du Nord",
+    "Deux divisions jeunes à chaque Challenge : 8-12 ans et 13-17 ans",
+    "Des qualificatifs locaux : les deux premiers de certains championnats en boutique sont invités à un tournoi de 128 joueurs, qui donne une place au championnat régional",
+    "Un tournoi Infinity à chaque Challenge"
+   ],
+   "La carte dorée numérotée devient une carte d’Hadès, Dark Usurper en anglais : 250 exemplaires pour les top 8 des Challenges, 36 pour les championnats régionaux et 8 pour le championnat du monde.",
+   "Le vainqueur d’un Challenge gagne toujours une invitation au championnat du monde.",
+   "Source : <a href=\"https://lorcanaplayer.com/disney-lorcana-26-27-season-of-villainy-announced/\">annonce détaillée par Lorcana Player</a>."
+  ],
+  "couverture": "8-48"
+ },
+ {
+  "cle": "jeu-numerique-lorcana-annonce",
+  "date": "2026-08-15",
+  "rubrique": "Produits",
+  "titre": "Lorcana aura son jeu officiel sur ordinateur et mobile",
+  "chapo": "Ravensburger l’a annoncé à la D23. Il n’y a pas encore de date de sortie.",
+  "texte": [
+   "Une version numérique de Lorcana est en développement. Elle se jouera sur ordinateur et sur mobile. Ravensburger l’a annoncé le 14 août 2026, pendant la convention D23, en Californie.",
+   "Tu peux t’inscrire sur <a href=\"https://disneylorcana.com/digital\">disneylorcana.com/digital</a> pour être prévenu des premiers tests publics.",
+   "Autres annonces de la soirée :",
+   [
+    "Les Quêtes de Collection arrivent sur les bateaux Disney Cruise Line à partir de 2027",
+    "Un livre sur l’univers du jeu, le Guide du royaume, sortira en 2027",
+    "Le premier aperçu du chapitre Aventure Cosmique"
+   ],
+   "Source : <a href=\"https://disneylorcana.com/fr/news/2026/08/d23-announcements/\">site officiel</a>."
+  ],
+  "couverture": "9-75"
+ },
+ {
+  "cle": "format-coconut-multijoueur",
+  "date": "2026-08-08",
+  "rubrique": "Règles",
+  "titre": "Format Coconut : Lorcana à trois ou quatre joueurs",
+  "chapo": "Un nouveau format multijoueur est en test public. Voici comment construire un deck.",
+  "texte": [
+   "Ravensburger teste un format pensé pour jouer à plusieurs, sous le nom provisoire de Format Coconut. Tout le monde peut essayer et donner son avis.",
+   [
+    "Tu choisis une carte Coconut, qui guide la construction de ton deck",
+    "Jusqu’à trois encres, dont celle de ta carte Coconut",
+    "Au moins 60 cartes",
+    "Quatre exemplaires au maximum du personnage lié à ta carte Coconut, un seul pour toutes les autres cartes",
+    "La partie se gagne à 25 éclats de Lore"
+   ],
+   "Les cartes Coconut sont dans l’application Disney Lorcana TCG Companion. Le format est prévu surtout pour trois ou quatre joueurs.",
+   "Depuis le 3 novembre 2026, Soumettez-vous à ma volonté y est bannie : elle vidait la main de tous les adversaires et rallongeait trop les parties.",
+   "Source : <a href=\"https://disneylorcana.com/en/news/2026/08/format-coconut/\">site officiel</a>."
+  ],
+  "couverture": "12-18"
+ },
+ {
+  "cle": "quetes-collection-disneyland-paris",
+  "cartes": [
+   "10-23",
+   "13-77",
+   "5-48"
+  ],
+  "apres": 3,
+  "legende": "Les trois cartes, ici dans leur version des chapitres.",
+  "date": "2026-07-28",
+  "rubrique": "Tournois",
+  "titre": "Trois cartes promo à gagner à Disneyland Paris en septembre 2026",
+  "chapo": "Une Quête de Collection et une chasse au trésor, du 4 au 20 septembre 2026.",
+  "texte": [
+   "Du 4 au 20 septembre 2026, Disneyland Paris accueille des animations Lorcana. Pas besoin de savoir jouer : dans une Quête de Collection, tu échanges des cartes avec les autres visiteurs pour réunir celles de ton livret.",
+   "Trois cartes promo, disponibles en français dans la limite des stocks, forment une seule grande image :",
+   [
+    "Quête de Collection : Mickey Mouse – Champion Ambre",
+    "Chasse au trésor : Buzz l’Éclair – Assure la couverture",
+    "Cadeau avec un achat : Elsa – Le cinquième esprit"
+   ],
+   "Hong Kong Disneyland propose la même animation du 28 août au 8 septembre.",
+   "Source : <a href=\"https://disneylorcana.com/fr/news/2026/07/disney-lorcana-sammelkartenspiel-collection-quests-im-disneyland-paris-und-im-disneyland-hong-kong/\">site officiel</a>."
+  ],
+  "couverture": "13-77"
+ },
+ {
+  "cle": "invasion-epineuse-sortie",
+  "cartes": [
+   "13-29",
+   "13-28",
+   "13-62"
+  ],
+  "apres": 3,
+  "legende": "Trois cartes Équipe du chapitre.",
+  "date": "2026-07-24",
+  "rubrique": "Chapitres",
+  "titre": "Invasion Épineuse ! : Monstres & Cie, Là-haut et des cartes en duo",
+  "chapo": "Le treizième chapitre est sorti le 24 juillet 2026, après une avant-première le 17.",
+  "texte": [
+   "Une plante géante a aspiré l’encre magique du royaume et crée des copies végétales des personnages, les Pousses. Trois films Pixar entrent dans le jeu : Monstres & Cie, Là-haut et Alerte Rouge.",
+   "Pour la première fois, une carte peut représenter deux personnages, comme Mickey et Minnie ou Belle et la Bête. Trois façons de jouer un Alter les accompagnent :",
+   [
+    "Alter Combo : la carte Équipe se pose sur l’un des deux personnages, ou sur les deux",
+    "Alter Duo : il faut avoir les deux personnages en jeu",
+    "Alter temporaire : la carte revient dans ta main à la fin du tour, comme les pandas roux d’Alerte Rouge"
+   ],
+   "Les cartes Enchantées et Iconiques imitent des affiches de cinéma.",
+   "Source : <a href=\"https://disneylorcana.com/fr/news/2026/07/whats-new-in-attack-of-the-vine/\">site officiel</a>."
+  ],
+  "couverture": "13-29"
+ },
+ {
+  "cle": "rotation-core-juillet-2026",
+  "cartes": [
+   "5-84",
+   "6-124",
+   "7-162",
+   "8-198"
+  ],
+  "apres": 2,
+  "legende": "Quatre cartes sorties du Core, une par chapitre.",
+  "date": "2026-07-17",
+  "rubrique": "Règles",
+  "titre": "Rotation du Core : les chapitres 5 à 8 sortent",
+  "chapo": "Ciel Scintillant, La Mer Azurite, L’Île d’Archazia et Le Règne de Jafar ne sont plus jouables en Core.",
+  "texte": [
+   "La rotation du 17 juillet 2026 a fait sortir quatre chapitres du format Core :",
+   [
+    "Ciel Scintillant",
+    "La Mer Azurite",
+    "L’Île d’Archazia",
+    "Le Règne de Jafar"
+   ],
+   "Le Core commence maintenant à Fabuleux, le chapitre 9.",
+   "Une ancienne carte rééditée dans un chapitre encore jouable reste jouable, même dans sa première version."
+  ],
+  "couverture": "7-162"
+ },
+ {
+  "cle": "curators-collection-heroines",
+  "date": "2026-07-17",
+  "rubrique": "Produits",
+  "titre": "Curator’s Collection Heroines : six héroïnes redessinées",
+  "chapo": "Un coffret vendu surtout dans les boutiques Disney, dont celle de Disneyland Paris.",
+  "texte": [
+   "Ce coffret sorti le 17 juillet 2026 contient six cartes brillantes sans bordure, avec de nouveaux dessins : Ariel, Elsa, Jasmine, Mulan, Anna et la Fée Clochette.",
+   "Le prix annoncé est de 99,99 $. En Europe, il était prévu en quantité limitée à Disneyland Paris, à Londres et à Dublin.",
+   "Attention si tu veux les jouer : seules Mulan et la Fée Clochette viennent de Fabuleux. D’après Lorcana Player, les quatre autres ne sont pas autorisées en Core tant qu’elles ne sont pas rééditées.",
+   "Source : <a href=\"https://lorcanaplayer.com/curators-collection-heroines-edition-revealed/\">présentation de Lorcana Player</a>."
+  ],
+  "couverture": "9-126"
+ },
+ {
+  "cle": "contrees-inconnues-pixar",
+  "cartes": [
+   "12-191",
+   "12-91",
+   "12-127"
+  ],
+  "apres": 4,
+  "legende": "Un personnage de chaque film.",
+  "date": "2026-05-15",
+  "rubrique": "Chapitres",
+  "titre": "Contrées Inconnues : Pixar entre dans Lorcana",
+  "chapo": "Toy Story, Rebelle et Les Indestructibles rejoignent le jeu dans le douzième chapitre.",
+  "texte": [
+   "Contrées Inconnues est le premier chapitre avec des personnages Pixar. Il compte 204 cartes, plus 18 Épiques, 18 Enchantées et 2 Iconiques.",
+   [
+    "8 mai 2026 : avant-première en boutique",
+    "15 mai 2026 : sortie générale"
+   ],
+   "Deux nouvelles familles de personnages arrivent avec lui : les Jouets de Toy Story et les Supers des Indestructibles.",
+   "Les cartes Iconiques sont Merida – Archère redoutable et Buzz l’Éclair – Ranger de la jungle.",
+   "Source : <a href=\"https://lorenzone.fr/blogs/news/disney-lorcana-chapitre-12-contrees-inconnues\">présentation du chapitre par LorenZone</a>."
+  ],
+  "couverture": "12-91"
+ },
+ {
+  "cle": "decks-top-8-taipei-2026",
+  "date": "2026-04-02",
+  "rubrique": "Decks",
+  "titre": "Challenge de Taipei : Edmond Chiu, encore lui",
+  "chapo": "Quatre decks Améthyste/Saphir dans le top 8, mais c’est Émeraude/Saphir qui gagne. Les huit listes en images.",
+  "texte": [
+   "365 joueurs, neuf rondes, puis un top 32 à élimination directe : Edmond Chiu gagne à Taipei. Il avait déjà remporté le Challenge de Fort Worth 2024 et le championnat d’Amérique du Nord 2025, et fini deuxième du championnat du monde 2025.",
+   "Ces decks datent du chapitre Givresort. Plusieurs cartes ne sont plus jouables en Core depuis la rotation de juillet 2026.",
+   {
+    "deck": "1. Edmond Chiu, Émeraude/Saphir",
+    "liste": "4x9-163 4x5-86 4x6-163 4x5-157 4x5-160 2x7-119 4x10-97 4x6-83 4x9-85 4x10-155 4x5-96 4x9-89 2x8-86 4x5-84 4x9-97 4x9-73"
+   },
+   {
+    "deck": "2. Pasapon Tantisiriwat, Améthyste/Saphir",
+    "liste": "4x8-52 4x5-153 2x11-63 4x10-66 4x6-163 4x5-157 4x10-60 4x8-81 4x6-53 4x9-45 4x10-40 2x7-49 4x5-48 2x9-40 2x11-163 4x10-55 4x9-151"
+   },
+   {
+    "deck": "3. Luca Rinaldi, Améthyste/Saphir",
+    "liste": "4x5-153 4x8-52 4x5-157 4x6-163 4x10-66 3x10-60 2x8-81 4x11-37 4x6-53 4x9-45 3x7-49 4x10-56 4x11-163 4x5-48 4x10-55 4x9-151"
+   },
+   {
+    "deck": "4. Robin Low, Améthyste/Saphir",
+    "liste": "4x5-153 4x9-36 4x5-157 4x6-163 4x10-66 2x5-59 3x8-81 4x10-60 4x7-49 4x9-45 2x11-37 3x11-38 3x11-163 4x5-48 3x10-56 4x10-55 4x9-151"
+   },
+   {
+    "deck": "5. Thiago Santana, Ambre/Émeraude",
+    "liste": "4x8-15 4x8-33 1x10-74 4x7-100 4x9-78 4x11-13 4x6-2 2x10-19 4x7-110 4x9-90 4x10-28 3x8-11 4x11-20 3x5-100 4x7-28 4x7-10 3x9-97"
+   },
+   {
+    "deck": "6. Sung Tai Law, Ambre/Acier",
+    "liste": "4x7-193 2x10-19 3x6-2 4x11-25 4x5-193 4x11-13 4x7-11 4x11-20 4x11-29 4x9-201 4x10-17 3x11-11 4x11-191 4x10-197 2x11-24 4x9-24 2x8-202"
+   },
+   {
+    "deck": "7. Justice Barnett, Ambre/Émeraude",
+    "liste": "4x8-15 4x8-33 1x10-74 4x7-100 4x9-78 4x11-13 4x6-2 2x10-19 4x7-110 4x9-90 4x10-28 3x8-11 4x11-20 3x5-100 4x7-28 4x7-10 3x9-97"
+   },
+   {
+    "deck": "8. Aaron Wallach, Améthyste/Saphir",
+    "liste": "4x5-153 4x8-52 1x9-36 2x5-59 4x10-66 4x6-163 4x5-157 3x10-60 3x8-81 4x9-45 3x6-53 3x11-38 2x6-149 4x10-56 3x11-163 4x5-48 4x10-55 4x9-151"
+   },
+   "Source : <a href=\"https://disneylorcana.com/en/news/2026/04/taipei-challenge/\">compte rendu et listes officiels de Taipei</a>."
+  ],
+  "couverture": "5-84"
+ },
+ {
+  "cle": "flaversham-banni-infinity",
+  "cartes": [
+   "2-149"
+  ],
+  "apres": 1,
+  "legende": "La carte bannie.",
+  "date": "2026-03-26",
+  "rubrique": "Règles",
+  "titre": "Flaversham – Fabricant de jouets est banni en Infinity",
+  "chapo": "La carte donnait trop de ressources. Elle reste jouable entre amis.",
+  "texte": [
+   "Depuis le 26 mars 2026, Flaversham – Fabricant de jouets n’est plus autorisé dans les tournois Infinity, le format qui accepte tous les chapitres.",
+   "Steve Warner, co-créateur du jeu, explique que la carte créait un écart de ressources impossible à rattraper. Le but est de laisser de la place à d’autres decks.",
+   "C’est la seule carte bannie de ce format fin 2026. En Core, les premières interdictions dataient d’avril 2025.",
+   "Source : <a href=\"https://disneylorcana.com/fr/news/2026/03/card-bans/\">site officiel</a>."
+  ],
+  "couverture": "2-149"
+ },
+ {
+  "cle": "decks-challenge-gand-2026",
+  "date": "2026-03-13",
+  "rubrique": "Decks",
+  "titre": "Challenge de Gand : Zan Syed s’impose devant 4 000 joueurs",
+  "chapo": "Deux tournois en parallèle, une grande finale en cinq parties et un deck de chiens. Trois listes en images.",
+  "texte": [
+   "Il y avait tant de monde à Gand, du 6 au 8 mars 2026, que le tournoi principal a été coupé en deux : environ 2 000 joueurs le vendredi et autant le samedi. Zan Syed gagne le premier tableau et Davide Restivo le second.",
+   "La grande finale entre les deux va jusqu’à la cinquième partie. Zan Syed l’emporte et retourne au championnat du monde, où il s’était déjà qualifié la première saison en gagnant à Las Vegas.",
+   "Son deck Ambre/Émeraude s’appuie sur Clochard – Chien débrouillard et beaucoup de personnages à 1 encre.",
+   {
+    "deck": "Zan Syed, vainqueur, Ambre/Émeraude",
+    "liste": "4x9-78 2x10-74 4x8-33 4x7-100 4x8-15 4x11-13 4x6-2 4x10-19 4x7-110 1x9-90 4x10-28 4x11-20 2x5-100 3x10-23 4x7-28 4x7-10 4x9-97"
+   },
+   {
+    "deck": "Maxime Oger, deuxième du vendredi, Améthyste/Saphir",
+    "liste": "4x5-153 4x9-36 4x5-157 4x6-163 4x10-66 4x10-60 3x8-81 3x9-45 2x6-53 3x7-49 3x11-38 2x9-40 4x5-48 4x10-56 4x11-163 4x10-55 4x9-151"
+   },
+   {
+    "deck": "Diego Saz, troisième du samedi, Ambre/Acier",
+    "liste": "4x8-15 4x11-25 4x5-193 4x11-13 4x6-2 2x10-19 4x7-11 4x11-20 4x11-29 4x9-201 4x11-191 2x11-11 4x8-30 4x10-197 4x11-7 4x10-173"
+   },
+   "La liste de Davide Restivo n’est pas dans le compte rendu officiel.",
+   "Source : <a href=\"https://disneylorcana.com/en/news/2026/03/challenge-ghent/\">compte rendu et listes officiels de Gand</a>."
+  ],
+  "couverture": "7-10"
+ },
+ {
+  "cle": "decks-challenge-melbourne-2026",
+  "date": "2026-03-06",
+  "rubrique": "Decks",
+  "titre": "Challenge de Melbourne : Dillon LeDuc gagne avec les chiens",
+  "chapo": "Plus de 400 joueurs le week-end de la sortie de Givresort. Les decks des deux finalistes en images.",
+  "texte": [
+   "Les 21 et 22 février 2026, Dillon LeDuc remporte le Challenge de Melbourne et sa place au championnat du monde. Il bat Jonathan Lam, qui décroche au passage sa troisième carte dorée de Mickey.",
+   "Améthyste/Saphir était de loin le deck le plus joué, avec 28 % des joueurs.",
+   {
+    "deck": "Dillon LeDuc, vainqueur, Ambre/Émeraude",
+    "liste": "4x9-78 4x5-16 4x10-73 4x8-33 2x7-100 4x6-73 4x11-13 4x6-2 3x10-19 3x9-90 4x7-110 3x10-28 4x11-20 3x5-100 4x7-28 4x7-10 2x9-97"
+   },
+   {
+    "deck": "Jonathan Lam, finaliste, Améthyste/Saphir",
+    "liste": "4x5-153 4x8-52 4x6-163 4x5-157 1x5-59 4x10-66 4x10-60 4x8-81 4x9-45 4x6-53 3x7-49 4x5-48 4x10-56 4x11-163 4x10-55 4x9-151"
+   },
+   "Source : <a href=\"https://disneylorcana.com/en/news/2026/03/challenge-melbourne-2026/\">compte rendu et listes officiels de Melbourne</a>."
+  ],
+  "couverture": "7-28"
+ },
+ {
+  "cle": "givresort-sortie",
+  "cartes": [
+   "11-123",
+   "11-155",
+   "11-22"
+  ],
+  "apres": 3,
+  "legende": "Elsa et les deux personnages des cartes Iconiques.",
+  "date": "2026-02-20",
+  "rubrique": "Chapitres",
+  "titre": "Givresort : un hiver surprise dans le royaume",
+  "chapo": "Un sort d’Elsa tourne mal et recouvre tout de neige. Pocahontas et Myster Mask font leurs débuts.",
+  "texte": [
+   "Le onzième chapitre est sorti en boutique spécialisée le 13 février 2026 et partout le 20. Elsa voulait geler une plante mystérieuse. Elle a déclenché un hiver sur tout le royaume, et la plante est revenue cinq mois plus tard dans Invasion Épineuse !",
+   "Les nouveaux venus : Pocahontas, Angel de la série Lilo et Stitch, et Myster Mask.",
+   "Les deux cartes Iconiques, Vaiana – Exploratrice curieuse et Pocahontas – Gardienne de la paix, ont un dessin façon papier découpé.",
+   "Côté règles, le deck de draft passe de 40 à 35 cartes au minimum.",
+   "Sources : <a href=\"https://disneylorcana.com/en/news/2026/01/2026-01-winterspell-press-release/\">annonce officielle</a> et <a href=\"https://disneylorcana.com/fr/news/2026/02/winterspell-whats-in-a-set/\">présentation du chapitre</a>."
+  ],
+  "couverture": "11-123"
+ },
+ {
+  "cle": "challenge-richmond-james-gray",
+  "date": "2026-01-15",
+  "rubrique": "Decks",
+  "titre": "Challenge de Richmond : James Gray premier champion de l’année",
+  "chapo": "Plus de 2 000 joueurs en Virginie et une victoire du contrôle Émeraude/Saphir. Sa liste en images.",
+  "texte": [
+   "James Gray gagne le Challenge de Richmond, joué du 9 au 11 janvier 2026, et sa place au championnat du monde. Il joue à des jeux de cartes depuis 1998 et a commencé Lorcana dès le Premier Chapitre, pour y initier sa femme.",
+   {
+    "deck": "James Gray, vainqueur, Émeraude/Saphir",
+    "liste": "4x9-163 4x5-86 2x9-96 4x5-157 4x5-160 4x6-163 2x9-99 4x6-83 4x10-97 4x9-85 4x5-96 4x10-155 4x9-89 4x5-84 1x6-93 3x8-86 4x9-73"
+   },
+   "Source : <a href=\"https://disneylorcana.com/en/news/2026/01/2026-1-challenge-richmond/\">compte rendu et liste officiels de Richmond</a>."
+  ],
+  "couverture": "5-157"
+ }
+]

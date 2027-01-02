@@ -1,0 +1,267 @@
+[
+ {
+  "cle": "guide-deck-chansons-ambre-emeraude",
+  "titre": "Guide du deck Chansons Ambre et Émeraude",
+  "chapo": "Le deck du champion du monde : des chanteurs à deux encres et des géants qui reviennent de la défausse.",
+  "rubrique": "Guides",
+  "couverture": "9-26",
+  "texte": [
+   "Jacob Frank a gagné le <a href=\"/decks-finalistes-championnat-du-monde-2026/\">Championnat du monde 2026</a> avec ce deck. Il revient aussi deux fois dans le top 8 du <a href=\"/decks-top-8-tampa-2026/\">Challenge de Tampa</a> et une fois dans celui du <a href=\"/decks-top-8-londres-2026/\">Challenge de Londres</a>.",
+   "## L’idée du deck",
+   "Tu mets un gros personnage dans ta défausse, puis tu le joues gratuitement avec L’histoire de la vie.",
+   "Rox et Crois-moi j’ai vu pire te font piocher deux cartes et en défausser une. C’est là que tu te sépares de Milo Thatch (7 encres) ou du Prince Philippe (9 encres). L’histoire de la vie coûte 8, mais tes personnages peuvent la chanter ensemble. Deux Ursula suffisent : chacune compte pour 4.",
+   {
+    "cartes": [
+     "9-26",
+     "9-22",
+     "13-81",
+     "12-82",
+     "9-73"
+    ],
+    "legende": "Le cœur du deck : la chanson, la chanteuse, celle qui remplit la défausse et les deux géants."
+   },
+   "## Comment gagner",
+   [
+    "Malin, méchant, vilain place 1 dommage sur chaque personnage adverse.",
+    "Le Prince Philippe arrive ensuite et bannit tous ceux qui ont au moins un dommage.",
+    "Milo Thatch et Philippe rapportent chacun 3 éclats de Lore par aventure et finissent la partie."
+   ],
+   "## Ta main de départ",
+   "À garder : Angel, Ursula - Vanessa, Rox et Crois-moi j’ai vu pire. Tu veux un chanteur au tour 2 et de quoi piocher au tour 3.",
+   "À remettre sous la pioche : le Prince Philippe et un deuxième exemplaire de L’histoire de la vie. Si tu as déjà Rox ou Crois-moi en main, garder un géant peut se défendre : tu pourras le défausser.",
+   "## Les erreurs à éviter",
+   [
+    "Un personnage qui vient d’arriver ne peut pas chanter. Pose tes chanteurs un tour avant la chanson.",
+    "Ne remplis pas ton encrier avec tes géants : ils sont plus utiles dans la défausse.",
+    "Joue Malin, méchant, vilain avant le Prince Philippe, pas après."
+   ],
+   "## Ses points faibles",
+   "Les decks rapides, qui marquent avant ta première grosse chanson. Et les cartes qui regardent ta main pour te faire défausser une chanson, comme Ursula - Embobineuse ou Mowgli.",
+   {
+    "deck": "La liste d’Andrew Norder",
+    "liste": "1x13-85 1x12-7 4x11-25 4x11-94 4x9-22 4x11-29 2x12-79 4x10-97 4x9-75 4x13-16 4x13-81 2x12-80 3x13-101 3x11-77 1x14-88 3x9-77 4x12-82 4x9-26 4x9-73",
+    "compter": "non"
+   },
+   "## Une version moins chère",
+   "Max Dingo - En tête du hit-parade est la carte la plus chère du deck. Don Carnage et Gaëtan Molière prennent sa place : tu perds des chansons gratuites, mais le plan reste le même. L’histoire de la vie reste chère, et le deck ne fonctionne pas sans elle.",
+   "Cette version n’a pas été jouée en tournoi. C’est un point de départ pour apprendre le deck sans payer les cartes les plus chères.",
+   {
+    "deck": "Version à petit budget",
+    "liste": "1x13-85 1x12-7 4x11-25 4x11-94 4x9-22 4x11-29 2x12-79 4x10-97 4x9-75 4x13-16 4x13-81 3x12-80 3x13-101 3x11-77 3x14-88 4x12-82 4x9-26 4x9-73",
+    "compter": "non"
+   }
+  ]
+ },
+ {
+  "cle": "guide-deck-aggro-ambre-emeraude",
+  "titre": "Guide du deck Aggro Ambre et Émeraude",
+  "chapo": "Beaucoup de petits personnages, posés vite et envoyés à l’aventure dès que possible.",
+  "rubrique": "Guides",
+  "couverture": "14-23",
+  "texte": [
+   "Ce deck a atteint la finale du <a href=\"/decks-finalistes-championnat-du-monde-2026/\">Championnat du monde 2026</a> avec Wojciech Złomek, puis la deuxième place du <a href=\"/decks-top-8-tampa-2026/\">Challenge de Tampa</a> avec Justin Nguyen.",
+   "## L’idée du deck",
+   "Tu remplis la table dès les premiers tours et tu marques du Lore avant que l’adversaire soit prêt.",
+   "Pluto et Grand-Mère Feuillage réduisent le coût de tes personnages. Bob Razowski et Nani t’en apportent d’autres. Mickey Mouse - Le meilleur de la ville rapporte 2 éclats de Lore pour une seule encre.",
+   {
+    "cartes": [
+     "14-23",
+     "9-21",
+     "11-13",
+     "12-22",
+     "12-86"
+    ],
+    "legende": "Un départ rapide, deux cartes qui réduisent les coûts, puis Tac et Elinor."
+   },
+   "## Comment gagner",
+   [
+    "Pose deux ou trois personnages dès les premiers tours, puis envoie-les à l’aventure.",
+    "Avec Tac en jeu, tes personnages infligent leur Volonté au lieu de leur Force. Tes 0/4 deviennent dangereux à défier et peuvent défier à leur tour.",
+    "Finis ton tour avec trois personnages épuisés : Elinor te donne une carte, 1 éclat de Lore et 1 dommage chez l’adversaire."
+   ],
+   "## Ta main de départ",
+   "À garder : tes personnages à 1 encre, Grand-Mère Feuillage et Bob Razowski.",
+   "À remettre sous la pioche : Lionheart et les cartes à 4 encres ou plus, sauf une seule Elinor si le reste de la main démarre vite.",
+   "## Les erreurs à éviter",
+   [
+    "Les gouttes d’encre de Mickey profitent aussi à l’adversaire. Dépense les tiennes tout de suite.",
+    "Mickey doit partir à l’aventure à chaque tour et ne peut pas défier. Ne compte pas sur lui pour te défendre.",
+    "Pluto, Grand-Mère Feuillage, Bob Razowski et Elinor ne vont pas dans l’encrier. Garde d’autres cartes pour ton encre."
+   ],
+   "## Ses points faibles",
+   "Les cartes qui touchent toute la table. Malin, méchant, vilain suivi du Prince Philippe peut bannir tous tes personnages. Garde un ou deux personnages en main quand tu es devant.",
+   {
+    "deck": "La liste de Justin Nguyen",
+    "liste": "4x9-6 2x9-78 4x14-23 4x9-21 4x11-1 4x11-9 4x11-13 4x13-18 2x10-19 4x13-12 3x9-90 3x11-20 2x11-11 4x12-22 4x12-86 4x10-23 2x11-22 2x14-18",
+    "compter": "non"
+   },
+   "## Une version moins chère",
+   "The Queen remplace Mickey, Powhatan et Mickey - Chef d’expédition remplacent Tac, et Pocahontas - Gardienne de la paix laisse sa place à Nani et à Lionheart. Le deck marque moins vite, mais garde Elinor pour piocher.",
+   "Cette version n’a pas été jouée en tournoi. C’est un point de départ pour apprendre le deck sans payer les cartes les plus chères.",
+   {
+    "deck": "Version à petit budget",
+    "liste": "4x9-6 2x9-78 4x9-21 4x11-1 4x11-9 4x11-13 4x13-18 2x10-19 4x13-12 3x9-90 4x11-20 4x11-11 4x12-86 4x10-23 3x14-18 4x9-7 2x12-26",
+    "compter": "non"
+   }
+  ]
+ },
+ {
+  "cle": "guide-deck-detectives-ambre-saphir",
+  "titre": "Guide du deck Détectives Ambre et Saphir",
+  "chapo": "Judy, Nick et leurs collègues : le moins cher des decks Core publiés ici.",
+  "rubrique": "Guides",
+  "couverture": "10-150",
+  "texte": [
+   "Kurt Speiss a gagné le <a href=\"/decks-top-8-londres-2026/\">Challenge de Londres</a> avec ce deck. Deux joueurs l’ont aussi mené dans le top 8 du <a href=\"/decks-top-8-tampa-2026/\">Challenge de Tampa</a>.",
+   "## L’idée du deck",
+   "Tes personnages Détective se renforcent entre eux. Beaucoup demandent d’avoir un autre Détective en jeu, ou d’avoir déjà joué un personnage dans le tour.",
+   "Le deck joue six versions de Judy Hopps, ce qui rend la capacité Alter facile à utiliser.",
+   {
+    "cartes": [
+     "14-154",
+     "14-24",
+     "10-156",
+     "10-150",
+     "14-14"
+    ],
+    "legende": "Quatre versions de Judy Hopps, et le Nick Wilde qui fait piocher."
+   },
+   "## Comment gagner",
+   [
+    "Joue deux personnages par tour dès que tu peux : Judy - Instructrice en centre de loisirs ajoute alors une encre, et Nick Wilde - Toy Drive Officer te fait piocher.",
+    "Judy - Toujours vigilante bannit un personnage à 5 de Force ou plus.",
+    "Pour finir, Judy - Détective en charge donne Agilité et Résistance +2 à tes Détectives pendant ton tour. Ils peuvent défier les personnages Insaisissables et reçoivent 2 dommages de moins."
+   ],
+   "## Ta main de départ",
+   "À garder : un personnage à 1 encre, Judy - Instructrice en centre de loisirs et Judy - Découvrant des indices, qui cherche un autre Détective.",
+   "À remettre sous la pioche : Cromeyer et Gaston, trop chers pour un début de partie.",
+   "## Les erreurs à éviter",
+   [
+    "L’ordre compte. Joue d’abord un personnage à 1 encre, puis Judy - Instructrice, sinon tu perds sa capacité.",
+    "Alter demande une Judy déjà en jeu. Garde-en toujours une sur la table.",
+    "Avec Elisa Maza, l’adversaire te montre sa main. Retire-lui la chanson, l’action ou l’objet qui te gêne le plus."
+   ],
+   "## Ses points faibles",
+   "Les decks qui bannissent tes premiers personnages : sans autre Détective en jeu, la moitié de tes cartes perdent leur effet.",
+   {
+    "deck": "La liste de Kurt Speiss",
+    "liste": "3x13-34 3x10-7 4x10-5 2x14-9 2x11-13 2x12-11 4x14-154 2x10-19 4x14-25 2x10-137 3x10-29 2x11-158 4x14-16 4x14-24 4x10-156 2x12-26 4x14-14 3x11-10 3x13-15 3x10-150",
+    "compter": "non"
+   },
+   "## Une version moins chère",
+   "Ce deck est déjà abordable. On peut remplacer Mowgli par Myster Mask, et deux Judy - Découvrant des indices par Daisy. L’économie est petite : si ton budget le permet, joue plutôt la liste de Kurt Speiss.",
+   "Cette version n’a pas été jouée en tournoi. C’est un point de départ pour apprendre le deck sans payer les cartes les plus chères.",
+   {
+    "deck": "Version à petit budget",
+    "liste": "3x13-34 3x10-7 4x10-5 2x14-9 2x11-13 2x12-11 4x14-154 4x14-25 2x10-137 3x10-29 2x11-158 4x14-16 4x14-24 2x10-156 2x12-26 4x14-14 3x11-10 3x13-15 3x10-150 2x11-145 2x10-141",
+    "compter": "non"
+   }
+  ]
+ },
+ {
+  "cle": "guide-deck-midrange-ambre-amethyste",
+  "titre": "Guide du deck Midrange Ambre et Améthyste",
+  "chapo": "Le deck vainqueur de Tampa : il contrôle la table, garde une main pleine et finit avec Démona.",
+  "rubrique": "Guides",
+  "couverture": "10-55",
+  "texte": [
+   "Jared Shorter a gagné le <a href=\"/decks-top-8-tampa-2026/\">Challenge de Tampa</a> avec ce deck. Une autre liste y a fini 8e, et une troisième est dans le top 8 du <a href=\"/decks-top-8-londres-2026/\">Challenge de Londres</a>.",
+   "## L’idée du deck",
+   "« Midrange » veut dire que le deck vise le milieu de partie : ni le plus rapide, ni le plus lent.",
+   "Tu épuises les personnages adverses, puis tu les défies avec de petits personnages qui frappent fort. Pendant ce temps, tes cartes te font repiocher.",
+   {
+    "cartes": [
+     "10-55",
+     "10-56",
+     "11-38",
+     "12-62",
+     "14-68"
+    ],
+    "legende": "Démona, Hadès, Fraîcheneige, Luisa et la boutique de Merlin."
+   },
+   "## Comment gagner",
+   [
+    "Luisa Madrigal et Rafiki coûtent 1 encre et gagnent de la Force quand ils défient.",
+    "Fraîcheneige von Frimas épuise un personnage adverse à son arrivée : tu peux alors le défier, même s’il n’est pas parti à l’aventure.",
+    "Démona - Fléau du Clan de Wyvern épuise toute la table adverse et remonte ta main à 3 cartes. C’est souvent le tour qui décide de la partie."
+   ],
+   "## Ta main de départ",
+   "À garder : Luisa, Rafiki, Grand-Mère Feuillage, Bayonne et Chez Merlin.",
+   "À remettre sous la pioche : Lionheart et une deuxième Démona à 6 encres. Une seule peut rester si ta main démarre bien.",
+   "## Les erreurs à éviter",
+   [
+    "Tes Gargouilles ne se redressent pas si tu as 3 cartes ou plus en main. Vide ta main avant la fin du tour.",
+    "Démona fait aussi piocher l’adversaire s’il a moins de 3 cartes. Compte ses cartes avant de la jouer.",
+    "Déplace un personnage chez Merlin à chaque tour : tu gagnes une carte et 1 éclat de Lore."
+   ],
+   "## Ses points faibles",
+   "Les decks qui mettent beaucoup de personnages en jeu plus vite que tu ne les défies, et ceux qui renvoient ou bannissent Démona avant qu’elle ne parte à l’aventure.",
+   {
+    "deck": "La liste de Jared Shorter",
+    "liste": "4x13-34 4x12-62 4x9-36 4x11-13 4x12-11 4x14-68 2x10-19 4x10-60 3x14-56 3x10-29 2x12-22 3x14-53 4x11-38 3x13-15 4x10-56 4x10-55 4x14-18",
+    "compter": "non"
+   },
+   "## Une version moins chère",
+   "Démona et Hadès font à elles seules la plus grande partie du prix. Tigrou, un Goliath de plus et Elsa - Explorant un autre monde les remplacent. Le deck perd ses meilleures fins de partie, mais son début reste identique.",
+   "Cette version n’a pas été jouée en tournoi. C’est un point de départ pour apprendre le deck sans payer les cartes les plus chères.",
+   {
+    "deck": "Version à petit budget",
+    "liste": "4x13-34 4x12-62 4x9-36 4x11-13 4x12-11 4x14-68 2x10-19 4x10-60 3x14-56 3x10-29 2x12-22 4x14-53 4x11-38 3x13-15 4x14-18 4x11-37 3x10-45",
+    "compter": "non"
+   }
+  ]
+ },
+ {
+  "cle": "guide-deck-controle-amethyste-emeraude",
+  "titre": "Guide du deck Contrôle Améthyste et Émeraude",
+  "chapo": "Trois joueurs l’ont mené dans le top 8 de Londres : il échange ses personnages contre de bien plus gros.",
+  "rubrique": "Guides",
+  "couverture": "11-100",
+  "texte": [
+   "Trois listes de ce deck étaient dans le top 8 du <a href=\"/decks-top-8-londres-2026/\">Challenge de Londres</a>.",
+   "## L’idée du deck",
+   "Tu ralentis l’adversaire, tu pioches beaucoup, puis tu échanges un personnage moyen contre un géant avec le Rétro-fusil à évolution.",
+   "Cet objet bannit un de tes personnages et te laisse jouer gratuitement un personnage qui coûte jusqu’à 2 encres de plus. Hadès (5) devient Milo Thatch (7), et Milo Thatch devient le Prince Philippe (9).",
+   {
+    "cartes": [
+     "11-100",
+     "13-59",
+     "10-56",
+     "12-82",
+     "9-73"
+    ],
+    "legende": "L’objet et la chaîne d’évolution, de 5 à 9 encres."
+   },
+   "## Comment gagner",
+   [
+    "Joue Aladdin & Genie avec Alter pour 3 encres. Ils comptent toujours comme un personnage à 5 encres pour le Rétro-fusil.",
+    "Malin, méchant, vilain place 1 dommage partout, puis le Prince Philippe bannit tous les personnages touchés.",
+    "Une fois la table vide, Milo et Philippe rapportent chacun 3 éclats de Lore par aventure."
+   ],
+   "## Ta main de départ",
+   "À garder : le Rétro-fusil à évolution, Rox, le Manuel des Castors Juniors et un Aladdin à 2 encres si ta liste en joue.",
+   "À remettre sous la pioche : le Prince Philippe et les chansons à 5 encres.",
+   "## Les erreurs à éviter",
+   [
+    "Le Rétro-fusil demande 1 encre en plus : compte-la avant de poser ton personnage.",
+    "Utilise d’abord la capacité d’arrivée du personnage que tu vas bannir. Hadès, par exemple, te fait souvent piocher 2 cartes.",
+    "Le deck gagne tard. Regarde le Lore adverse à chaque tour et n’attends pas le tour parfait."
+   ],
+   "## Ses points faibles",
+   "Les decks rapides, et ceux qui bannissent les objets ou les placent dans l’encrier. Judy Hopps - Sur l’affaire le fait dans le deck Détectives.",
+   {
+    "deck": "La liste d’Alessandro Cavalli",
+    "liste": "4x12-62 4x13-85 4x10-66 3x13-102 2x10-45 1x12-79 4x10-97 4x11-100 4x13-81 3x14-95 4x13-59 3x14-60 4x10-56 3x12-60 2x11-44 1x12-91 2x14-65 4x12-82 4x9-73",
+    "compter": "non"
+   },
+   "## Une version moins chère",
+   "Hadès coûte plus que tout le reste réuni. Deux Elsa et deux Inspiration créative gardent la pioche. Il reste Aladdin & Genie et Luisa - Grimpeuse sûre d’elle pour lancer la chaîne vers Milo.",
+   "Cette version n’a pas été jouée en tournoi. C’est un point de départ pour apprendre le deck sans payer les cartes les plus chères.",
+   {
+    "deck": "Version à petit budget",
+    "liste": "4x12-62 4x13-85 4x10-66 3x13-102 4x10-45 1x12-79 4x10-97 4x11-100 4x13-81 3x14-95 4x13-59 3x14-60 3x12-60 2x11-44 1x12-91 4x14-65 4x12-82 4x9-73",
+    "compter": "non"
+   }
+  ]
+ }
+]
