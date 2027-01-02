@@ -37,18 +37,35 @@ function encre_boites() {
 	return $boites;
 }
 
-/** Photos officielles d'une page de produit : liste de [ légende, chemin sur le site officiel ]. */
-function encre_photos( $page ) {
-	if ( ! encre_images_actives() ) {
-		return array();
-	}
+/** Fiche de data/produits.json qui correspond à une page. */
+function encre_produit_de( $page ) {
 	$cle = get_post_meta( $page, '_encre_cle', true );
 	foreach ( encre_produits() as $p ) {
 		if ( 'produit-' . $p['cle'] === $cle ) {
-			return isset( $p['photos'] ) ? $p['photos'] : array();
+			return $p;
 		}
 	}
 	return array();
+}
+
+/** Photos officielles d'une page de produit : liste de [ légende, chemin sur le site officiel ]. */
+function encre_photos( $page ) {
+	$p = encre_images_actives() ? encre_produit_de( $page ) : array();
+	return isset( $p['photos'] ) ? $p['photos'] : array();
+}
+
+/** Grande image en haut d'une page de chapitre, sauf si une image mise en avant est choisie à la main. */
+function encre_banniere( $page ) {
+	$p = encre_images_actives() && ! has_post_thumbnail( $page ) ? encre_produit_de( $page ) : array();
+	return isset( $p['banniere'] ) ? $p['banniere'] : array();
+}
+
+function encre_liste_photos( $vues ) {
+	$html = '';
+	foreach ( $vues as $v ) {
+		$html .= '<li class="encre-photo"><figure><span class="encre-boite">' . encre_photo( $v[1], $v[0] ) . '</span><figcaption>' . esc_html( $v[0] ) . '</figcaption></figure></li>';
+	}
+	return $html ? '<ul class="encre-photos">' . $html . '</ul><p class="encre-source">Photos : Ravensburger. © Disney</p>' : '';
 }
 
 /** Version réduite servie par le site officiel ; l'original prend le relais si elle manque. */
@@ -78,7 +95,8 @@ function encre_bloc_produits() {
 		$lien = esc_url( get_permalink( $p ) );
 		$info = esc_html( $p->post_excerpt );
 		$vues = encre_photos( $p->ID );
-		$vue  = $vues ? $vues[0][1] : '';
+		$ban  = $vues ? array() : encre_banniere( $p->ID );
+		$vue  = $vues ? $vues[0][1] : ( $ban ? $ban[0] : '' );
 		if ( '' !== $set ) {
 			$chaps .= '<li><a href="' . $lien . '">' . encre_boite( $set, '', $vue ) . '<b>' . $nom . '</b><span>' . $info . '</span></a></li>';
 		} else {
@@ -101,14 +119,19 @@ add_action( 'init', function () {
 		$set    = (string) get_post_meta( $p->ID, '_encre_set', true );
 		$vues   = encre_photos( $p->ID );
 		$boites = '' !== $set && ! $vues ? encre_boites() : array();
-		$photos = '';
-		foreach ( $vues as $v ) {
-			$photos .= '<li class="encre-photo"><figure><span class="encre-boite">' . encre_photo( $v[1], $v[0] ) . '</span><figcaption>' . esc_html( $v[0] ) . '</figcaption></figure></li>';
-		}
-		return '<div class="encre-produit"><p class="encre-retour"><a href="' . esc_url( encre_page_url( 'produits' ) ) . '">Tous les produits</a></p>'
+		$ban    = encre_banniere( $p->ID );
+		return ( $ban ? '<figure class="encre-banniere encre-photo alignwide">' . str_replace( ' loading="lazy"', ' fetchpriority="high"', encre_photo( $ban[0], $ban[1], 1400 ) ) . '<figcaption>Illustration : Ravensburger. © Disney</figcaption></figure>' : '' )
+			. '<div class="encre-produit"><p class="encre-retour"><a href="' . esc_url( encre_page_url( 'produits' ) ) . '">Tous les produits</a></p>'
 			. ( isset( $boites[ $set ] ) ? encre_boite( $set, 'Display ' . get_the_title( $p ) ) : '' )
 			. '<p class="encre-produit-resume">' . ( '' !== $set ? '<b>Sortie :</b> ' : '' ) . esc_html( $p->post_excerpt ) . '</p>'
-			. ( $photos ? '<ul class="encre-photos">' . $photos . '</ul><p class="encre-source">Photos : Ravensburger. © Disney</p>' : '' ) . '</div>';
+			. ( $ban ? '' : encre_liste_photos( $vues ) ) . '</div>';
+	} );
+	// Dans le texte : un groupe de photos de « galeries ».
+	add_shortcode( 'encre-galerie', function ( $a ) {
+		$a = shortcode_atts( array( 'nom' => '' ), $a );
+		$p = encre_images_actives() ? encre_produit_de( (int) get_the_ID() ) : array();
+		wp_enqueue_style( 'encre' );
+		return isset( $p['galeries'][ $a['nom'] ] ) ? '<div class="encre-produit encre-galerie">' . encre_liste_photos( $p['galeries'][ $a['nom'] ] ) . '</div>' : '';
 	} );
 	// En bas d'une page de chapitre : ses cartes les plus chères.
 	add_shortcode( 'encre-produit-cartes', function () {

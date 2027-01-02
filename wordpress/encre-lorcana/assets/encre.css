@@ -227,6 +227,13 @@
 /* Image d'article : la partie illustrée de la carte, sans son cadre ni son texte */
 .encre-couverture.encre-couverture > :is(a, div) { display: block; position: relative; height: auto; aspect-ratio: 16 / 9; overflow: hidden; background: var(--e-gris); }
 .encre-couverture.encre-couverture > :is(a, div) > img { position: absolute; left: -7%; top: 0; width: 114%; max-width: none; height: auto; transform: translateY(calc(-1 * var(--haut, 15%))); }
+.encre-couverture--officielle.encre-couverture--officielle.encre-couverture > :is(a, div) > img { left: 0; width: 100%; height: 100%; object-fit: cover; transform: none; }
+.encre-banniere { margin: 0 0 1.5rem; }
+.encre-banniere img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 30%; background: var(--e-gris); }
+.encre-banniere figcaption { margin-top: .5rem; font-size: .9rem; color: var(--e-doux); }
+.encre-galerie.encre-galerie .encre-photos { grid-template-columns: repeat(2, minmax(0, 260px)); }
+.encre-galerie.encre-galerie .encre-photos:has(li + li) .encre-boite { aspect-ratio: 5 / 7; background: none; }
+.encre-galerie.encre-galerie .encre-boite img { padding: 0; }
 .encre-couverture.encre-couverture--article.wp-block-post-featured-image { aspect-ratio: auto; background: none; }
 .encre-couverture.encre-couverture figcaption a { display: inline; height: auto; color: inherit; }
 .encre-couverture figcaption { margin-top: .5rem; font-size: .9rem; color: var(--e-doux); }

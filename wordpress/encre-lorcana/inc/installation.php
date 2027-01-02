@@ -123,7 +123,7 @@ encre_action_admin( 'images', function () {
 
 encre_action_admin( 'installer', function () {
 	$r = encre_installer();
-	return array( 'success', 'C’est prêt : ' . $r['tournois'] . ' tournois, ' . $r['articles'] . ' articles et ' . $r['produits'] . ' pages de produits ajoutés, ' . $r['completes'] . ' articles complétés avec des cartes, ' . $r['guides'] . ' guides de decks en brouillon à faire relire, ' . number_format( $r['cartes'], 0, ',', ' ' ) . ' cartes au catalogue.' );
+	return array( 'success', 'C’est prêt : ' . $r['tournois'] . ' tournois, ' . $r['articles'] . ' articles et ' . $r['produits'] . ' pages de produits ajoutés, ' . $r['completes'] . ' articles complétés, ' . $r['guides'] . ' guides de decks en brouillon à faire relire, ' . number_format( $r['cartes'], 0, ',', ' ' ) . ' cartes au catalogue.' );
 } );
 
 /** Contenu déjà créé par l'installation, même mis à la corbeille. */
@@ -166,6 +166,10 @@ function encre_paragraphes( $lignes ) {
 		}
 		if ( isset( $l['liens'] ) && is_array( $l ) ) {
 			$html .= encre_liste_liens( $l['liens'] );
+			continue;
+		}
+		if ( isset( $l['galerie'] ) && is_array( $l ) ) {
+			$html .= "<!-- wp:shortcode -->\n[encre-galerie nom=\"" . sanitize_key( $l['galerie'] ) . "\"]\n<!-- /wp:shortcode -->\n\n";
 			continue;
 		}
 		if ( isset( $l['regle'] ) && is_array( $l ) ) {
@@ -324,6 +328,13 @@ function encre_installer() {
 			if ( ! empty( $a['cartes'] ) && trim( get_post( $deja )->post_content ) === trim( encre_paragraphes( $a['texte'] ) ) ) {
 				wp_update_post( wp_slash( array( 'ID' => $deja, 'post_content' => encre_contenu_article( $a ) ) ) );
 				$fait['completes']++;
+			} elseif ( ! empty( $a['anciens'] ) && in_array( md5( trim( get_post( $deja )->post_content ) ), $a['anciens'], true ) ) {
+				// Un texte réécrit depuis remplace l'ancien, sauf si l'article a été modifié.
+				wp_update_post( wp_slash( array( 'ID' => $deja, 'post_content' => encre_contenu_article( $a ) ) ) );
+				$fait['completes']++;
+			}
+			if ( ! empty( $a['ancienne_couverture'] ) && get_post_meta( $deja, '_encre_couverture', true ) === $a['ancienne_couverture'] ) {
+				update_post_meta( $deja, '_encre_couverture', $a['couverture'] );
 			}
 			continue;
 		}

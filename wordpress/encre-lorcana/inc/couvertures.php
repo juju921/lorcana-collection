@@ -24,14 +24,23 @@ add_filter( 'render_block_core/post-featured-image', function ( $html, $bloc, $i
 	if ( $image && $image !== (int) get_post_meta( $id, '_encre_image', true ) ) {
 		return $html;
 	}
-	$v = encre_images_actives() ? encre_couverture( get_post_meta( $id, '_encre_couverture', true ) ) : null;
+	$ref  = trim( (string) get_post_meta( $id, '_encre_couverture', true ) );
+	$lien = ! empty( $bloc['attrs']['isLink'] );
+	// « officielle:2026/09/image.webp » : une illustration du site officiel, déjà au bon format.
+	if ( encre_images_actives() && preg_match( '#^officielle:([\w./-]+\.(?:webp|png|jpg))$#', $ref, $m ) ) {
+		wp_enqueue_style( 'encre' );
+		$img = encre_photo( $m[1], $lien ? '' : 'Illustration officielle : ' . get_the_title( $id ), $lien ? 900 : 1400 );
+		return $lien
+			? '<figure class="wp-block-post-featured-image encre-couverture encre-couverture--officielle encre-photo"><a href="' . esc_url( get_permalink( $id ) ) . '" tabindex="-1" aria-hidden="true">' . $img . '</a></figure>'
+			: '<figure class="wp-block-post-featured-image encre-couverture encre-couverture--article encre-couverture--officielle encre-photo"><div>' . $img . '</div><figcaption>Illustration : Ravensburger. © Disney</figcaption></figure>';
+	}
+	$v = encre_images_actives() ? encre_couverture( $ref ) : null;
 	if ( ! $v ) {
 		return '';
 	}
 	wp_enqueue_style( 'encre' );
 	$c      = $v['carte'];
 	$nom    = $c['nom'] . ( $c['version'] ? ', ' . $c['version'] : '' );
-	$lien   = ! empty( $bloc['attrs']['isLink'] );
 	$petite = $lien && 'large' !== ( isset( $bloc['attrs']['sizeSlug'] ) ? $bloc['attrs']['sizeSlug'] : '' );
 	$src    = $petite ? $c['image']['normal'] : str_replace( '/digital/normal/', '/digital/large/', $c['image']['normal'] );
 	$img    = '<img src="' . esc_url( $src ) . '" alt="' . ( $lien ? '' : esc_attr( 'Illustration de la carte ' . $nom ) ) . '" style="--haut:' . (int) $v['haut'] . '%"' . ( $petite ? ' loading="lazy"' : '' ) . ' onerror="this.closest(\'figure\').remove()">';
