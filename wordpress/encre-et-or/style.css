@@ -1,7 +1,7 @@
 /*
 Theme Name: Encre et Or
 Description: Thème clair pour un site d'actualité sur Lorcana : articles, tournois et cartes. Fonctionne avec l'extension Encre Lorcana. Non officiel.
-Version: 2.7.0
+Version: 2.8.0
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -19,6 +19,8 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--wp--preset--col
 .eo-tete a, .eo-pied a, .eo-menu a { color: inherit; }
 .eo-tete .wp-block-site-title a { text-decoration: none; }
 .eo-nom { display: inline-block; font: 900 2.1rem/1.1 var(--wp--preset--font-family--titre); color: #fff; text-decoration: none; }
+.eo-logo { display: block; flex: none; }
+.eo-logo img, .elementor .eo-logo img { display: block; width: auto; height: 44px; max-width: min(260px, 60vw); object-fit: contain; object-position: left; }
 .eo-menu { position: relative; color: #fff; }
 .eo-menu > p { display: none; } /* paragraphe vide ajouté par WordPress autour du code court */
 .eo-menu ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; padding: 0; }

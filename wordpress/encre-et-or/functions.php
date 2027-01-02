@@ -3,6 +3,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require get_theme_file_path( 'inc/logo.php' );
 require get_theme_file_path( 'inc/elementor.php' );
 
 /** Sans JavaScript, le menu reste déplié : le burger n'apparaît que si cette ligne s'exécute. */
@@ -70,7 +71,8 @@ add_action( 'init', function () {
 /** Icône d'onglet, tant qu'aucune n'est choisie dans les réglages du site. */
 add_action( 'wp_head', function () {
 	if ( ! has_site_icon() ) {
-		echo '<link rel="icon" type="image/svg+xml" href="' . esc_url( get_theme_file_uri( 'assets/logo.svg' ) ) . '">' . "\n";
+		$choix = encre_et_or_logo_choix();
+		echo '<link rel="icon" type="image/svg+xml" href="' . esc_url( get_theme_file_uri( isset( encre_et_or_logos()[ $choix ] ) ? 'assets/logo-' . $choix . '-icone.svg' : 'assets/logo.svg' ) ) . '">' . "\n";
 	}
 } );
 

@@ -47,15 +47,19 @@ abstract class Encre_Et_Or_Widget extends \Elementor\Widget_Base {
 
 class Encre_Et_Or_Nom extends Encre_Et_Or_Widget {
 	const NOM   = 'nom';
-	const TITRE = 'Nom du site';
+	const TITRE = 'Logo ou nom du site';
 	const ICONE = 'eicon-site-title';
 
 	protected function register_controls() {
+		$this->start_controls_section( 'logo', array( 'label' => 'Logo' ) );
+		$this->add_control( 'ou', array( 'type' => Controls_Manager::RAW_HTML, 'raw' => 'Le logo se choisit dans <a href="' . esc_url( admin_url( 'themes.php?page=encre-et-or-logo' ) ) . '" target="_blank">Apparence &gt; Logo</a>.' ) );
+		$this->add_responsive_control( 'hauteur', array( 'label' => 'Hauteur du logo', 'type' => Controls_Manager::SLIDER, 'size_units' => array( 'px' ), 'range' => array( 'px' => array( 'min' => 24, 'max' => 120 ) ), 'selectors' => array( '{{WRAPPER}} .eo-logo img' => 'height: {{SIZE}}{{UNIT}};' ) ) );
+		$this->end_controls_section();
 		$this->style_texte( '.eo-nom' );
 	}
 
 	protected function render() {
-		echo '<a class="eo-nom" href="' . esc_url( home_url( '/' ) ) . '" rel="home">' . esc_html( get_bloginfo( 'name' ) ) . '</a>';
+		echo encre_et_or_nom(); // Déjà échappé.
 	}
 }
 
