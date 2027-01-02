@@ -232,6 +232,15 @@
       }
     }
   },
+  "customTemplates": [
+    {
+      "name": "pleine-largeur",
+      "title": "Pleine largeur",
+      "postTypes": [
+        "page"
+      ]
+    }
+  ],
   "templateParts": [
     {
       "name": "header",

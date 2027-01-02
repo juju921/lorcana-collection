@@ -3,8 +3,16 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require get_theme_file_path( 'inc/elementor.php' );
+
+/** Sans JavaScript, le menu reste déplié : le burger n'apparaît que si cette ligne s'exécute. */
+add_action( 'wp_head', function () {
+	echo "<script>document.documentElement.classList.add('eo-js')</script>\n";
+}, 1 );
+
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'encre-et-or', get_stylesheet_uri(), array(), wp_get_theme()->get( 'Version' ) );
+	wp_enqueue_script( 'encre-et-or-menu', get_theme_file_uri( 'assets/menu.js' ), array(), wp_get_theme()->get( 'Version' ), array( 'strategy' => 'defer' ) );
 } );
 
 add_action( 'after_setup_theme', function () {
@@ -25,7 +33,7 @@ function encre_et_or_menu() {
 			$liens[] = '<li><a href="' . esc_url( get_permalink( $id ) ) . '"' . ( $actif ? ' aria-current="page"' : '' ) . '>' . esc_html( $nom ) . '</a></li>';
 		}
 	}
-	return $liens ? '<nav aria-label="Menu principal"><ul>' . implode( '', $liens ) . '</ul></nav>' : '';
+	return $liens ? '<nav class="eo-menu" aria-label="Menu principal"><button type="button" class="eo-burger" aria-expanded="false" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button><ul>' . implode( '', $liens ) . '</ul></nav>' : '';
 }
 add_action( 'init', function () {
 	add_shortcode( 'encre-et-or-menu', 'encre_et_or_menu' );
@@ -65,3 +73,21 @@ add_action( 'wp_head', function () {
 		echo '<link rel="icon" type="image/svg+xml" href="' . esc_url( get_theme_file_uri( 'assets/logo.svg' ) ) . '">' . "\n";
 	}
 } );
+
+/** Derniers articles avec la mise en page de l'accueil, pour Elementor. */
+function encre_et_or_articles( $nombre, $sauter, $grand, $decks, $lien ) {
+	$requete = wp_json_encode( array( 'query' => array( 'perPage' => max( 1, min( 30, $nombre ) ), 'offset' => max( 0, $sauter ), 'postType' => 'post', 'order' => 'desc', 'orderBy' => 'date', 'inherit' => false, 'sticky' => 'exclude' ), 'className' => $grand ? 'eo-tete-de-fil' : 'eo-liste' ) );
+	$blocs   = '<!-- wp:query ' . $requete . ' --><div class="wp-block-query ' . ( $grand ? 'eo-tete-de-fil' : 'eo-liste' ) . '"><!-- wp:post-template -->'
+		. '<!-- wp:post-featured-image {"isLink":true,"sizeSlug":"' . ( $grand ? 'large' : 'medium_large' ) . '"} /--><!-- wp:group {"className":"eo-texte","layout":{"type":"default"}} --><div class="wp-block-group eo-texte"><!-- wp:post-title {"isLink":true,"level":2} /--><!-- wp:post-excerpt {"excerptLength":60} /--><!-- wp:group {"className":"eo-meta","layout":{"type":"default"}} --><div class="wp-block-group eo-meta"><!-- wp:post-terms {"term":"category"} /--><!-- wp:post-date /--></div><!-- /wp:group --></div><!-- /wp:group -->'
+		. '<!-- /wp:post-template --></div><!-- /wp:query -->';
+	$filtre  = function ( $r ) {
+		$r['tax_query'] = array( array( 'taxonomy' => 'category', 'field' => 'slug', 'terms' => array( 'decks', 'guides' ), 'operator' => 'NOT IN' ) ); // phpcs:ignore
+		return $r;
+	};
+	if ( ! $decks ) {
+		add_filter( 'query_loop_block_query_vars', $filtre, 20 );
+	}
+	$html = do_blocks( $blocs );
+	remove_filter( 'query_loop_block_query_vars', $filtre, 20 );
+	return '<div class="eo-fil eo-accueil">' . $html . ( $lien ? do_shortcode( '[encre-et-or-toutes-nouveautes]' ) : '' ) . '</div>';
+}

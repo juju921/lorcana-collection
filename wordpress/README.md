@@ -76,3 +76,9 @@ Liens CardNexus : le numéro partenaire (option `encre_cardnexus`) ajoute un bou
 Dons : l'adresse Ko-fi (option `encre_kofi`) ajoute un simple lien en fin d'article et dans le pied de page, sans script de Ko-fi.
 
 Pages légales : `data/legal.json` donne les brouillons des mentions légales et de la politique de confidentialité, avec des champs « [À compléter : …] ». Si le site charge un nouveau service ou collecte une nouvelle donnée, mets la politique de confidentialité à jour.
+
+## Elementor
+
+Le thème marche sans Elementor. Avec la version gratuite, **Apparence > Elementor** crée une copie modifiable de l'accueil, de l'en-tête et du bas de page, puis permet de les choisir. Les éléments du site sont dans la rubrique « Encre et Or » du panneau (`encre-et-or/inc/elementor-widgets.php`). La page d'un article et les listes d'articles demandent Elementor Pro ; ses emplacements d'en-tête et de bas de page sont déclarés, mais pas testés avec Pro.
+
+La création des modèles coupe Google Fonts dans Elementor, parce que la politique de confidentialité dit que le site n'appelle pas Google.

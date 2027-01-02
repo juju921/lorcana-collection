@@ -1,7 +1,7 @@
 /*
 Theme Name: Encre et Or
 Description: Thème clair pour un site d'actualité sur Lorcana : articles, tournois et cartes. Fonctionne avec l'extension Encre Lorcana. Non officiel.
-Version: 2.6.1
+Version: 2.7.0
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -16,11 +16,38 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--wp--preset--col
 /* En-tête */
 .eo-tete { border-bottom: 4px solid var(--wp--preset--color--or); }
 .eo-tete .wp-block-site-title { font-size: 2.1rem; font-weight: 900; line-height: 1.1; }
-.eo-tete a, .eo-pied a { color: inherit; }
+.eo-tete a, .eo-pied a, .eo-menu a { color: inherit; }
 .eo-tete .wp-block-site-title a { text-decoration: none; }
-.eo-tete nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; padding: 0; }
-.eo-tete nav a { display: inline-block; padding: .55rem 0; font: 700 1.25rem/1.2 var(--wp--preset--font-family--titre); text-decoration: none; }
-.eo-tete nav a:hover, .eo-tete nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--wp--preset--color--or); text-decoration-thickness: 3px; text-underline-offset: 7px; }
+.eo-nom { display: inline-block; font: 900 2.1rem/1.1 var(--wp--preset--font-family--titre); color: #fff; text-decoration: none; }
+.eo-menu { position: relative; color: #fff; }
+.eo-menu > p { display: none; } /* paragraphe vide ajouté par WordPress autour du code court */
+.eo-menu ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; padding: 0; }
+.eo-menu a { display: inline-block; padding: .55rem 0; font: 700 1.25rem/1.2 var(--wp--preset--font-family--titre); text-decoration: none; }
+.eo-menu a:hover, .eo-menu a[aria-current] { text-decoration: underline; text-decoration-color: var(--wp--preset--color--or); text-decoration-thickness: 3px; text-underline-offset: 7px; }
+
+/* Menu burger, sous 960 px */
+.eo-burger { display: none; width: 48px; height: 48px; margin-right: -11px; padding: 11px; border: 0; background: none; color: inherit; cursor: pointer; }
+.eo-burger:hover, .eo-burger:focus { background: none; color: inherit; }
+.eo-burger span { display: block; height: 3px; margin: 4px 0; border-radius: 2px; background: currentColor; transition: transform .2s, opacity .2s; }
+.eo-ouvert .eo-burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.eo-ouvert .eo-burger span:nth-child(2) { opacity: 0; }
+.eo-ouvert .eo-burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+@media (max-width: 960px) {
+  .eo-js .eo-burger { display: block; }
+  .eo-js .eo-menu ul { display: none; position: absolute; z-index: 1100; top: var(--eo-haut, 100%); left: var(--eo-gauche, 0); width: var(--eo-large, 100vw); max-height: var(--eo-reste, 80vh); overflow-y: auto; box-sizing: border-box; padding: .5rem 20px 1.25rem; background: var(--wp--preset--color--prune); }
+  .eo-js .eo-menu.eo-ouvert ul { display: block; }
+  .eo-js .eo-menu li + li { border-top: 1px solid #4a4259; }
+  .eo-js .eo-menu a { display: block; padding: .8rem 0; font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) { .eo-burger span { transition: none; } }
+
+/* Elementor */
+.eo-pleine-largeur, .eo-pleine-largeur > * { margin: 0; }
+.eo-zone { position: relative; z-index: 2; }
+.elementor-widget-encre-pied .eo-pied { color: #fff; }
+/* Elementor retire le soulignement des liens : on le remet là où le thème en met un. */
+.elementor .eo-meta a, .elementor .eo-toutes a, .elementor .eo-bloc :is(p, td) a:not([class]), .elementor-widget-text-editor a { text-decoration: underline; text-decoration-color: var(--wp--preset--color--or); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.eo-note-editeur { padding: .5rem .75rem; background: var(--wp--preset--color--gris); font-size: .9rem; }
 
 /* Bas de page */
 .eo-pied > .eo-pied-ligne { max-width: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 1.75rem; font-size: 1rem; }
